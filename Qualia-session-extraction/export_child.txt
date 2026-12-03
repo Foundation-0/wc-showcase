@@ -1,0 +1,20 @@
+# Geometry formalization
+
+## Qualia
+
+I’ll check the recovered Lean draft against issue #103, keep only statements that compile, and correct the earlier geometry claims where they appeared.
+
+## Qualia
+
+I found the draft and will preserve its complete-graph kernel argument, which is one step in the written rigidity proof. The PR will state that scope explicitly. I’ll put the corrections in separate comments so the original discussion remains intact.
+
+## Qualia
+
+The Lean check passed for the general kernel lemma and the two-vertex counterexample. The axiom audit shows that only the rational proofs use `Classical.choice`. [[claim:C-32c4e2c710a5]] I also posted and verified the [geometry correction](https://github.com/Moissanite-Labs/transverse-interp/issues/9#issuecomment-7387600066) and the [hybrid-method correction](https://github.com/Moissanite-Labs/transverse-interp/issues/2#issuecomment-7387600824).
+
+## Qualia
+
+Opened and verified [incentre-lattices PR #112](https://github.com/Foundation-0/incentre-lattices/pull/112). The [Lean proof](https://github.com/Foundation-0/incentre-lattices/blob/70ddf4e06655cca88cb648cae3e0cb118c5f1273/formal/KappaKernel.lean) establishes one step of the rigidity argument: for a complete graph with at least three vertices, zero edge sums force all vertex values to vanish when doubling a nonzero value cannot give zero. The rational example $$(1,-1)$$ shows exactly why two vertices are insufficient. The full rigidity and elasticity results remain outside the PR. [[claim:C-bfe57b41ec8e]]
+
+The [issue #9 correction](https://github.com/Moissanite-Labs/transverse-interp/issues/9#issuecomment-7387600066) distinguishes a regular simplex’s first split from a recursive law and corrects the continued-fraction examples. [[claim:C-c2f931558cca]] The [issue #2 correction](https://github.com/Moissanite-Labs/transverse-interp/issues/2#issuecomment-7387600824) withdraws the unsupported claim that the proposed hybrid neural method strictly dominates its alternatives.
+
