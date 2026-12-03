@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#06090e">
   <title>HALO ⊗ SiliStack — Verified Telemetry Showcase · Foundation-0</title>
-  <meta name="description" content="Interactive scientific telemetry for Foundation-0 wc-opti and wc-spec. Every figure is rendered live from data/metrics.json with SHA-256 provenance.">
+  <meta name="description" content="Interactive scientific telemetry for Foundation-0 wc-opti, wc-spec, transverse-interp and the exact-math Pure-Init suite. Every figure is rendered live from data/metrics.json with SHA-256 provenance.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2306090e'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2310e89b' stroke-width='2'/%3E%3Cpath d='M10 10l12 12M22 10L10 22' stroke='%2310e89b' stroke-width='2'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/style.css">
   <script type="module" src="assets/js/app.js"></script>
@@ -30,20 +30,21 @@
       <span class="halo-badge mono" id="halo-badge">halo@…</span>
 
       <nav class="nav-links" aria-label="Sections">
-        <a href="#overview"><span class="nav-n">01</span>Overview</a>
-        <a href="#topology"><span class="nav-n">02</span>Topology</a>
-        <a href="#track1"><span class="nav-n">03</span>Track 1</a>
-        <a href="#track2"><span class="nav-n">04</span>Track 2</a>
-        <a href="#ledger"><span class="nav-n">05</span>Ledger</a>
-        <a href="#team"><span class="nav-n">06</span>Team</a>
+        <a href="#overview"><span class="nav-n">01</span><span class="nav-t">Overview</span></a>
+        <a href="#topology"><span class="nav-n">02</span><span class="nav-t">Topology</span></a>
+        <a href="#track1"><span class="nav-n">03</span><span class="nav-t">Track 1</span></a>
+        <a href="#track2"><span class="nav-n">04</span><span class="nav-t">Track 2</span></a>
+        <a href="#science"><span class="nav-n">05</span><span class="nav-t">Science</span></a>
+        <a href="#ledger"><span class="nav-n">06</span><span class="nav-t">Ledger</span></a>
+        <a href="#team"><span class="nav-n">07</span><span class="nav-t">Team</span></a>
       </nav>
 
       <div class="seg" role="group" aria-label="Presentation mode">
         <button type="button" class="seg-btn" id="btn-judge" aria-pressed="true">
-          <span class="seg-dot" aria-hidden="true"></span>Judge View
+          <span class="seg-dot" aria-hidden="true"></span>Judge<span class="seg-v"> View</span>
         </button>
         <button type="button" class="seg-btn" id="btn-team" aria-pressed="false">
-          <span class="seg-dot" aria-hidden="true"></span>Team Live View
+          <span class="seg-dot" aria-hidden="true"></span>Team Live<span class="seg-v"> View</span>
         </button>
       </div>
     </div>
@@ -60,7 +61,7 @@
     <section class="section hero" id="overview" aria-labelledby="h-overview">
       <div class="wrap">
         <div class="hero-head">
-          <p class="eyebrow"><span class="eyebrow-n">01</span>Overview · Executive Scoreboard</p>
+          <p class="eyebrow"><span class="eyebrow-n">01</span>Overview · Round-03 Executive Scoreboard</p>
           <h1 class="display" id="h-overview">Kernel-level speed,<br><em>formally</em> fenced.</h1>
           <p class="lede" id="hero-sub">Loading model and hardware context…</p>
           <p class="lede lede-2">Every figure below is fetched at runtime from <code>data/metrics.json</code>. Each scoreboard card carries a <strong>Trace SHA</strong> receipt back to its source artifact and pinned commit.</p>
@@ -96,12 +97,12 @@
 
         <div class="panel walls">
           <button type="button" class="walls-toggle" id="walls-toggle" aria-expanded="true" aria-controls="walls-panel">
-            <span class="walls-title"><span class="chip tone-crimson mono">NO_FORCED_BRIDGE</span>Structural rejections</span>
+            <span class="walls-title"><span class="chip tone-crimson mono">NO_FORCED_BRIDGE</span>Structural rejections &amp; scale falsifications</span>
             <span class="walls-count mono" id="walls-count"></span>
             <span class="chev" aria-hidden="true"></span>
           </button>
           <div class="walls-panel" id="walls-panel">
-            <p class="panel-sub">Candidate bridges we evaluated and refused, with the exact obstruction. Filter by the lane each wall constrains.</p>
+            <p class="panel-sub">Candidate bridges we evaluated and refused, with the exact obstruction. Filter by the lane each wall constrains (<code>both</code> walls also appear under <code>opt</code> and <code>ft</code>).</p>
             <div class="filter-bar" id="walls-filters" role="toolbar" aria-label="Filter rejections by scope"></div>
             <div class="walls-list" id="walls-list"></div>
           </div>
@@ -113,9 +114,9 @@
     <section class="section" id="track1" aria-labelledby="h-track1">
       <div class="wrap">
         <header class="section-head">
-          <p class="eyebrow"><span class="eyebrow-n">03</span>Track 1 · <code>wc-opti</code></p>
-          <h2 id="h-track1">H200 end-to-end waterfall, kernels &amp; energy</h2>
-          <p class="lede">Sequence cells compare each stacked optimization against the warm HALO baseline under exact batch-digest parity. Regressions are shown, not hidden.</p>
+          <p class="eyebrow"><span class="eyebrow-n">03</span>Track 1 · <code>wc-opti</code> · Round-03</p>
+          <h2 id="h-track1">H200 NVFP4 waterfall, 16k headroom &amp; kernel cures</h2>
+          <p class="lede">Round-03 live H200 sequence cells compare every stacked hook against <em>both</em> the stock BF16 and stock NVFP4 HALO anchors under exact batch-digest parity. The Round-02 BF16 waterfall is preserved as an archive tab.</p>
           <div class="meta-row" id="t1-meta"></div>
         </header>
 
@@ -129,12 +130,13 @@
 
         <div class="panel">
           <div class="panel-head">
-            <h3>H200 kernel waterfalls</h3>
+            <h3>Kernel, CPU16 &amp; GRPO-tree waterfalls</h3>
             <div class="tabs" id="t1-kernel-tabs" role="tablist" aria-label="Kernel family"></div>
           </div>
           <div class="tab-panel" id="t1-kernel-body" role="tabpanel" tabindex="0"></div>
         </div>
 
+        <div class="panel disclosures" id="t1-disclosures" aria-label="Track 1 honest disclosures"></div>
         <div class="energy-banner" id="t1-disclaimer"></div>
       </div>
     </section>
@@ -143,11 +145,74 @@
     <section class="section" id="track2" aria-labelledby="h-track2">
       <div class="wrap">
         <header class="section-head">
-          <p class="eyebrow eyebrow-cyan"><span class="eyebrow-n">04</span>Track 2 · <code>wc-spec</code></p>
-          <h2 id="h-track2">Formal Lean lab: Pure-Init specialization</h2>
-          <p class="lede">Contamination-audited evaluation, an R1–R5 anti-cheat oracle with kernel axiom tripwires, and an OfflineGRPO loop fenced by gauge-whitened LoRA and Riccati halting.</p>
+          <p class="eyebrow eyebrow-cyan"><span class="eyebrow-n">04</span>Track 2 · <code>wc-spec</code> · Round-03</p>
+          <h2 id="h-track2">Gemma-4-31B Stage-3: scale ladder, tiers &amp; the G6 save</h2>
+          <p class="lede">Contamination-audited Pure-Init evaluation, a zero-escape anti-cheat oracle, gauge-whitened ActGRA LoRA and a live AntiGoodhart halt. Every budget (1-turn vs 2-turn compiler feedback) is labelled next to the number it qualifies.</p>
           <div class="meta-row" id="t2-meta"></div>
         </header>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Scale-up ladder · 4B → 31B vs frontier</h3>
+              <p class="panel-sub">Solved unseen Pure-Init benchmark theorems per rung. Dashed lines are frontier references.</p>
+            </div>
+            <div class="tabs" id="t2-ladder-modes" role="tablist" aria-label="Scale ladder budget"></div>
+          </div>
+          <div class="chart" id="chart-ladder" role="tabpanel" tabindex="0"></div>
+          <div id="t2-ladder-qual"></div>
+          <div class="team-only" id="t2-ladder-table"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Per-tier Round-03 breakdown (T1–T4)</h3>
+              <p class="panel-sub">31B zero-shot K=2 vs Round-03 pass@1 and K=2 REPL, against DeepSeek 1-turn direct. Regressions are banded, not hidden.</p>
+            </div>
+          </div>
+          <div class="stat-grid" id="t2-tier-stats"></div>
+          <div class="chart" id="chart-tier"></div>
+          <div id="t2-tier-note"></div>
+          <div class="team-only" id="t2-tier-table"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Stage-3A SFT · GaugeWhitenedActGRA</h3>
+                <p class="panel-sub mono" id="t2-sft-sub"></p>
+              </div>
+            </div>
+            <div class="chart" id="chart-sft"></div>
+            <div class="stat-grid" id="t2-sft-stats"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Stage-3B GRPO · live G6 intervention</h3>
+                <p class="panel-sub mono" id="t2-g6-sub"></p>
+              </div>
+              <span id="t2-g6-badge"></span>
+            </div>
+            <div class="chart" id="chart-g6"></div>
+            <div class="stat-grid" id="t2-g6-stats"></div>
+          </div>
+        </div>
+
+        <div class="grid-2 grid-wide">
+          <div class="panel">
+            <div class="panel-head"><h3>G1–G10 kill-gate matrix</h3><span class="mono dim" id="t2-kg-count"></span></div>
+            <div class="kg-grid" id="t2-killgates"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Zero-leak corpus v2</h3></div>
+            <div id="t2-corpus-v2"></div>
+          </div>
+        </div>
+
+        <div class="panel disclosures" id="t2-disclosures" aria-label="Track 2 honest disclosures"></div>
 
         <div class="grid-2 grid-wide">
           <div class="panel">
@@ -160,7 +225,7 @@
             <div class="team-only" id="t2-prog-table"></div>
           </div>
           <div class="panel">
-            <div class="panel-head"><h3>Ground0 corpus &amp; eval disjointness</h3></div>
+            <div class="panel-head"><h3>Ground0 v1 corpus &amp; eval disjointness</h3></div>
             <div id="t2-corpus"></div>
           </div>
         </div>
@@ -168,7 +233,7 @@
         <div class="panel">
           <div class="panel-head">
             <h3>Behavioral phase-shift matrix</h3>
-            <p class="panel-sub">Zero-Shot → Day-1 SFT → Day-2 GRPO. Cells shade by magnitude; deltas colour by whether the move went the right way.</p>
+            <p class="panel-sub">4B Zero-Shot → Day-1 SFT → Day-2 GRPO, plus the 31B Round-03 scale-up column. Cells shade by magnitude; deltas colour by whether the move went the right way.</p>
           </div>
           <div id="t2-phase"></div>
         </div>
@@ -193,16 +258,16 @@
           <div class="tw-grid" id="t2-tripwires"></div>
         </div>
 
-        <div class="panel">
+        <div class="panel team-only">
           <div class="panel-head">
             <div>
-              <h3>OfflineGRPO training curve</h3>
+              <h3>Round-02 4B OfflineGRPO training curve (archive)</h3>
               <p class="panel-sub mono" id="t2-grpo-sub"></p>
             </div>
           </div>
           <div class="chart" id="chart-grpo"></div>
           <div class="stat-grid" id="t2-grpo-stats"></div>
-          <div class="team-only" id="t2-grpo-table"></div>
+          <div id="t2-grpo-table"></div>
         </div>
 
         <div class="grid-2">
@@ -229,71 +294,132 @@
       </div>
     </section>
 
-    <!-- 05 · Ledger -->
+    <!-- 05 · Science -->
+    <section class="section" id="science" aria-labelledby="h-science">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow eyebrow-violet"><span class="eyebrow-n">05</span>Science · <code>transverse-interp</code> &amp; <code>exact-math</code></p>
+          <h2 id="h-science">14B–31B transverse interp &amp; exact-math breakthroughs</h2>
+          <p class="lede">A blinded cross-family interpretability scale-up — with its preregistered gates reported as promoted or falsified at scale, exactly as measured — and a batch of brand-new Pure-Init Lean certificates, including an exact ceiling that a published weak-value claim exceeds.</p>
+        </header>
+
+        <div class="sci-part">
+          <p class="sci-kicker mono"><span class="sci-letter">A</span>Transverse interpretability · scale-up</p>
+          <div class="panel sci-panel tone-violet" id="ti-head"></div>
+          <div class="gate-grid" id="ti-gates"></div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h3>Gate 1 · six directed model pairs</h3>
+                <p class="panel-sub">W_white closure across families vs the shuffled null, and the raw R² probes behind it.</p>
+              </div>
+              <div class="tabs" id="ti-pair-modes" role="tablist" aria-label="Pair metric"></div>
+            </div>
+            <div class="chart" id="chart-ti-pairs" role="tabpanel" tabindex="0"></div>
+            <div class="team-only" id="ti-pair-table"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Gate 3 · Had.16.3 vs Block-H4 covariance drift</h3>
+                  <p class="panel-sub">Spectral-norm drift per model (lower is better).</p>
+                </div>
+              </div>
+              <div class="chart" id="chart-ti-drift"></div>
+              <div id="ti-drift-note"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Conditioning contrast · κ₆₄</h3>
+                  <p class="panel-sub">Median 64-block condition number per model (log scale).</p>
+                </div>
+              </div>
+              <div class="chart" id="chart-ti-kappa"></div>
+              <h4 class="sub-h">BF16 exact orthogonality probe</h4>
+              <div id="ti-ortho"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sci-part">
+          <p class="sci-kicker mono"><span class="sci-letter is-gold">B</span>Exact-math breakthroughs · Pure-Init Lean</p>
+          <div class="panel sci-panel tone-gold" id="em-head"></div>
+          <div class="bk-grid" id="em-cards"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 · Ledger -->
     <section class="section" id="ledger" aria-labelledby="h-ledger">
       <div class="wrap">
         <header class="section-head">
-          <p class="eyebrow"><span class="eyebrow-n">05</span>Ledger</p>
+          <p class="eyebrow"><span class="eyebrow-n">06</span>Ledger</p>
           <h2 id="h-ledger">Formal verification &amp; reproducibility ledger</h2>
-          <p class="lede">Every experimental round, its hardware, spend and artifact digest — cross-checked against the provenance manifest — plus the Pure-Init theorem inventory.</p>
+          <p class="lede">Every experimental round, its audit verdict, hardware, spend and artifact digest — cross-checked against the provenance manifest — plus the full Pure-Init theorem inventory.</p>
         </header>
 
         <div class="panel">
-          <div class="panel-head"><h3>Experimental rounds</h3></div>
+          <div class="panel-head"><h3>Verified rounds</h3><span class="mono dim" id="ledger-count"></span></div>
           <div class="stat-grid" id="ledger-totals"></div>
           <div id="ledger-rounds"></div>
         </div>
 
         <div class="panel">
           <div class="panel-head">
-            <h3>Pure-Init <code>OptiEquiv.lean</code> theorem browser</h3>
+            <h3>Pure-Init Lean theorem browser</h3>
             <span class="mono dim" id="thm-count" aria-live="polite"></span>
           </div>
           <div class="stat-grid" id="thm-stats"></div>
+          <div class="filter-bar thm-suites" id="thm-suites" role="toolbar" aria-label="Filter theorems by suite"></div>
           <div class="thm-toolbar">
             <div class="filter-bar" id="thm-filters" role="toolbar" aria-label="Filter theorems by category"></div>
             <label class="search">
               <span class="sr-only">Search theorems</span>
-              <input type="search" id="thm-search" placeholder="Search name or docstring…" autocomplete="off" spellcheck="false">
+              <input type="search" id="thm-search" placeholder="Search name, suite or docstring…" autocomplete="off" spellcheck="false">
             </label>
           </div>
           <div class="thm-grid" id="thm-list"></div>
           <p class="empty" id="thm-empty" hidden>No theorems match the current filter.</p>
+          <div class="thm-more" id="thm-more"></div>
         </div>
 
         <div class="panel team-only">
-          <div class="panel-head"><h3>Provenance source manifest</h3></div>
+          <div class="panel-head"><h3>Provenance source manifest</h3><span class="mono dim" id="ledger-src-count"></span></div>
           <div id="ledger-sources"></div>
         </div>
       </div>
     </section>
 
-    <!-- 06 · Team -->
+    <!-- 07 · Team -->
     <section class="section" id="team" aria-labelledby="h-team">
       <div class="wrap">
         <header class="section-head">
-          <p class="eyebrow"><span class="eyebrow-n">06</span>Team</p>
-          <h2 id="h-team">Teammate live workspace &amp; next milestones</h2>
+          <p class="eyebrow"><span class="eyebrow-n">07</span>Team</p>
+          <h2 id="h-team">Teammate live workspace &amp; Round-04 queue</h2>
           <p class="lede">Pinned repositories and tracking issues. Team Live View unlocks the milestone queue and the one-command sync workflow.</p>
         </header>
 
         <div class="repo-grid" id="team-repos"></div>
 
         <div class="panel judge-only unlock">
-          <p>Milestone queue and copyable CLI workflow are part of <strong>Team Live View</strong>.</p>
+          <p>Round-04 milestone queue and copyable CLI workflow are part of <strong>Team Live View</strong>.</p>
           <button type="button" class="btn btn-primary" data-set-view="team" data-focus="team">Unlock Team Live View</button>
         </div>
 
         <div class="panel team-only">
           <div class="panel-head">
-            <h3>Active milestone queue</h3>
+            <h3>Round-04 milestone queue</h3>
             <span class="mono dim" id="team-ms-count"></span>
           </div>
           <div id="team-milestones"></div>
         </div>
 
         <div class="panel team-only">
-          <div class="panel-head"><h3>Sync &amp; preview workflow</h3></div>
+          <div class="panel-head"><h3>Sync, verify &amp; preview workflow</h3></div>
           <div class="cmd-grid" id="team-workflow"></div>
         </div>
       </div>

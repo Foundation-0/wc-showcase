@@ -142,10 +142,13 @@ export function signTone(v, goodWhenNeg = false) {
 }
 
 export function trackTone(t) {
-  const s = String(t ?? '');
+  const s = String(t ?? '').toLowerCase();
   if (s === 'bridge') return 'amber';
-  if (s === 'ft' || s.includes('spec')) return 'cyan';
-  if (s === 'opt' || s.includes('opti')) return 'emerald';
+  if (s.includes('interp')) return 'violet';
+  if (s.includes('math')) return 'gold';
+  if (s === 'shared' || s.includes('frontier')) return 'amber';
+  if (s === 'ft' || s.startsWith('ft-') || s.includes('spec')) return 'cyan';
+  if (s === 'opt' || s.startsWith('opt-') || s.includes('opti')) return 'emerald';
   return 'slate';
 }
 
@@ -334,7 +337,8 @@ export function barChart(container, cfg) {
     const series = cfg.series;
     const H = cfg.height || 260;
     const hasSub = cats.some((c) => c.sub);
-    const m = { t: 24, r: 14, b: hasSub ? 60 : 46, l: cfg.left || 58 };
+    const flags = (cfg.flags || []).filter((f) => isNum(f.index) && f.index >= 0 && f.index < cats.length);
+    const m = { t: flags.length ? 46 : 24, r: 14, b: hasSub ? 60 : 46, l: cfg.left || 58 };
     const vals = [];
     series.forEach((s) => s.values.forEach((v) => { if (isNum(v)) vals.push(v); }));
     (cfg.refs || []).forEach((r) => { if (isNum(r.value)) vals.push(r.value); });
@@ -351,6 +355,13 @@ export function barChart(container, cfg) {
 
     const svg = sv('svg', {
       viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: 'chart-svg', role: 'img', 'aria-label': cfg.title || 'Bar chart',
+    });
+
+    cats.forEach((c, i) => {
+      if (!c.highlight) return;
+      svg.append(sv('rect', {
+        x: m.l + i * band + 2, y: m.t - 8, width: Math.max(1, band - 4), height: Math.max(1, H - m.t + 6), rx: 8, class: `row-band tone-${c.highlight}`,
+      }));
     });
 
     const grid = sv('g', { class: 'grid' });
@@ -426,6 +437,21 @@ export function barChart(container, cfg) {
       );
     });
 
+    flags.forEach((f) => {
+      const cx = m.l + f.index * band + band / 2;
+      const label = String(f.label ?? '');
+      const tw = label.length * 6.6 + 18;
+      const fx = Math.max(2, Math.min(W - tw - 2, cx - tw / 2));
+      const tip = f.tip || label;
+      svg.append(sv('g', {
+        class: `flag tone-${f.tone || 'crimson'}`, tabindex: 0, 'data-tip': tip, 'aria-label': tip.replace(/\n/g, ' — '),
+      },
+      sv('line', { x1: cx, x2: cx, y1: 28, y2: m.t - 2, class: 'flag-stem' }),
+      sv('rect', { x: fx, y: 6, width: tw, height: 22, rx: 11, class: 'flag-box' }),
+      sv('circle', { cx: fx + 11, cy: 17, r: 3, class: 'flag-dot' }),
+      sv('text', { x: fx + tw / 2 + 5, y: 17.5, class: 'flag-txt', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, label)));
+    });
+
     container.replaceChildren(...(cfg.legend === false ? [] : [legend(series)]), svg);
   });
 }
@@ -440,18 +466,40 @@ export function barChart(container, cfg) {
 export function hBarChart(container, cfg) {
   mount(container, (W) => {
     const { rows, series } = cfg;
+    const refs = (cfg.refs || []).filter((r) => isNum(r.value));
     const multi = series.length > 1;
     const hasSub = rows.some((r) => r.sub);
     const rowH = cfg.rowH || Math.max(hasSub ? 40 : 28, multi ? series.length * 15 + 12 : 0);
     const narrow = W < 560;
     const labelW = Math.round(Math.min(cfg.labelW || 220, W * (narrow ? 0.36 : 0.32)));
     const noteW = cfg.noteW ? Math.round(Math.min(cfg.noteW, W * (narrow ? 0.24 : 0.26))) : 0;
-    const m = { t: 6, r: 14 + noteW, b: 24, l: labelW + 12 };
+    const m = { t: 6 + Math.min(2, refs.length) * 15, r: 14 + noteW, b: 24, l: labelW + 12 };
     const H = m.t + rows.length * rowH + m.b;
-    const vals = rows.flatMap((r) => r.values).filter(isNum);
-    const hi = Math.max(0, ...vals) || 1;
-    const tk = ticks(0, hi, narrow ? 3 : 5);
-    const xS = linear(0, tk[tk.length - 1], m.l, W - m.r);
+    const xr = W - m.r;
+    const vals = rows.flatMap((r) => r.values || []).filter(isNum);
+    const refVals = refs.map((r) => r.value);
+    const useLog = !!cfg.log;
+    let tk;
+    let xS;
+    if (useLog) {
+      const pos = [...vals, ...refVals].filter((v) => v > 0);
+      const src = pos.length ? pos : [1];
+      const lo = 10 ** Math.floor(Math.log10(Math.min(...src)));
+      let hiL = 10 ** Math.ceil(Math.log10(Math.max(...src)));
+      if (hiL <= lo) hiL = lo * 10;
+      const e0 = Math.round(Math.log10(lo));
+      const e1 = Math.round(Math.log10(hiL));
+      tk = [];
+      for (let e = e0; e <= e1; e += 1) tk.push(Number((10 ** e).toPrecision(6)));
+      xS = (v) => m.l + ((Math.log10(Math.max(v, lo)) - e0) / ((e1 - e0) || 1)) * (xr - m.l);
+    } else {
+      const lo = Math.min(0, isNum(cfg.min) ? cfg.min : 0, ...vals, ...refVals);
+      let hiV = Math.max(0, isNum(cfg.max) ? cfg.max : 0, ...vals, ...refVals);
+      if (hiV === lo) hiV = lo + 1;
+      tk = ticks(lo, hiV, narrow ? 3 : 5);
+      xS = linear(tk[0], tk[tk.length - 1], m.l, xr);
+    }
+    const x0 = useLog ? m.l : xS(0);
     const valFmt = cfg.valueFmt || ((v) => fmtAuto(v));
 
     const svg = sv('svg', {
@@ -466,10 +514,11 @@ export function hBarChart(container, cfg) {
     tk.forEach((t) => {
       const x = xS(t);
       grid.append(
-        sv('line', { x1: x, x2: x, y1: m.t, y2: H - m.b, class: t === 0 ? 'axis-zero' : 'grid-line' }),
+        sv('line', { x1: x, x2: x, y1: m.t, y2: H - m.b, class: t === 0 && !useLog ? 'axis-zero' : 'grid-line' }),
         sv('text', { x, y: H - m.b + 15, class: 'tick', 'text-anchor': 'middle' }, (cfg.tickFmt || fmtTick)(t)),
       );
     });
+    if (useLog) grid.append(sv('text', { x: xr, y: H - 2, class: 'axis-label', 'text-anchor': 'end' }, 'log₁₀ scale'));
     svg.append(grid);
 
     rows.forEach((r, i) => {
@@ -493,27 +542,36 @@ export function hBarChart(container, cfg) {
         const y = top + 5 + j * bh;
         const head = `${r.label}${multi ? ` · ${s.name}` : ''}`;
         if (!isNum(v)) {
-          svg.append(sv('text', { x: m.l + 4, y: y + bh / 2, class: 'hbar-val is-muted', 'dominant-baseline': 'middle' }, 'n/a'));
+          if (bh >= 8) svg.append(sv('text', { x: x0 + 4, y: y + bh / 2, class: 'hbar-val is-muted', 'dominant-baseline': 'middle' }, cfg.naLabel || 'n/a'));
           return;
         }
         const tone = (!multi && r.tone) || (typeof s.tone === 'function' ? s.tone(v, i) : s.tone) || 'emerald';
-        const w = Math.max(1.5, xS(v) - m.l);
+        const xv = xS(v);
+        const neg = !useLog && v < 0;
+        const left = useLog ? m.l : Math.min(x0, xv);
+        const w = Math.max(1.5, useLog ? xv - m.l : Math.abs(xv - x0));
         const tip = cfg.tip ? cfg.tip(i, j, v) : `${head}\n${valFmt(v, i, j)}${r.note ? `\n${r.note}` : ''}`;
         const rect = sv('rect', {
-          x: m.l, y: y + 1, width: w, height: Math.max(2, bh - 2), rx: 2, class: `hbar tone-${tone}`, tabindex: 0,
+          x: left, y: y + 1, width: w, height: Math.max(2, bh - 2), rx: 2, class: `hbar tone-${tone}${neg ? ' is-neg' : ''}`, tabindex: 0,
           'data-tip': tip, 'aria-label': tip.replace(/\n/g, ' — '),
         });
         if (!REDUCED_MOTION) rect.style.animationDelay = `${(i * series.length + j) * 35}ms`;
         svg.append(rect);
         const lbl = valFmt(v, i, j);
         const lw = lbl.length * 6.2 + 10;
+        const ty = y + bh / 2 + 0.5;
         if (bh >= 10) {
-          if (w > lw) {
-            svg.append(sv('text', {
-              x: m.l + w - 5, y: y + bh / 2 + 0.5, class: 'hbar-val is-in', 'text-anchor': 'end', 'dominant-baseline': 'middle',
-            }, lbl));
-          } else if (m.l + w + lw <= W - m.r + 2) {
-            svg.append(sv('text', { x: m.l + w + 5, y: y + bh / 2 + 0.5, class: 'hbar-val', 'dominant-baseline': 'middle' }, lbl));
+          if (!neg) {
+            const endX = left + w;
+            if (w > lw) {
+              svg.append(sv('text', { x: endX - 5, y: ty, class: 'hbar-val is-in', 'text-anchor': 'end', 'dominant-baseline': 'middle' }, lbl));
+            } else if (endX + lw <= xr + 2) {
+              svg.append(sv('text', { x: endX + 5, y: ty, class: 'hbar-val', 'dominant-baseline': 'middle' }, lbl));
+            }
+          } else if (w > lw) {
+            svg.append(sv('text', { x: left + 5, y: ty, class: 'hbar-val is-in', 'dominant-baseline': 'middle' }, lbl));
+          } else if (left - lw >= m.l - 2) {
+            svg.append(sv('text', { x: left - 5, y: ty, class: 'hbar-val', 'text-anchor': 'end', 'dominant-baseline': 'middle' }, lbl));
           }
         }
       });
@@ -525,6 +583,18 @@ export function hBarChart(container, cfg) {
         if (r.note.length > nchars) nt.append(sv('title', null, r.note));
         svg.append(nt);
       }
+    });
+
+    refs.forEach((rf, k) => {
+      const x = xS(rf.value);
+      const tone = rf.tone || 'slate';
+      const endSide = x > (m.l + xr) / 2;
+      svg.append(
+        sv('line', { x1: x, x2: x, y1: 4 + (k % 2) * 15 + 8, y2: H - m.b, class: `ref-line tone-${tone}` }),
+        sv('text', {
+          x: endSide ? x - 5 : x + 5, y: 10 + (k % 2) * 15, class: `ref-label tone-${tone}`, 'text-anchor': endSide ? 'end' : 'start', 'dominant-baseline': 'middle',
+        }, rf.label),
+      );
     });
 
     const showLegend = cfg.legend !== false && (multi || cfg.legendSingle);
@@ -544,12 +614,14 @@ export function lineChart(container, cfg) {
     const xs = cfg.x;
     const left = cfg.series.filter((s) => s.axis !== 'right');
     const right = cfg.series.filter((s) => s.axis === 'right');
-    const m = { t: 16, r: right.length ? 62 : 18, b: 44, l: 62 };
-    const domain = (list) => {
-      const v = list.flatMap((s) => s.values).filter(isNum);
+    const markers = (cfg.markers || []).filter((mk) => isNum(mk.x));
+    const hRefs = (cfg.refs || []).filter((r) => isNum(r.value));
+    const m = { t: markers.length ? 34 : 16, r: right.length ? 62 : 18, b: 44, l: 62 };
+    const domain = (list, extra = []) => {
+      const v = [...list.flatMap((s) => s.values).filter(isNum), ...extra];
       return ticks(Math.min(0, ...v), Math.max(0, ...v), 5);
     };
-    const tL = domain(left);
+    const tL = domain(left, hRefs.map((r) => r.value));
     const tR = right.length ? domain(right) : null;
     const yL = linear(tL[0], tL[tL.length - 1], H - m.b, m.t);
     const yR = tR ? linear(tR[0], tR[tR.length - 1], H - m.b, m.t) : yL;
@@ -581,6 +653,24 @@ export function lineChart(container, cfg) {
     if (left.length) grid.append(sv('text', { class: `axis-label tone-${left[0].tone}`, 'text-anchor': 'middle', transform: `translate(13 ${(m.t + H - m.b) / 2}) rotate(-90)` }, left.map((s) => s.name).join(' / ')));
     if (right.length) grid.append(sv('text', { class: `axis-label tone-${right[0].tone}`, 'text-anchor': 'middle', transform: `translate(${W - 10} ${(m.t + H - m.b) / 2}) rotate(90)` }, right.map((s) => s.name).join(' / ')));
     svg.append(grid);
+
+    hRefs.forEach((rf) => {
+      const y = yL(rf.value);
+      svg.append(
+        sv('line', { x1: m.l, x2: W - m.r, y1: y, y2: y, class: `ref-line tone-${rf.tone || 'slate'}` }),
+        sv('text', { x: W - m.r - 4, y: y - 6, class: `ref-label tone-${rf.tone || 'slate'}`, 'text-anchor': 'end' }, rf.label),
+      );
+    });
+    markers.forEach((mk) => {
+      const x = xS(mk.x);
+      const endSide = x > (m.l + W - m.r) * 0.62;
+      svg.append(
+        sv('line', { x1: x, x2: x, y1: m.t - 10, y2: H - m.b, class: `ref-line marker-line tone-${mk.tone || 'crimson'}` }),
+        sv('text', {
+          x: endSide ? x - 5 : x + 5, y: m.t - 16, class: `ref-label tone-${mk.tone || 'crimson'}`, 'text-anchor': endSide ? 'end' : 'start',
+        }, mk.label),
+      );
+    });
 
     const ptsBySeries = [];
     cfg.series.forEach((s) => {
@@ -652,6 +742,83 @@ export function lineChart(container, cfg) {
       legend(cfg.series.map((s) => ({ ...s, name: `${s.name}${s.axis === 'right' ? ' (right axis)' : ' (left axis)'}` }))),
       svg,
     );
+  });
+}
+
+/* -------------------------------------------------------- number line */
+
+/**
+ * Annotated number line: shaded zones, hard walls and claimed points on one axis.
+ * cfg: { title, min, max, zones:[{from,to,label,tone}], marks:[{value,label,tone,kind:'wall'|'point',tip}],
+ *        valueFmt, height, tickCount }
+ */
+export function numberLine(container, cfg) {
+  mount(container, (W) => {
+    const H = cfg.height || 168;
+    const marks = (cfg.marks || []).filter((mk) => isNum(mk.value));
+    const rowsOfLabels = Math.min(2, marks.length);
+    const m = { t: 18 + rowsOfLabels * 16, r: 26, b: 34, l: 26 };
+    const lo = isNum(cfg.min) ? cfg.min : Math.min(...marks.map((mk) => mk.value));
+    let hi = isNum(cfg.max) ? cfg.max : Math.max(...marks.map((mk) => mk.value));
+    if (!(hi > lo)) hi = lo + 1;
+    const xS = linear(lo, hi, m.l, W - m.r);
+    const clampX = (v) => Math.max(m.l, Math.min(W - m.r, xS(v)));
+    const axisY = H - m.b;
+    const valFmt = cfg.valueFmt || ((v) => fmtAuto(v));
+    const svg = sv('svg', {
+      viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: 'chart-svg nl-svg', role: 'img', 'aria-label': cfg.title || 'Number line',
+    });
+
+    (cfg.zones || []).forEach((z) => {
+      if (!isNum(z.from) || !isNum(z.to)) return;
+      const x1 = clampX(Math.min(z.from, z.to));
+      const x2 = clampX(Math.max(z.from, z.to));
+      svg.append(sv('rect', {
+        x: x1, y: m.t, width: Math.max(1, x2 - x1), height: Math.max(1, axisY - m.t), class: `nl-zone tone-${z.tone || 'slate'}`,
+      }));
+      if (z.label && x2 - x1 > 60) {
+        svg.append(sv('text', {
+          x: (x1 + x2) / 2, y: axisY - 10, class: `nl-zone-label tone-${z.tone || 'slate'}`, 'text-anchor': 'middle',
+        }, clip(z.label, Math.max(6, Math.floor((x2 - x1) / 6.4)))));
+      }
+    });
+
+    const grid = sv('g', { class: 'grid' });
+    ticks(lo, hi, cfg.tickCount || (W < 560 ? 4 : 8)).filter((t) => t >= lo - 1e-9 && t <= hi + 1e-9).forEach((t) => {
+      const x = xS(t);
+      grid.append(
+        sv('line', { x1: x, x2: x, y1: axisY, y2: axisY + 5, class: 'axis-zero' }),
+        sv('text', { x, y: axisY + 18, class: 'tick', 'text-anchor': 'middle' }, (cfg.tickFmt || fmtTick)(t)),
+      );
+    });
+    grid.append(sv('line', { x1: m.l, x2: W - m.r, y1: axisY, y2: axisY, class: 'axis-zero' }));
+    svg.append(grid);
+
+    marks.forEach((mk, k) => {
+      const x = clampX(mk.value);
+      const tone = mk.tone || 'slate';
+      const ly = 12 + (k % 2) * 16;
+      const endSide = x > (m.l + W - m.r) * 0.6;
+      const tip = mk.tip || `${mk.label}\n${valFmt(mk.value)}`;
+      const g = sv('g', { class: `nl-mark tone-${tone}`, tabindex: 0, 'data-tip': tip, 'aria-label': tip.replace(/\n/g, ' — ') });
+      if (mk.kind === 'wall') {
+        g.append(
+          sv('rect', { x: x - 2, y: ly + 6, width: 4, height: Math.max(1, axisY - ly - 6), rx: 1, class: 'nl-wall' }),
+        );
+      } else {
+        const cy = (m.t + axisY) / 2;
+        g.append(
+          sv('line', { x1: x, x2: x, y1: ly + 6, y2: axisY, class: 'nl-stem' }),
+          sv('path', { d: `M${x},${cy - 8} L${x + 8},${cy} L${x},${cy + 8} L${x - 8},${cy} Z`, class: 'nl-point' }),
+        );
+      }
+      g.append(sv('text', {
+        x: endSide ? x - 6 : x + 6, y: ly, class: `ref-label tone-${tone}`, 'text-anchor': endSide ? 'end' : 'start', 'dominant-baseline': 'middle',
+      }, mk.label));
+      svg.append(g);
+    });
+
+    container.replaceChildren(svg);
   });
 }
 
