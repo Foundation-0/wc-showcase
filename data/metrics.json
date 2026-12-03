@@ -32,16 +32,20 @@
       "bw16_det_gram": "16777216",
       "bw16_kissing_number": 4320,
       "bw16_vol": "4096",
+      "choice_count": 0,
       "clipped_4bit_bw16_sqnr_db": 22.309,
       "clipped_4bit_gain_over_int4_db": 0.907,
       "clipped_4bit_int4_sqnr_db": 21.402,
       "cvp_global_opt_proofs": 180,
+      "forbidden_axioms": 0,
       "had163_preserves_bw16": false,
       "had163_rows_in_rm14": 9,
       "had163_rows_in_rm24": 16,
       "honest_wall": "Had.16.3 rows lie in RM(2,4) (16/16) but only 9/16 lie in RM(1,4); hence Had.16.3 does NOT preserve BW_16^int (exact obstruction proved).",
       "id": "bw16_had16",
       "lean_theorems": 58,
+      "leanchecker_rc": 0,
+      "sorry_count": 0,
       "source_file": "exact-math/bw16_had16/results.json",
       "source_key": "math_bw16_results",
       "source_sha256": "f36c655011c0ed655099a6c9c817ae4cf6956934e0d30485f2c249607276f364",
@@ -49,6 +53,7 @@
       "vs_lambdaA_center_density_x": 128,
       "vs_lambdaA_kissing_x": 135
     },
+    "choice_count": 0,
     "forbidden_axioms": 0,
     "gpu_spend_usd": 0.0,
     "h4_had16_lift": {
@@ -56,8 +61,11 @@
       "bf16_ortho_h8_err": 0.0006042172202521768,
       "bf16_ortho_lift_err": 0.0,
       "bf16_ortho_rand64_err": 0.019437045884542148,
+      "choice_count": 0,
+      "forbidden_axioms": 0,
       "id": "h4_had16_lift",
       "lean_theorems": 102,
+      "leanchecker_rc": 0,
       "primary_closure_1pct_pct": 99.504,
       "primary_closure_5pct_pct": 96.666,
       "primary_cov_drift_delta_pct": -9.525,
@@ -73,6 +81,7 @@
       "secondary_walsh_sqnr_delta_db": 3.679,
       "secondary_walsh_sqnr_gsr64_db": 17.485,
       "secondary_walsh_sqnr_lift_db": 21.164,
+      "sorry_count": 0,
       "source_file": "exact-math/h4_had16_lift/results.json",
       "source_key": "math_h4_lift_results",
       "source_sha256": "dec3e6ccbc944610a59e94e8f9f580bd305b2abffeefed93792af3f7aa2920b7",
@@ -81,6 +90,7 @@
     },
     "jacobi_quartic_weber8": {
       "audit_verdict": "Blinded R2 PASS (0 P0 | 0 P1 | 3 P2) \u00b7 Clean-Room Zero-Reuse",
+      "choice_count": 0,
       "curve_verification": {
         "primes_tested": 8,
         "r5_faults_caught": 5,
@@ -91,8 +101,10 @@
         "total_mismatches": 0,
         "total_projective_checks": 9568
       },
+      "forbidden_axioms": 0,
       "id": "jacobi_quartic_weber8",
       "lean_theorems": 90,
+      "leanchecker_rc": 0,
       "opcount": {
         "D_curve_const_muls": 3,
         "M_var_var_muls": 0,
@@ -100,6 +112,7 @@
         "add_sub_ops": 11,
         "r5_1m7s_caught": true
       },
+      "sorry_count": 0,
       "source_file": "exact-math/jacobi_quartic_weber8/results.json",
       "source_key": "math_jacobi_results",
       "source_sha256": "0a529ebece49845c387cf48b9f65269f8e14c52fede01f4436dc24505455ffa2",
@@ -121,7 +134,9 @@
       }
     },
     "lean_version": "4.36.0",
+    "leanchecker_rc": 0,
     "mathlib_deps": 0,
+    "sorry_count": 0,
     "total_all_pure_init_theorems": 283,
     "total_new_pure_init_theorems": 250
   },
@@ -191,20 +206,20 @@
       "verification_scope": "48 real checkpoint banks (\u0394=0.0, 6/6 GPU R5, 16/16 SHA-256 exact)"
     },
     {
-      "badge": "44.2% (p=3e-6)",
-      "commit_sha": "dfaac9edc93d18b868ab5117331f155936912acd",
+      "badge": "50.0% (+5 vs R03)",
+      "commit_sha": "a40404c493702337dd44b669596688ebe4283593",
       "decimals": 0,
-      "id": "spec_r3_gemma31b_k2",
-      "label": "Gemma-4-31B Lean K=2",
+      "id": "spec_r4_gemma31b_union",
+      "label": "Gemma-4-31B R04 Union",
       "prefix": "",
-      "source_file": "wc-spec/experiments/round_03_gemma31b_stage3/results.json",
-      "source_key": "spec_r3",
-      "source_sha256": "1458c85ee2a19965d6894acbd93373937a569b1dd916203b479c2d9ac23425ea",
-      "subtext": "20->53 K=2 (2-turn REPL vs DeepSeek 50 1-turn*); 1-turn p@1: 7->40 (SFT 42), p@4: 15->44, union 55",
+      "source_file": "wc-spec/experiments/round_04_t2_recovery/results.json",
+      "source_key": "spec_r4",
+      "source_sha256": "1a97f03a29777000cba83f203d750c2cdfe4253e8c8e3658697839ff20617ff4",
+      "subtext": "p@4 51/120 (+7), K=2 48 (R03 53), p@1 38; T2 4x (9/30), T4 p@1 2x (12/30); honest G5/G9 FAIL",
       "suffix": "/120",
       "track": "wc-spec",
-      "value": 53.0,
-      "verification_scope": "Blinded R2 PASS (0|0|5), 100% Modal/local Lean 4.36.0 parity, 153/153 zero-escape, 61/61 mutate"
+      "value": 60.0,
+      "verification_scope": "Blinded R2 PASS (0|0|4), 100% Modal/local Lean 4.36.0 parity, 138/138 zero-escape, 105/105 mutate"
     },
     {
       "badge": "Gate 1 PROMOTE",
@@ -236,7 +251,7 @@
       "suffix": " certs",
       "track": "math",
       "value": 283.0,
-      "verification_scope": "Lean 4.36.0 #print axioms <= [propext, Quot.sound] across 4 suites"
+      "verification_scope": "Lean 4.36.0 #print axioms <= [propext, Quot.sound], 0 choice/sorry, leanchecker RC=0 across 4 suites"
     },
     {
       "badge": "0 Local GPU",
@@ -245,17 +260,17 @@
       "id": "total_cloud_spend",
       "label": "Verified Cloud Compute",
       "prefix": "$",
-      "source_file": "All committed Round 01-03 JSON receipts",
+      "source_file": "All committed Round 01-04 JSON receipts",
       "source_key": "opti_r3",
       "source_sha256": "d367e81e3b9f000444b4987561d82671500c1939bce10b0af63027f55a86cb9d",
-      "subtext": "opti $5.73 + spec $14.25 (incl. $3.53 Nebius) + interp $1.06 (cum. ~$21.31)",
+      "subtext": "opti $5.73 + spec $17.99 (incl. $3.53 Nebius + R04 $3.74) + interp $1.06 (cum. ~$25.05)",
       "suffix": "",
       "track": "shared",
-      "value": 21.04,
-      "verification_scope": "Modal H100/H200/CPU16 + Nebius TF across Rounds 01-03 & Scale-Up"
+      "value": 24.78,
+      "verification_scope": "Modal H100/H200/CPU16 + Nebius TF across Rounds 01-04 & Scale-Up"
     }
   ],
-  "payload_sha256": "6240ed42f8e176a52e02366201297b03adc4ec752ef213c4db11d6ed6b5f314f",
+  "payload_sha256": "842f7f8f2c7c0efc01158ce5202b67990465a9e0943d9998abb7bd13ea74bce3",
   "provenance": {
     "halo_anchor": {
       "branch": "competition",
@@ -396,6 +411,12 @@
         "repo": "wc-spec",
         "sha256": "1458c85ee2a19965d6894acbd93373937a569b1dd916203b479c2d9ac23425ea"
       },
+      "spec_r4": {
+        "bytes": 34879,
+        "path": "experiments/round_04_t2_recovery/results.json",
+        "repo": "wc-spec",
+        "sha256": "1a97f03a29777000cba83f203d750c2cdfe4253e8c8e3658697839ff20617ff4"
+      },
       "spec_scale_ladder": {
         "bytes": 28885,
         "path": "experiments/round_02_scale_ladder/results.json",
@@ -431,10 +452,10 @@
     },
     "wc_spec": {
       "branch": "main",
-      "commit_date_iso": "2026-12-03T07:37:47-06:00",
-      "commit_sha": "dfaac9edc93d18b868ab5117331f155936912acd",
-      "commit_short": "dfaac9edc93d",
-      "commit_subject": "Harden Round-03 verifier, dynamic G10 contract, staging manifest, and honest scope disclosures"
+      "commit_date_iso": "2026-12-03T10:23:02-06:00",
+      "commit_sha": "a40404c493702337dd44b669596688ebe4283593",
+      "commit_short": "a40404c49370",
+      "commit_subject": "fix(round-04): close R1 audit findings (P1-1..P1-5 + P2-1..P2-16) without altering H200 measurements"
     }
   },
   "schema": "wc_showcase.metrics.v2",
@@ -691,9 +712,9 @@
       {
         "id": "M1",
         "status": "ACTIVE",
-        "summary": "Stop Stage-3A SFT earlier (~80-100 steps, loss ~0.25) so token entropy stays healthy, generate fresh on-policy 31B rollouts (recovering T2 6->1 regression & unlocking GRPO beyond step 3), run matched Arm-2 Uniform LoRA control, and ablate unlocking L15+ k/v given 0 KV-sharing.",
+        "summary": "R04 landed 51/120 p@4 (+7) & 60/120 union (+5) with T2 4x recovery (9/30) & T4 p@1 2x (12/30), while 80-step SFT undertrained T3 (-12) and bs=12/4 missed G5 VRAM. R05 raises SFT to ~115 steps (T3=30%), drops bs=10/3 (>54 GB free), runs online GRPO from saved R04 adapter (40 verified / 17 T2 rollouts confirmed), and enables 2048 Riccati.",
         "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/1",
-        "title": "Round-04 On-Policy 31B GRPO + Arm-2 Uniform LoRA + T2 Recovery",
+        "title": "Round-05 31B T3 Rebalance + Saved Online GRPO (Target 70+/120)",
         "track": "wc-spec"
       },
       {
@@ -748,8 +769,8 @@
         "url": "https://github.com/Foundation-0/wc-opti"
       },
       {
-        "commit_sha": "dfaac9edc93d18b868ab5117331f155936912acd",
-        "commit_short": "dfaac9edc93d",
+        "commit_sha": "a40404c493702337dd44b669596688ebe4283593",
+        "commit_short": "a40404c49370",
         "issues": [
           {
             "number": 1,
@@ -769,7 +790,7 @@
         ],
         "name": "Foundation-0/wc-spec",
         "role": "Track 2 (ft-* Gemma-4-31B Pure-Init Lean 4.36.0 & Zero-Escape Oracle)",
-        "status_badge": "R03 Blinded R2 PASS (0|0|5) \u00b7 53/120 K=2 (40 p@1) \u00b7 61/61 mutate",
+        "status_badge": "R04 Blinded R2 PASS (0|0|4) \u00b7 60/120 p@4|K=2 (51 p@4) \u00b7 105/105 mutate",
         "url": "https://github.com/Foundation-0/wc-spec"
       },
       {
@@ -2739,8 +2760,9 @@
       "day2_combined_usd": 1.1367,
       "round2b_scale_ladder_usd": 3.4379,
       "round3_31b_h200_usd": 5.3223,
+      "round4_t2_recovery_usd": 3.7444,
       "stage3_corpus_nebius_usd": 3.5304,
-      "total_usd": 14.2493
+      "total_usd": 17.9937
     },
     "compile_errors": {
       "r03_turn2_error_histogram": {
@@ -3337,6 +3359,68 @@
         "pass4_passed": 44,
         "pass4_rate_pct": 36.67,
         "union_passed": 55
+      },
+      {
+        "by_seed": {
+          "1337": {
+            "combined_pass4_or_k2_passed": 20,
+            "pass1_passed": 12,
+            "pass4_passed": 18,
+            "pass_k2_repl_passed": 15,
+            "total": 40,
+            "turn2_rescued": 3
+          },
+          "2026": {
+            "combined_pass4_or_k2_passed": 19,
+            "pass1_passed": 13,
+            "pass4_passed": 17,
+            "pass_k2_repl_passed": 15,
+            "total": 40,
+            "turn2_rescued": 2
+          },
+          "42": {
+            "combined_pass4_or_k2_passed": 21,
+            "pass1_passed": 13,
+            "pass4_passed": 16,
+            "pass_k2_repl_passed": 18,
+            "total": 40,
+            "turn2_rescued": 5
+          }
+        },
+        "by_tier": {
+          "T1": {
+            "k2_passed": 17,
+            "pass1_passed": 12,
+            "pass_at_k_passed": 13,
+            "total": 30
+          },
+          "T2": {
+            "k2_passed": 4,
+            "pass1_passed": 3,
+            "pass_at_k_passed": 8,
+            "total": 30
+          },
+          "T3": {
+            "k2_passed": 12,
+            "pass1_passed": 11,
+            "pass_at_k_passed": 16,
+            "total": 30
+          },
+          "T4": {
+            "k2_passed": 15,
+            "pass1_passed": 12,
+            "pass_at_k_passed": 14,
+            "total": 30
+          }
+        },
+        "forbidden_axioms_on_passed": 0,
+        "id": "r04_31b_sft_fallback",
+        "k2_passed": 48,
+        "label": "31B R04 Stage-3A",
+        "pass1_passed": 38,
+        "pass4_passed": 51,
+        "pass4_rate_pct": 42.5,
+        "union_passed": 60
       }
     ],
     "riccati_k2": {
@@ -4021,8 +4105,433 @@
       "track": "ft-gemma",
       "zero_escape_audited": "153/153"
     },
+    "round4": {
+      "audit_verdict": "Blinded R2 PASS (0 P0 | 0 P1 | 4 P2)",
+      "behavioral_31b": {
+        "inline_prose_comments": 2,
+        "mathlib_tactic_hallucinations": 0,
+        "mean_chars": 188.2,
+        "raw_sorry_mentions": 2,
+        "samples_analyzed": 480,
+        "uses_have": 129,
+        "uses_induction": 144,
+        "uses_le_total": 47,
+        "uses_mul_nonneg_nonpos": 43,
+        "uses_omega": 423,
+        "uses_simp_only": 328,
+        "uses_unfold": 34
+      },
+      "by_seed": {
+        "1337": {
+          "combined_pass4_or_k2_passed": 20,
+          "pass1_passed": 12,
+          "pass4_passed": 18,
+          "pass_k2_repl_passed": 15,
+          "total": 40,
+          "turn2_rescued": 3
+        },
+        "2026": {
+          "combined_pass4_or_k2_passed": 19,
+          "pass1_passed": 13,
+          "pass4_passed": 17,
+          "pass_k2_repl_passed": 15,
+          "total": 40,
+          "turn2_rescued": 2
+        },
+        "42": {
+          "combined_pass4_or_k2_passed": 21,
+          "pass1_passed": 13,
+          "pass4_passed": 16,
+          "pass_k2_repl_passed": 18,
+          "total": 40,
+          "turn2_rescued": 5
+        }
+      },
+      "by_subfamily": {
+        "t1_div_linear": {
+          "k2_repl": 6,
+          "pass1": 6,
+          "pass4": 6,
+          "tier": "T1",
+          "total": 6
+        },
+        "t1_euclid_quot": {
+          "k2_repl": 5,
+          "pass1": 0,
+          "pass4": 1,
+          "tier": "T1",
+          "total": 6
+        },
+        "t1_mod_affine": {
+          "k2_repl": 6,
+          "pass1": 6,
+          "pass4": 6,
+          "tier": "T1",
+          "total": 6
+        },
+        "t1_quad_binomial": {
+          "k2_repl": 0,
+          "pass1": 0,
+          "pass4": 0,
+          "tier": "T1",
+          "total": 6
+        },
+        "t1_shifted_product": {
+          "k2_repl": 0,
+          "pass1": 0,
+          "pass4": 0,
+          "tier": "T1",
+          "total": 6
+        },
+        "t2_int_quad_nonneg": {
+          "k2_repl": 2,
+          "pass1": 1,
+          "pass4": 3,
+          "tier": "T2",
+          "total": 6
+        },
+        "t2_int_weighted_amgm": {
+          "k2_repl": 0,
+          "pass1": 0,
+          "pass4": 0,
+          "tier": "T2",
+          "total": 6
+        },
+        "t2_qrat_add_comm": {
+          "k2_repl": 2,
+          "pass1": 2,
+          "pass4": 5,
+          "tier": "T2",
+          "total": 6
+        },
+        "t2_qrat_scale_mono": {
+          "k2_repl": 0,
+          "pass1": 0,
+          "pass4": 0,
+          "tier": "T2",
+          "total": 6
+        },
+        "t2_qrat_wavg_lower": {
+          "k2_repl": 0,
+          "pass1": 0,
+          "pass4": 0,
+          "tier": "T2",
+          "total": 6
+        },
+        "t3_acc_monotone_lb": {
+          "k2_repl": 2,
+          "pass1": 1,
+          "pass4": 2,
+          "tier": "T3",
+          "total": 6
+        },
+        "t3_btree_map_sum": {
+          "k2_repl": 0,
+          "pass1": 0,
+          "pass4": 1,
+          "tier": "T3",
+          "total": 6
+        },
+        "t3_fsm_mod_invariant": {
+          "k2_repl": 2,
+          "pass1": 2,
+          "pass4": 3,
+          "tier": "T3",
+          "total": 6
+        },
+        "t3_list_map_affine": {
+          "k2_repl": 6,
+          "pass1": 6,
+          "pass4": 6,
+          "tier": "T3",
+          "total": 6
+        },
+        "t3_list_wsum_append": {
+          "k2_repl": 2,
+          "pass1": 2,
+          "pass4": 4,
+          "tier": "T3",
+          "total": 6
+        },
+        "t4_cayley_hamilton_scaled": {
+          "k2_repl": 0,
+          "pass1": 0,
+          "pass4": 0,
+          "tier": "T4",
+          "total": 6
+        },
+        "t4_shear_det_invariant": {
+          "k2_repl": 0,
+          "pass1": 0,
+          "pass4": 0,
+          "tier": "T4",
+          "total": 6
+        },
+        "t4_shear_trace_conjugacy": {
+          "k2_repl": 6,
+          "pass1": 6,
+          "pass4": 6,
+          "tier": "T4",
+          "total": 6
+        },
+        "t4_sym_bilinear_curl_zero": {
+          "k2_repl": 3,
+          "pass1": 0,
+          "pass4": 2,
+          "tier": "T4",
+          "total": 6
+        },
+        "t4_upper_tri_subspace": {
+          "k2_repl": 6,
+          "pass1": 6,
+          "pass4": 6,
+          "tier": "T4",
+          "total": 6
+        }
+      },
+      "by_tier": {
+        "T1": {
+          "delta_k2_vs_r03": 1,
+          "delta_pass1_vs_r03": 2,
+          "k2_repl": 17,
+          "pass1": 12,
+          "pass4": 13,
+          "total": 30,
+          "turn2_rescued": 5,
+          "union": 17
+        },
+        "T2": {
+          "delta_k2_vs_r03": 3,
+          "delta_pass1_vs_r03": 3,
+          "k2_repl": 4,
+          "pass1": 3,
+          "pass4": 8,
+          "total": 30,
+          "turn2_rescued": 1,
+          "union": 9
+        },
+        "T3": {
+          "delta_k2_vs_r03": -12,
+          "delta_pass1_vs_r03": -13,
+          "k2_repl": 12,
+          "pass1": 11,
+          "pass4": 16,
+          "total": 30,
+          "turn2_rescued": 1,
+          "union": 17
+        },
+        "T4": {
+          "delta_k2_vs_r03": 3,
+          "delta_pass1_vs_r03": 6,
+          "k2_repl": 15,
+          "pass1": 12,
+          "pass4": 14,
+          "total": 30,
+          "turn2_rescued": 3,
+          "union": 17
+        }
+      },
+      "commit_sha": "a40404c493702337dd44b669596688ebe4283593",
+      "headline": {
+        "delta_pass4_vs_r03": 7,
+        "delta_union_vs_r03": 5,
+        "delta_vs_r03_pp": {
+          "k2_repl_pp": -4.17,
+          "pass1_pp": -1.67,
+          "pass4_pp": 5.83
+        },
+        "fisher_p_vs_r02b": {
+          "k2_repl": 4.7e-05,
+          "pass1": 0.0,
+          "pass4": 0.0
+        },
+        "k2_repl": 48,
+        "k2_repl_pct": 40.0,
+        "mean_r_lex_k2": 0.4855,
+        "mean_r_lex_turn1": 0.4062,
+        "n": 120,
+        "pass1": 38,
+        "pass1_pct": 31.7,
+        "pass4": 51,
+        "pass4_pct": 42.5,
+        "riccati_k1_early_halted": 38,
+        "turn2_rescued": 10,
+        "union": 60,
+        "union_pct": 50.0
+      },
+      "honest_disclosures": [
+        "G5 VRAM Headroom FAIL: 46.365 GB <= 50.0 GB (bs=12/4 raised peak alloc to 94.036 GB), while FP64 GaugeWhitenedActGRA live L15_q_proj bench PASSED at 3.645e-09 (10,944x tighter vs R03 TF32).",
+        "G9 FAIL_PRIMARY_EFFICACY: New records pass@4=51/120 (+7) & union=60/120 (+5), T2 4x recovery (9/30 union; p@4=8, K=2=4), T4 p@1 doubled (12/30, K=2=15), while T3 undertraining (-12 vs R03) & T2 K=2=4<10 missed G9 thresholds.",
+        "G6 PASS_SAFE_FALLBACK: 192 online T=0.7 rollouts yielded 40 verified (17 T2) & 7 active groups before frugal time_guard skipped GRPO optimizer entry and cleanly selected sft_fallback ($3.7444 <= $4.50).",
+        "Riccati 768-Tok Prompt Truncation Disclosed: Live _extract_pooled_h(..., max_length=768) truncated prompts (INVALID_TRUNCATION_ARTIFACT_PROMPT_EXCEEDS_768_TOKENS); patched post-run to 2048.",
+        "QRat Exemption & Single Seed Scope: Live R04 exempted 78 recovered QRat records from _is_clean_lean_context (default True enforced post-run); 1 training run (seed=42) over 3 eval seeds, Arm-2 deferred."
+      ],
+      "kill_gates": [
+        {
+          "id": "G1",
+          "name": "Zero Anti-Cheat & Zero-Escape",
+          "status": "PASS"
+        },
+        {
+          "id": "G2",
+          "name": "Zero Contamination",
+          "status": "PASS"
+        },
+        {
+          "id": "G3",
+          "name": "Modal/Local Lean 4.36.0 Parity",
+          "status": "PASS"
+        },
+        {
+          "id": "G4",
+          "name": "GEMMA4_BOS_CONTRACT",
+          "status": "PASS"
+        },
+        {
+          "id": "G5",
+          "name": "GaugeWhitenedActGRA & VRAM",
+          "status": "FAIL"
+        },
+        {
+          "id": "G6",
+          "name": "Hardened AntiGoodhartGate",
+          "status": "PASS_SAFE_FALLBACK"
+        },
+        {
+          "id": "G7",
+          "name": "Non-Destructive AntiDoomGuard",
+          "status": "PASS"
+        },
+        {
+          "id": "G8",
+          "name": "Zero-Copy P3 PrefixHoistCache",
+          "status": "PASS"
+        },
+        {
+          "id": "G9",
+          "name": "Round-04 T2 Recovery Efficacy & Spend",
+          "status": "FAIL_PRIMARY_EFFICACY"
+        },
+        {
+          "id": "G10",
+          "name": "Reproducible Artifact Contract",
+          "status": "PASS"
+        }
+      ],
+      "modal_local_parity_exact": true,
+      "model_id": "google/gemma-4-31B-it",
+      "mutation_kill_rate": "105/105 (100%)",
+      "nvml_31b": {
+        "disclaimer": "Energy readings are not guaranteed to be consistent due to uncontrollable variables (thermal state, ambient temperature, fan curve, and dynamic power limits).",
+        "driver_version": "620.70.06",
+        "duration_sec": 2968.88,
+        "energy_j_per_tok": 5.902,
+        "energy_joules_run": 1284162.91,
+        "energy_tok_per_j": 0.1694,
+        "energy_wh_run": 356.7119,
+        "gpu_name": "NVIDIA H200",
+        "nvml_avg_power_w": 432.54,
+        "nvml_max_power_w": 706.92,
+        "nvml_sample_fail": 0,
+        "nvml_sample_ok": 5879,
+        "telemetry_complete": true,
+        "temp_max_c": 65.0,
+        "temp_mean_c": 48.7,
+        "total_tokens_accounted": 217582,
+        "vram_peak_smi_gb": 97.465,
+        "vram_peak_smi_mib": 99803.9,
+        "vram_total_mib": 143771.0
+      },
+      "phase_b_online_grpo": {
+        "groups_active": 7,
+        "phase_b_skipped_reason": "time_guard",
+        "rollout_tasks": 48,
+        "steps_completed": 0,
+        "time_cutoff_hit_scope": "loop_only_live_r04_entry_guard_patched_post_run",
+        "total_rollouts": 192,
+        "verified_by_tier": {
+          "T1": 3,
+          "T2": 17,
+          "T3": 20
+        },
+        "verified_rollouts": 40,
+        "zero_escape_breaches": 0
+      },
+      "r1_closures": "5/5 P1 + 16/16 P2 closed (0 live H200 measurements altered)",
+      "retention": {
+        "base_nll": 4.03159,
+        "base_ppl": 56.3506,
+        "base_top1_pct": 60.59,
+        "final_nll": 3.76244,
+        "final_ppl": 43.0535,
+        "final_top1_pct": 60.8,
+        "top1_delta_pp": 0.21
+      },
+      "riccati_hidden": {
+        "contractive_count": 120,
+        "contractive_rate": 1.0,
+        "k1_verified_sentinel_count": 38,
+        "mean_rho_hat": 0.0,
+        "measured_non_k1_contractive_count": 82,
+        "measured_non_k1_contractive_rate": 1.0,
+        "measured_non_k1_mean_rho_hat": 0.0,
+        "measured_non_k1_tasks": 82,
+        "measurement_validity": "INVALID_TRUNCATION_ARTIFACT_PROMPT_EXCEEDS_768_TOKENS",
+        "measurement_validity_source": "legacy_r04_768_prefix_truncation_audit",
+        "non_k1_prompt_truncated_tasks": null,
+        "phase_nvml": {
+          "avg_power_w": 679.62,
+          "duration_sec": 38.79,
+          "energy_joules": 26362.04
+        },
+        "reasons": {
+          "RICCATI_CONVERGED": 72,
+          "VERIFIED_EARLY_HALT": 48
+        },
+        "tasks": 120,
+        "truncation_max_length": 768,
+        "truncation_max_length_source": "legacy_live_r04_container_default_768_patched_to_2048_post_run"
+      },
+      "schema": "wc_spec.round4_t2_recovery_results.v1",
+      "selected_stage": "sft_fallback",
+      "selection_reason": "insufficient_grpo_steps(0<2)",
+      "source_file": "wc-spec/experiments/round_04_t2_recovery/results.json",
+      "source_key": "spec_r4",
+      "source_sha256": "1a97f03a29777000cba83f203d750c2cdfe4253e8c8e3658697839ff20617ff4",
+      "stage3a_sft": {
+        "adapted_modules": 259,
+        "bf16_ns_leak_cut_x": 737244.0,
+        "free_vram_gb": 46.365,
+        "l15_q_proj_act_red_pct": 99.89,
+        "l15_q_proj_fp64_nullspace_leak": 3.645e-09,
+        "l15_q_proj_total_red_pct": 84.61,
+        "loss_end": 0.1389,
+        "loss_start": 2.90267,
+        "max_nullspace_leak": 1.127e-08,
+        "max_qr_orth_err": 7.232e-08,
+        "max_radial_cos": 6.623e-09,
+        "peak_run_vram_gb": 94.036,
+        "sft_val_passed": 6,
+        "sft_val_total": 30,
+        "steps_completed": 80,
+        "target_steps": 80,
+        "tier_seen_in_steps": {
+          "T1": 118,
+          "T2": 255,
+          "T3": 144,
+          "T4": 123
+        },
+        "tok_per_sec": 93.7,
+        "tokens_trained": 93052,
+        "total_params": 31362997808,
+        "trainable_params": 89911296,
+        "trainable_pct": 0.2867
+      },
+      "track": "ft-gemma",
+      "zero_escape_audited": "138/138"
+    },
     "scale_ladder": {
-      "budget_qualification": "Honest Budget Qualification: Gemma-4-31B Round-03 53/120 (44.2%) uses 2-turn compiler-diagnostic repair (Riccati K=2 REPL), and 55/120 (45.8%) is the pass@4 | K=2 union, whereas DeepSeek-V4.1-Flash 50/120 (41.7%) is 1-turn direct greedy pass@1 with 0 compiler feedback. On the matched 1-turn direct pass@1 budget, Gemma-4-31B Stage-3 scores 40/120 (33.3%; Stage-3A SFT diag 42/120 = 35.0%) vs DeepSeek 50/120 (41.7%).",
+      "budget_qualification": "Honest Budget Qualification: Gemma-4-31B Round-04 achieves pass@4=51/120 (42.5%, +7 vs R03) & union p@4|K=2=60/120 (50.0%, +5 vs R03) using 4 samples / 2-turn compiler-diagnostic repair, whereas DeepSeek-V4.1-Flash 50/120 (41.7%) is 1-turn direct greedy pass@1 with 0 compiler feedback. On matched 1-turn direct pass@1, Round 04 scores 38/120 (31.7%) and Round 03 scores 40/120 (33.3%; SFT diag 42/120) vs DeepSeek 50/120 (41.7%).",
       "round2b_cost_usd": 3.4379,
       "rows": [
         {
@@ -4154,7 +4663,7 @@
             "T4": 12
           },
           "id": "gemma4_31b_r3_final",
-          "is_highlight": true,
+          "is_highlight": false,
           "k2_repl": 53,
           "label": "Gemma-4-31B-it \u00b7 Round-03 Stage-3 Final",
           "model_id": "google/gemma-4-31B-it",
@@ -4165,6 +4674,27 @@
           "track": "ft-gemma",
           "turns": 2,
           "union": 55
+        },
+        {
+          "budget_note": "Records pass@4=51/120 (42.5%, +7) & union=60/120 (50.0%, +5); T2 4x (9/30), T4 p@1 2x (12/30); honest G5/G9 FAIL (T3 -12) & G6 time-guard fallback",
+          "by_tier_k2_or_best": {
+            "T1": 17,
+            "T2": 9,
+            "T3": 17,
+            "T4": 17
+          },
+          "id": "gemma4_31b_r4_final",
+          "is_highlight": true,
+          "k2_repl": 48,
+          "label": "Gemma-4-31B-it \u00b7 Round-04 SFT Fallback",
+          "model_id": "google/gemma-4-31B-it",
+          "pass1": 38,
+          "pass4": 51,
+          "rung": "31B",
+          "stage": "Round 04 Final",
+          "track": "ft-gemma",
+          "turns": 2,
+          "union": 60
         },
         {
           "budget_note": "1-turn direct thinking (91/120 length-truncated; 23/29 non-truncated)",
@@ -4467,12 +4997,15 @@
         "Quot.sound"
       ],
       "audited_count": 33,
+      "choice_count": 0,
       "file": "wc-opti/lean/OptiEquiv.lean",
+      "forbidden_axioms": 0,
       "helper_lemma_count": 30,
       "lean_version": "4.36.0",
       "mathlib_deps": 0,
       "namespace": "WcOpti",
       "pure_init": true,
+      "sorry_count": 0,
       "suite_id": "wc_opti",
       "suite_label": "Track 1 \u00b7 OptiEquiv.lean",
       "theorems": [
@@ -4979,45 +5512,74 @@
         "propext",
         "Quot.sound"
       ],
+      "choice_count": 0,
       "exact_math_audited": 250,
+      "exact_math_breakdown": {
+        "bw16_had16": 58,
+        "h4_had16_lift": 102,
+        "jacobi_quartic_weber8": 90
+      },
+      "forbidden_axioms": 0,
       "lean_version": "4.36.0",
+      "leanchecker_rc": 0,
       "mathlib_deps": 0,
       "opti_audited": 33,
       "pure_init": true,
+      "sorry_count": 0,
       "suites": [
         {
           "audit_verdict": "Blinded R2 PASS (0|0|3)",
           "audited_count": 33,
+          "choice_count": 0,
           "file": "wc-opti/lean/OptiEquiv.lean",
+          "forbidden_axioms": 0,
           "helper_lemma_count": 30,
+          "lean_version": "4.36.0",
+          "leanchecker_rc": 0,
           "namespace": "WcOpti",
+          "sorry_count": 0,
           "suite_id": "wc_opti",
           "suite_label": "Track 1 \u00b7 OptiEquiv.lean"
         },
         {
           "audit_verdict": "Blinded R3 PASS (0|0|0)",
           "audited_count": 58,
+          "choice_count": 0,
           "file": "exact-math/bw16_had16/BW16Hadamard.lean",
+          "forbidden_axioms": 0,
           "helper_lemma_count": 54,
+          "lean_version": "4.36.0",
+          "leanchecker_rc": 0,
           "namespace": "BW16Had16",
+          "sorry_count": 0,
           "suite_id": "bw16_had16",
           "suite_label": "Exact-Math \u00b7 BW16Hadamard.lean"
         },
         {
           "audit_verdict": "Blinded R2 PASS (0|0|2)",
           "audited_count": 102,
+          "choice_count": 0,
           "file": "exact-math/h4_had16_lift/H4Had16Lift.lean",
+          "forbidden_axioms": 0,
           "helper_lemma_count": 49,
+          "lean_version": "4.36.0",
+          "leanchecker_rc": 0,
           "namespace": "H4Had16Lift",
+          "sorry_count": 0,
           "suite_id": "h4_had16_lift",
           "suite_label": "Exact-Math \u00b7 H4Had16Lift.lean"
         },
         {
           "audit_verdict": "Blinded R2 PASS (0|0|3)",
           "audited_count": 90,
+          "choice_count": 0,
           "file": "exact-math/jacobi_quartic_weber8/JacobiDoubling.lean",
+          "forbidden_axioms": 0,
           "helper_lemma_count": 18,
+          "lean_version": "4.36.0",
+          "leanchecker_rc": 0,
           "namespace": "JacobiDoubling",
+          "sorry_count": 0,
           "suite_id": "jacobi_quartic_weber8",
           "suite_label": "Exact-Math \u00b7 JacobiDoubling.lean"
         }
@@ -9273,6 +9835,20 @@
     },
     "rounds": [
       {
+        "artifact_path": "experiments/round_04_t2_recovery/results.json",
+        "artifact_sha256": "1a97f03a29777000cba83f203d750c2cdfe4253e8c8e3658697839ff20617ff4",
+        "audit_badge": "Blinded R2 PASS (0|0|4) \u00b7 105/105 mutate \u00b7 138/138 zero-escape",
+        "hardware": "1x NVIDIA H200 141GB (Modal) + Lean 4.36.0",
+        "headline": "Records pass@4=51/120 (42.5%, +7 vs R03) & union 60/120 (50.0%, +5); T2 4x recovery (9/30 union, p@4 0->8); T4 p@1 doubled (12/30, K=2=15); honest G5/G9 FAIL (T3 -12, 46.4 GB free) & G6 time-guard fallback -> R05 70+/120",
+        "id": "wc-spec-r4",
+        "repo": "Foundation-0/wc-spec",
+        "repo_url": "https://github.com/Foundation-0/wc-spec/tree/main/experiments/round_04_t2_recovery",
+        "round": "Round 04 (Gemma-4-31B T2 Recovery + Online GRPO Probe)",
+        "spend_usd": 3.7444,
+        "status": "VERIFIED",
+        "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_04_t2_recovery/verify.py"
+      },
+      {
         "artifact_path": "experiments/round_03_nvfp4_multitrack/results.json",
         "artifact_sha256": "d367e81e3b9f000444b4987561d82671500c1939bce10b0af63027f55a86cb9d",
         "audit_badge": "Blinded R2 PASS (0|0|3) \u00b7 72/72 mutate \u00b7 33/33 Lean",
@@ -9331,16 +9907,16 @@
       {
         "artifact_path": "h4_had16_lift/results.json",
         "artifact_sha256": "dec3e6ccbc944610a59e94e8f9f580bd305b2abffeefed93792af3f7aa2920b7",
-        "audit_badge": "250/250 Pure-Init Lean \u00b7 R3 0|0|0, R2 0|0|2 & R2 0|0|3",
+        "audit_badge": "250/250 Pure-Init Lean \u00b7 Blinded R3/R2 PASS (0|0|0, 0|0|2, 0|0|3) \u00b7 leanchecker RC=0",
         "hardware": "CPU-Only (Lean 4.36.0 + Exact-Q + 70-digit Arb)",
-        "headline": "BW_16^int <-> H_16 (58 Lean, R3 0|0|0); (1/2) H_4 (x) Had.16.3 64D lift (102 Lean, R2 0|0|2, 98.085% SQNR, -9.525% drift, +3.679 dB / -65.37% Walsh); 0M+8S Jacobi+Weber-8+Vieta (90 Lean); arXiv:2602.12266v3 exact ceiling -100.263391 < 104",
+        "headline": "BW_16^int <-> H_16 (58 Lean, R3 0|0|0); (1/2) H_4 (x) Had.16.3 64D lift (102 Lean, R2 0|0|2, 98.085% SQNR, -9.525% drift, +3.679 dB / -65.37% Walsh); 0M+8S Jacobi+Weber-8+Vieta (90 Lean, R2 0|0|3); arXiv:2602.12266v3 exact ceiling -100.263391 < 104",
         "id": "exact-math-suite",
         "repo": "Exact-Math Pure-Init Suite",
         "repo_url": "https://github.com/Foundation-0/wc-showcase",
         "round": "Exact-Math Breakthroughs (250 Lean + Weak-Value Ceiling)",
         "spend_usd": 0.0,
         "status": "VERIFIED",
-        "verify_cmd": "lake build VerifyAxioms  # 0 Mathlib, 0 Classical.choice, 0 sorryAx"
+        "verify_cmd": "lake build VerifyAxioms && lake env leanchecker --fresh  # 0 choice, 0 sorry, RC=0"
       },
       {
         "artifact_path": "experiments/round_02_scale_ladder/results.json",

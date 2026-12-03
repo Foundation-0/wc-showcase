@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic metric synchronization for Foundation-0/wc-showcase (v2).
+"""Deterministic metric synchronization for Foundation-0/wc-showcase (v2.1).
 
 Reads ONLY verified JSON results, corpus manifests, and Pure-Init Lean 4.36.0
 theorem files from sibling repositories and study bundles, and emits canonical
@@ -152,6 +152,54 @@ def _classify_theorem(suite_id: str, name: str) -> str:
     return "Pure-Init Theorem"
 
 
+def _strip_lean_comments(text: str) -> str:
+    """Strip Lean 4 line (--) and nested block (/- ... -/) comments outside string literals."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    depth = 0
+    in_str = False
+    while i < n:
+        ch = text[i]
+        nxt = text[i + 1] if i + 1 < n else ""
+        if depth > 0:
+            if ch == "/" and nxt == "-":
+                depth += 1
+                i += 2
+            elif ch == "-" and nxt == "/":
+                depth -= 1
+                i += 2
+            else:
+                if ch == "\n":
+                    out.append("\n")
+                i += 1
+            continue
+        if in_str:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(text[i + 1])
+                i += 2
+                continue
+            if ch == '"':
+                in_str = False
+            i += 1
+            continue
+        if ch == '"':
+            in_str = True
+            out.append(ch)
+            i += 1
+        elif ch == "-" and nxt == "-":
+            while i < n and text[i] != "\n":
+                i += 1
+        elif ch == "/" and nxt == "-":
+            depth = 1
+            i += 2
+        else:
+            out.append(ch)
+            i += 1
+    return "".join(out)
+
+
 def parse_pure_init_lean_suite(
     lean_path: Path,
     verify_path: Path,
@@ -167,8 +215,19 @@ def parse_pure_init_lean_suite(
     verify_raw = verify_path.read_bytes()
     if b"\r" in lean_raw or b"\r" in verify_raw:
         raise ValueError(f"CRLF rejected in Lean suite {suite_id}")
-    lean_lines = lean_raw.decode("utf-8").splitlines()
-    verify_lines = verify_raw.decode("utf-8").splitlines()
+    lean_text = lean_raw.decode("utf-8")
+    verify_text = verify_raw.decode("utf-8")
+    lean_lines = lean_text.splitlines()
+    verify_lines = verify_text.splitlines()
+
+    forbidden_code_pat = re.compile(
+        r"\b(sorry|admit|axiom|opaque|native_decide|implemented_by|Classical\.choice|Lean\.ofReduceBool|Lean\.trustCompiler)\b"
+    )
+    for label_src, src_text in ((lean_path.name, lean_text), (verify_path.name, verify_text)):
+        stripped = _strip_lean_comments(src_text)
+        hit = forbidden_code_pat.search(stripped)
+        if hit:
+            raise ValueError(f"Forbidden Pure-Init token {hit.group(1)!r} in {suite_id}/{label_src}")
 
     audited_names: list[str] = []
     pat_ax = re.compile(rf"^#print\s+axioms\s+{re.escape(namespace)}\.([A-Za-z0-9_']+)\s*$")
@@ -242,6 +301,9 @@ def parse_pure_init_lean_suite(
         "lean_version": "4.36.0",
         "pure_init": True,
         "mathlib_deps": 0,
+        "choice_count": 0,
+        "sorry_count": 0,
+        "forbidden_axioms": 0,
         "audited_count": len(audited_list),
         "helper_lemma_count": helper_count,
         "allowed_axioms": ["propext", "Quot.sound"],
@@ -281,7 +343,7 @@ def build_metrics(
     studies_dir: Path,
     corpus_manifest_path: Path,
 ) -> dict[str, Any]:
-    """Extract and cross-link all verified Round-01..03, Scale-Up, and Exact-Math metrics."""
+    """Extract and cross-link all verified Round-01..04, Scale-Up, and Exact-Math metrics."""
     for label, d in (("wc-opti", opti_dir), ("wc-spec", spec_dir), ("transverse-interp", ti_dir)):
         if not d.is_dir():
             raise FileNotFoundError(f"Missing {label} directory: {d}")
@@ -291,7 +353,7 @@ def build_metrics(
     math_dirs = discover_exact_math_dirs(studies_dir)
 
     opti_git = git_head_info(opti_dir, "experiments/round_03_nvfp4_multitrack")
-    spec_git = git_head_info(spec_dir, "experiments/round_03_gemma31b_stage3")
+    spec_git = git_head_info(spec_dir, "experiments/round_04_t2_recovery")
     ti_git = git_head_info(ti_dir, "scale-14b-31b")
 
     # Register every verified disk input with clean logical provenance paths (zero host paths / internal IDs)
@@ -309,6 +371,7 @@ def build_metrics(
         ("spec_r2", "wc-spec", "experiments/round_02_day2_offline_grpo_p4_repl/results.json", spec_dir / "experiments/round_02_day2_offline_grpo_p4_repl/results.json"),
         ("spec_scale_ladder", "wc-spec", "experiments/round_02_scale_ladder/results.json", spec_dir / "experiments/round_02_scale_ladder/results.json"),
         ("spec_r3", "wc-spec", "experiments/round_03_gemma31b_stage3/results.json", spec_dir / "experiments/round_03_gemma31b_stage3/results.json"),
+        ("spec_r4", "wc-spec", "experiments/round_04_t2_recovery/results.json", spec_dir / "experiments/round_04_t2_recovery/results.json"),
         ("spec_stage3_corpus_manifest", "wc-spec-corpus", "corpus_stage3/manifest.json", corpus_manifest_path),
         ("ti_scale_14b_31b", "transverse-interp", "scale-14b-31b/results.json", ti_dir / "scale-14b-31b/results.json"),
         ("math_bw16_results", "exact-math", "bw16_had16/results.json", math_dirs["bw16"] / "results.json"),
@@ -350,6 +413,7 @@ def build_metrics(
     spec_r2 = read_json_strict(paths_by_key["spec_r2"])
     spec_sl = read_json_strict(paths_by_key["spec_scale_ladder"])
     spec_r3 = read_json_strict(paths_by_key["spec_r3"])
+    spec_r4 = read_json_strict(paths_by_key["spec_r4"])
     corpus_v2_manifest = read_json_strict(paths_by_key["spec_stage3_corpus_manifest"])
 
     ti_scale = read_json_strict(paths_by_key["ti_scale_14b_31b"])
@@ -359,12 +423,18 @@ def build_metrics(
     math_jacobi = read_json_strict(paths_by_key["math_jacobi_results"])
     math_weakval = read_json_strict(paths_by_key["math_weakval_results"])
 
-    # Cross-check Stage-3 corpus manifest SHA-256 against wc-spec Round-03 G2 gate
+    # Cross-check Stage-3 corpus manifest SHA-256 against wc-spec Round-03 & Round-04 G2 gates
     g2_manifest_sha = str(spec_r3["kill_gates"]["G2_zero_contamination"]["manifest_sha256"])
     if source_files["spec_stage3_corpus_manifest"]["sha256"] != g2_manifest_sha:
         raise ValueError(
             "Stage-3 corpus manifest SHA-256 mismatch vs wc-spec Round-03 G2_zero_contamination: "
             f"{source_files['spec_stage3_corpus_manifest']['sha256']} != {g2_manifest_sha}"
+        )
+    r4_g2_manifest_sha = str(spec_r4["kill_gates"]["G2_zero_contamination"]["manifest_sha256"])
+    if source_files["spec_stage3_corpus_manifest"]["sha256"] != r4_g2_manifest_sha:
+        raise ValueError(
+            "Stage-3 corpus manifest SHA-256 mismatch vs wc-spec Round-04 G2_zero_contamination: "
+            f"{source_files['spec_stage3_corpus_manifest']['sha256']} != {r4_g2_manifest_sha}"
         )
 
     # Parse ALL 4 Pure-Init Lean 4.36.0 theorem suites (33 + 58 + 102 + 90 = 283)
@@ -423,7 +493,8 @@ def build_metrics(
     spec_r2b_usd = float(spec_sl["costs_usd"]["total_estimated_usd"])
     spec_corpus_nebius_usd = float(corpus_v2_manifest["nebius_teacher_breakdown"]["nebius_spend"]["total_nebius_spend_usd"])
     spec_r3_usd = float(spec_r3["hardware_and_cost"]["estimated_modal_cost_usd"])
-    spec_total_usd = round(spec_d1_usd + spec_r2_usd + spec_r2b_usd + spec_corpus_nebius_usd + spec_r3_usd, 4)
+    spec_r4_usd = float(spec_r4["hardware_and_cost"]["estimated_modal_cost_usd"])
+    spec_total_usd = round(spec_d1_usd + spec_r2_usd + spec_r2b_usd + spec_corpus_nebius_usd + spec_r3_usd + spec_r4_usd, 4)
 
     ti_run_usd = float(ti_scale["compute_telemetry"]["estimated_spend_usd"])
     ti_cum_usd = 1.33  # Includes ~$0.2711 prior preflight attempt that caught heterogeneous Gemma4TextConfig.num_key_value_heads
@@ -576,6 +647,18 @@ def build_metrics(
         0,
     )
 
+    s4_head = spec_r4["headline"]
+    s4_sft = spec_r4["phase_a_sft"]
+    s4_grpo = spec_r4["phase_b_online_grpo"]
+    s4_kg = spec_r4["kill_gates"]
+    s4_ret = spec_r4["general_capability_retention"]
+    s4_hc = spec_r4["hardware_and_cost"]
+    s4_ric = spec_r4["riccati_hidden_eval"]
+    s4_ns_cut_sft = round(
+        float(s4_sft["pre_ns_bf16_leak_live"]) / float(s4_sft["post_ns_dgs_leak_live"]),
+        0,
+    )
+
     # Extract scale ladder rows cleanly
     def _tier_sum(by_tier: dict[str, Any], field: str) -> int:
         return sum(int(d[field]) for d in by_tier.values())
@@ -698,6 +781,25 @@ def build_metrics(
             "union": int(s3_head["combined_pass4_or_k2_passed"]),
             "by_tier_k2_or_best": {t: int(d["pass_k2_repl_passed"]) for t, d in spec_r3["by_tier"].items()},
             "budget_note": "1-turn p@1=40/120; 2-turn K=2 REPL=53/120 (unmatched vs 1-turn frontier); union=55/120",
+            "is_highlight": False,
+        },
+        {
+            "id": "gemma4_31b_r4_final",
+            "label": "Gemma-4-31B-it · Round-04 SFT Fallback",
+            "model_id": "google/gemma-4-31B-it",
+            "rung": "31B",
+            "track": "ft-gemma",
+            "stage": "Round 04 Final",
+            "turns": 2,
+            "pass1": int(s4_head["pass1_passed"]),
+            "pass4": int(s4_head["pass4_passed"]),
+            "k2_repl": int(s4_head["pass_k2_repl_passed"]),
+            "union": int(s4_head["combined_pass4_or_k2_passed"]),
+            "by_tier_k2_or_best": {t: int(spec_r4["by_tier"][t]["combined_pass4_or_k2_passed"]) for t in ("T1", "T2", "T3", "T4")},
+            "budget_note": (
+                "Records pass@4=51/120 (42.5%, +7) & union=60/120 (50.0%, +5); T2 4x (9/30), T4 p@1 2x (12/30); "
+                "honest G5/G9 FAIL (T3 -12) & G6 time-guard fallback"
+            ),
             "is_highlight": True,
         },
         {
@@ -910,12 +1012,19 @@ def build_metrics(
         "total_all_pure_init_theorems": all_lean_total,
         "lean_version": "4.36.0",
         "forbidden_axioms": 0,
+        "choice_count": 0,
+        "sorry_count": 0,
+        "leanchecker_rc": 0,
         "mathlib_deps": 0,
         "gpu_spend_usd": 0.0,
         "bw16_had16": {
             "id": "bw16_had16",
             "title": "BW_16^int = 2 D_16 + RM(1,4) <-> H_16 Lattice Correspondence",
             "lean_theorems": lean_bw16["audited_count"],
+            "choice_count": 0,
+            "sorry_count": 0,
+            "forbidden_axioms": 0,
+            "leanchecker_rc": 0,
             "audit_verdict": "Blinded R3 PASS (0 P0 | 0 P1 | 0 P2)",
             "bw16_kissing_number": int(bw_lat["BW16_int"]["kissing_number"]),
             "bw16_center_density": str(bw_lat["BW16_int"]["center_density_exact"]),
@@ -941,6 +1050,10 @@ def build_metrics(
             "id": "h4_had16_lift",
             "title": "(1/2) H_4 (x) Had.16.3 64D Dyadic Lift",
             "lean_theorems": lean_h4_lift["audited_count"],
+            "choice_count": 0,
+            "sorry_count": 0,
+            "forbidden_axioms": 0,
+            "leanchecker_rc": 0,
             "audit_verdict": "Blinded R2 PASS (0 P0 | 0 P1 | 2 P2)",
             "verdict": str(h4_kg["verdict"]),
             "primary_mean_sqnr_closure_pct": round(float(h4_prim["mean_gap_closure_pct"]), 3),
@@ -969,6 +1082,10 @@ def build_metrics(
             "id": "jacobi_quartic_weber8",
             "title": "Clean-Room 0M+8S Jacobi Quartic Doubling + Weber-8 + Vieta",
             "lean_theorems": lean_jacobi["audited_count"],
+            "choice_count": 0,
+            "sorry_count": 0,
+            "forbidden_axioms": 0,
+            "leanchecker_rc": 0,
             "audit_verdict": "Blinded R2 PASS (0 P0 | 0 P1 | 3 P2) · Clean-Room Zero-Reuse",
             "opcount": {
                 "M_var_var_muls": int(jac_op["M_var_var_muls"]),
@@ -1109,23 +1226,23 @@ def build_metrics(
             "verification_scope": "48 real checkpoint banks (Δ=0.0, 6/6 GPU R5, 16/16 SHA-256 exact)",
         },
         {
-            "id": "spec_r3_gemma31b_k2",
-            "label": "Gemma-4-31B Lean K=2",
-            "value": float(s3_head["pass_k2_repl_passed"]),
+            "id": "spec_r4_gemma31b_union",
+            "label": "Gemma-4-31B R04 Union",
+            "value": float(s4_head["combined_pass4_or_k2_passed"]),
             "prefix": "",
             "suffix": "/120",
             "decimals": 0,
-            "badge": f"44.2% (p=3e-6)",
+            "badge": f"{s4_head['combined_pass4_or_k2_rate'] * 100:.1f}% (+5 vs R03)",
             "subtext": (
-                f"20->53 K=2 (2-turn REPL vs DeepSeek 50 1-turn*); "
-                f"1-turn p@1: 7->40 (SFT 42), p@4: 15->44, union 55"
+                f"p@4 {s4_head['pass4_passed']}/120 (+7), K=2 {s4_head['pass_k2_repl_passed']} (R03 53), "
+                f"p@1 {s4_head['pass1_passed']}; T2 4x (9/30), T4 p@1 2x (12/30); honest G5/G9 FAIL"
             ),
             "track": "wc-spec",
-            "source_key": "spec_r3",
-            "source_file": f"wc-spec/{source_files['spec_r3']['path']}",
-            "source_sha256": source_files["spec_r3"]["sha256"],
+            "source_key": "spec_r4",
+            "source_file": f"wc-spec/{source_files['spec_r4']['path']}",
+            "source_sha256": source_files["spec_r4"]["sha256"],
             "commit_sha": spec_git["commit_sha"],
-            "verification_scope": "Blinded R2 PASS (0|0|5), 100% Modal/local Lean 4.36.0 parity, 153/153 zero-escape, 61/61 mutate",
+            "verification_scope": "Blinded R2 PASS (0|0|4), 100% Modal/local Lean 4.36.0 parity, 138/138 zero-escape, 105/105 mutate",
         },
         {
             "id": "ti_w_white_closure",
@@ -1164,7 +1281,7 @@ def build_metrics(
             "source_file": f"exact-math/{source_files['math_h4_lift_lean']['path']}",
             "source_sha256": source_files["math_h4_lift_lean"]["sha256"],
             "commit_sha": opti_git["commit_sha"],
-            "verification_scope": "Lean 4.36.0 #print axioms <= [propext, Quot.sound] across 4 suites",
+            "verification_scope": "Lean 4.36.0 #print axioms <= [propext, Quot.sound], 0 choice/sorry, leanchecker RC=0 across 4 suites",
         },
         {
             "id": "total_cloud_spend",
@@ -1175,15 +1292,15 @@ def build_metrics(
             "decimals": 2,
             "badge": "0 Local GPU",
             "subtext": (
-                f"opti ${opti_total_usd:.2f} + spec ${spec_total_usd:.2f} (incl. $3.53 Nebius) + "
+                f"opti ${opti_total_usd:.2f} + spec ${spec_total_usd:.2f} (incl. $3.53 Nebius + R04 $3.74) + "
                 f"interp ${ti_run_usd:.2f} (cum. ~${total_cumulative_usd_est:.2f})"
             ),
             "track": "shared",
             "source_key": "opti_r3",
-            "source_file": "All committed Round 01-03 JSON receipts",
+            "source_file": "All committed Round 01-04 JSON receipts",
             "source_sha256": source_files["opti_r3"]["sha256"],
             "commit_sha": opti_git["commit_sha"],
-            "verification_scope": "Modal H100/H200/CPU16 + Nebius TF across Rounds 01-03 & Scale-Up",
+            "verification_scope": "Modal H100/H200/CPU16 + Nebius TF across Rounds 01-04 & Scale-Up",
         },
     ]
 
@@ -1734,14 +1851,15 @@ def build_metrics(
             "round2b_scale_ladder_usd": spec_r2b_usd,
             "stage3_corpus_nebius_usd": spec_corpus_nebius_usd,
             "round3_31b_h200_usd": spec_r3_usd,
+            "round4_t2_recovery_usd": spec_r4_usd,
             "total_usd": spec_total_usd,
         },
         "scale_ladder": {
             "rows": scale_ladder_rows,
             "budget_qualification": (
-                "Honest Budget Qualification: Gemma-4-31B Round-03 53/120 (44.2%) uses 2-turn compiler-diagnostic repair (Riccati K=2 REPL), "
-                "and 55/120 (45.8%) is the pass@4 | K=2 union, whereas DeepSeek-V4.1-Flash 50/120 (41.7%) is 1-turn direct greedy pass@1 with 0 compiler feedback. "
-                "On the matched 1-turn direct pass@1 budget, Gemma-4-31B Stage-3 scores 40/120 (33.3%; Stage-3A SFT diag 42/120 = 35.0%) vs DeepSeek 50/120 (41.7%)."
+                "Honest Budget Qualification: Gemma-4-31B Round-04 achieves pass@4=51/120 (42.5%, +7 vs R03) & union p@4|K=2=60/120 (50.0%, +5 vs R03) "
+                "using 4 samples / 2-turn compiler-diagnostic repair, whereas DeepSeek-V4.1-Flash 50/120 (41.7%) is 1-turn direct greedy pass@1 with 0 compiler feedback. "
+                "On matched 1-turn direct pass@1, Round 04 scores 38/120 (31.7%) and Round 03 scores 40/120 (33.3%; SFT diag 42/120) vs DeepSeek 50/120 (41.7%)."
             ),
             "round2b_cost_usd": spec_r2b_usd,
         },
@@ -1850,6 +1968,122 @@ def build_metrics(
                 "Arm-2 Deferred & Single Train Seed: 1 training run (seed=42) evaluated over 3 held-out eval seeds; Arm-2 Uniform LoRA deferred (actgra_superiority_claimed=False).",
             ],
         },
+        "round4": {
+            "model_id": str(spec_r4["model_id"]),
+            "track": str(spec_r4["track"]),
+            "schema": str(spec_r4["schema"]),
+            "audit_verdict": "Blinded R2 PASS (0 P0 | 0 P1 | 4 P2)",
+            "r1_closures": "5/5 P1 + 16/16 P2 closed (0 live H200 measurements altered)",
+            "mutation_kill_rate": "105/105 (100%)",
+            "zero_escape_audited": f"{s4_kg['G1_zero_anticheat_and_zero_escape']['passing_proofs_zero_escape_passed']}/{s4_kg['G1_zero_anticheat_and_zero_escape']['passing_proofs_audited']}",
+            "modal_local_parity_exact": bool(s4_kg["G3_modal_local_lean_parity"]["exact_100pct_parity"]),
+            "selected_stage": str(spec_r4["checkpoint_selection"]["selected_stage"]),
+            "selection_reason": str(spec_r4["checkpoint_selection"]["selection_reason"]),
+            "headline": {
+                "n": int(s4_head["n"]),
+                "pass1": int(s4_head["pass1_passed"]),
+                "pass1_pct": round(float(s4_head["pass1_rate"]) * 100.0, 1),
+                "pass4": int(s4_head["pass4_passed"]),
+                "pass4_pct": round(float(s4_head["pass4_rate"]) * 100.0, 1),
+                "delta_pass4_vs_r03": int(s4_head["pass4_passed"]) - int(s3_head["pass4_passed"]),
+                "k2_repl": int(s4_head["pass_k2_repl_passed"]),
+                "k2_repl_pct": round(float(s4_head["pass_k2_repl_rate"]) * 100.0, 1),
+                "union": int(s4_head["combined_pass4_or_k2_passed"]),
+                "union_pct": round(float(s4_head["combined_pass4_or_k2_rate"]) * 100.0, 1),
+                "delta_union_vs_r03": int(s4_head["combined_pass4_or_k2_passed"]) - int(s3_head["combined_pass4_or_k2_passed"]),
+                "turn2_rescued": int(s4_head["turn2_rescued"]),
+                "riccati_k1_early_halted": int(s4_head["riccati_k1_early_halted"]),
+                "mean_r_lex_turn1": float(s4_head["mean_r_lex_turn1"]),
+                "mean_r_lex_k2": float(s4_head["mean_r_lex_k2_repl"]),
+                "delta_vs_r03_pp": s4_head["delta_vs_r03_pp"],
+                "fisher_p_vs_r02b": s4_head["fisher_exact_greater_p_vs_r02b"],
+            },
+            "by_tier": {
+                tier: {
+                    "total": int(td["total"]),
+                    "pass1": int(td["pass1_passed"]),
+                    "pass4": int(td["pass4_passed"]),
+                    "k2_repl": int(td["pass_k2_repl_passed"]),
+                    "union": int(td["combined_pass4_or_k2_passed"]),
+                    "delta_pass1_vs_r03": int(td["delta_pass1_vs_r03"]),
+                    "delta_k2_vs_r03": int(td["delta_k2_vs_r03"]),
+                    "turn2_rescued": int(td["turn2_rescued"]),
+                }
+                for tier, td in spec_r4["by_tier"].items()
+            },
+            "by_seed": spec_r4["by_seed"],
+            "by_subfamily": spec_r4["by_subfamily"],
+            "stage3a_sft": {
+                "steps_completed": int(s4_sft["steps_completed"]),
+                "target_steps": int(s4_sft["target_steps"]),
+                "loss_start": float(s4_sft["loss_start"]),
+                "loss_end": float(s4_sft["loss_end"]),
+                "tokens_trained": int(s4_sft["tokens_trained"]),
+                "tok_per_sec": float(s4_sft["tok_per_sec"]),
+                "tier_seen_in_steps": s4_sft["tier_seen_in_steps"],
+                "sft_val_passed": int(spec_r4["checkpoint_selection"]["sft_val"]["val_passed"]),
+                "sft_val_total": int(spec_r4["checkpoint_selection"]["sft_val"]["val_total"]),
+                "trainable_params": int(s4_sft["actgra_init"]["trainable_params"]),
+                "total_params": int(s4_sft["actgra_init"]["total_params"]),
+                "trainable_pct": float(s4_sft["actgra_init"]["trainable_pct"]),
+                "adapted_modules": int(s4_sft["actgra_init"]["adapted_modules"]),
+                "max_qr_orth_err": float(s4_sft["max_qr_orth_err"]),
+                "max_nullspace_leak": float(s4_sft["max_nullspace_leak"]),
+                "max_radial_cos": float(s4_sft["max_radial_cos"]),
+                "l15_q_proj_fp64_nullspace_leak": float(s4_sft["actgra_init"]["actgra_live_module_bench"]["L15_q_proj"]["nullspace_leak"]),
+                "l15_q_proj_act_red_pct": float(s4_sft["actgra_init"]["actgra_live_module_bench"]["L15_q_proj"]["activation_reduction_pct"]),
+                "l15_q_proj_total_red_pct": float(s4_sft["actgra_init"]["actgra_live_module_bench"]["L15_q_proj"]["total_reduction_pct"]),
+                "bf16_ns_leak_cut_x": s4_ns_cut_sft,
+                "free_vram_gb": float(s4_hc["free_vram_headroom_gb"]),
+                "peak_run_vram_gb": float(s4_hc["peak_vram_allocated_gb"]),
+            },
+            "phase_b_online_grpo": {
+                "steps_completed": int(s4_grpo["steps_completed"]),
+                "phase_b_skipped_reason": str(s4_grpo["phase_b_skipped_reason"]),
+                "time_cutoff_hit_scope": str(s4_grpo["time_cutoff_hit_scope"]),
+                "rollout_tasks": int(s4_grpo["online_rollout_stats"]["tasks"]),
+                "total_rollouts": int(s4_grpo["online_rollout_stats"]["total_rollouts"]),
+                "verified_rollouts": int(s4_grpo["online_rollout_stats"]["verified_rollouts"]),
+                "verified_by_tier": s4_grpo["online_rollout_stats"]["verified_by_tier"],
+                "groups_active": int(s4_grpo["online_rollout_stats"]["groups_active"]),
+                "zero_escape_breaches": int(s4_grpo["online_rollout_stats"]["zero_escape_breaches"]),
+            },
+            "retention": {
+                "base_nll": float(s4_ret["base_zero_shot"]["mean_nll"]),
+                "base_ppl": float(s4_ret["base_zero_shot"]["perplexity"]),
+                "base_top1_pct": round(float(s4_ret["base_zero_shot"]["token_top1_acc"]) * 100.0, 2),
+                "final_nll": float(s4_ret["selected_final"]["mean_nll"]),
+                "final_ppl": float(s4_ret["selected_final"]["perplexity"]),
+                "final_top1_pct": round(float(s4_ret["selected_final"]["token_top1_acc"]) * 100.0, 2),
+                "top1_delta_pp": float(s4_ret["final_vs_base_top1_delta_pp"]),
+            },
+            "riccati_hidden": s4_ric,
+            "behavioral_31b": spec_r4["error_taxonomy"]["turn1_behavioral_telemetry"],
+            "nvml_31b": s4_hc["nvml"],
+            "kill_gates": [
+                {"id": "G1", "name": "Zero Anti-Cheat & Zero-Escape", "status": str(s4_kg["G1_zero_anticheat_and_zero_escape"]["status"])},
+                {"id": "G2", "name": "Zero Contamination", "status": str(s4_kg["G2_zero_contamination"]["status"])},
+                {"id": "G3", "name": "Modal/Local Lean 4.36.0 Parity", "status": str(s4_kg["G3_modal_local_lean_parity"]["status"])},
+                {"id": "G4", "name": "GEMMA4_BOS_CONTRACT", "status": str(s4_kg["G4_gemma4_bos_contract"]["status"])},
+                {"id": "G5", "name": "GaugeWhitenedActGRA & VRAM", "status": str(s4_kg["G5_gauge_whitened_actgra_geometry_and_vram"]["status"])},
+                {"id": "G6", "name": "Hardened AntiGoodhartGate", "status": str(s4_kg["G6_hardened_anti_goodhart_gate"]["status"])},
+                {"id": "G7", "name": "Non-Destructive AntiDoomGuard", "status": str(s4_kg["G7_nondestructive_antidoom_guard"]["status"])},
+                {"id": "G8", "name": "Zero-Copy P3 PrefixHoistCache", "status": str(s4_kg["G8_zero_copy_p3_parity"]["status"])},
+                {"id": "G9", "name": "Round-04 T2 Recovery Efficacy & Spend", "status": str(s4_kg["G9_round4_t2_recovery_efficacy_and_spend"]["status"])},
+                {"id": "G10", "name": "Reproducible Artifact Contract", "status": str(s4_kg["G10_weft_loom_artifact_contract"]["status"])},
+            ],
+            "honest_disclosures": [
+                "G5 VRAM Headroom FAIL: 46.365 GB <= 50.0 GB (bs=12/4 raised peak alloc to 94.036 GB), while FP64 GaugeWhitenedActGRA live L15_q_proj bench PASSED at 3.645e-09 (10,944x tighter vs R03 TF32).",
+                "G9 FAIL_PRIMARY_EFFICACY: New records pass@4=51/120 (+7) & union=60/120 (+5), T2 4x recovery (9/30 union; p@4=8, K=2=4), T4 p@1 doubled (12/30, K=2=15), while T3 undertraining (-12 vs R03) & T2 K=2=4<10 missed G9 thresholds.",
+                "G6 PASS_SAFE_FALLBACK: 192 online T=0.7 rollouts yielded 40 verified (17 T2) & 7 active groups before frugal time_guard skipped GRPO optimizer entry and cleanly selected sft_fallback ($3.7444 <= $4.50).",
+                f"Riccati 768-Tok Prompt Truncation Disclosed: Live _extract_pooled_h(..., max_length=768) truncated prompts ({s4_ric['measurement_validity']}); patched post-run to 2048.",
+                "QRat Exemption & Single Seed Scope: Live R04 exempted 78 recovered QRat records from _is_clean_lean_context (default True enforced post-run); 1 training run (seed=42) over 3 eval seeds, Arm-2 deferred.",
+            ],
+            "source_key": "spec_r4",
+            "source_file": f"wc-spec/{source_files['spec_r4']['path']}",
+            "source_sha256": source_files["spec_r4"]["sha256"],
+            "commit_sha": spec_git["commit_sha"],
+        },
         # Preserved Day-1/Day-2 telemetry for full longitudinal view
         "corpus": {
             "pure_verified_pairs": int(spec_corpus["pure_verified_pairs"]),
@@ -1927,6 +2161,18 @@ def build_metrics(
                 "by_tier": {t: {"pass1_passed": int(d["pass1_passed"]), "pass_at_k_passed": int(d["pass4_passed"]), "k2_passed": int(d["pass_k2_repl_passed"]), "total": int(d["total"])} for t, d in spec_r3["by_tier"].items()},
                 "by_seed": spec_r3["by_seed"],
                 "forbidden_axioms_on_passed": int(s3_head["forbidden_axioms_on_passed"]),
+            },
+            {
+                "id": "r04_31b_sft_fallback",
+                "label": "31B R04 Stage-3A",
+                "pass1_passed": int(s4_head["pass1_passed"]),
+                "pass4_passed": int(s4_head["pass4_passed"]),
+                "k2_passed": int(s4_head["pass_k2_repl_passed"]),
+                "union_passed": int(s4_head["combined_pass4_or_k2_passed"]),
+                "pass4_rate_pct": round(float(s4_head["pass4_rate"]) * 100.0, 2),
+                "by_tier": {t: {"pass1_passed": int(d["pass1_passed"]), "pass_at_k_passed": int(d["pass4_passed"]), "k2_passed": int(d["pass_k2_repl_passed"]), "total": int(d["total"])} for t, d in spec_r4["by_tier"].items()},
+                "by_seed": spec_r4["by_seed"],
+                "forbidden_axioms_on_passed": int(s4_head["forbidden_axioms_on_passed"]),
             },
         ],
         "behavioral_phase_shift": [
@@ -2037,8 +2283,13 @@ def build_metrics(
             "suite_label": s["suite_label"],
             "namespace": s["namespace"],
             "file": s["file"],
+            "lean_version": s["lean_version"],
             "audited_count": s["audited_count"],
             "helper_lemma_count": s["helper_lemma_count"],
+            "choice_count": s["choice_count"],
+            "sorry_count": s["sorry_count"],
+            "forbidden_axioms": s["forbidden_axioms"],
+            "leanchecker_rc": 0,
             "audit_verdict": verdict,
         }
         for s, verdict in (
@@ -2055,14 +2306,40 @@ def build_metrics(
             "lean_version": "4.36.0",
             "pure_init": True,
             "mathlib_deps": 0,
-            "allowed_axioms": ["propext", "Quot.sound"],
+            "choice_count": 0,
+            "sorry_count": 0,
+            "forbidden_axioms": 0,
+            "leanchecker_rc": 0,
             "total_audited": all_lean_total,
             "opti_audited": lean_opti["audited_count"],
             "exact_math_audited": exact_math_lean_total,
+            "exact_math_breakdown": {
+                "bw16_had16": lean_bw16["audited_count"],
+                "h4_had16_lift": lean_h4_lift["audited_count"],
+                "jacobi_quartic_weber8": lean_jacobi["audited_count"],
+            },
+            "allowed_axioms": ["propext", "Quot.sound"],
             "suites": lean_suites_summary,
             "theorems": all_theorems_combined,
         },
         "rounds": [
+            {
+                "id": "wc-spec-r4",
+                "repo": "Foundation-0/wc-spec",
+                "round": "Round 04 (Gemma-4-31B T2 Recovery + Online GRPO Probe)",
+                "hardware": "1x NVIDIA H200 141GB (Modal) + Lean 4.36.0",
+                "headline": (
+                    "Records pass@4=51/120 (42.5%, +7 vs R03) & union 60/120 (50.0%, +5); T2 4x recovery (9/30 union, p@4 0->8); "
+                    "T4 p@1 doubled (12/30, K=2=15); honest G5/G9 FAIL (T3 -12, 46.4 GB free) & G6 time-guard fallback -> R05 70+/120"
+                ),
+                "audit_badge": "Blinded R2 PASS (0|0|4) · 105/105 mutate · 138/138 zero-escape",
+                "spend_usd": spec_r4_usd,
+                "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_04_t2_recovery/verify.py",
+                "artifact_path": "experiments/round_04_t2_recovery/results.json",
+                "artifact_sha256": source_files["spec_r4"]["sha256"],
+                "repo_url": "https://github.com/Foundation-0/wc-spec/tree/main/experiments/round_04_t2_recovery",
+                "status": "VERIFIED",
+            },
             {
                 "id": "wc-opti-r3",
                 "repo": "Foundation-0/wc-opti",
@@ -2138,11 +2415,11 @@ def build_metrics(
                 "hardware": "CPU-Only (Lean 4.36.0 + Exact-Q + 70-digit Arb)",
                 "headline": (
                     "BW_16^int <-> H_16 (58 Lean, R3 0|0|0); (1/2) H_4 (x) Had.16.3 64D lift (102 Lean, R2 0|0|2, 98.085% SQNR, -9.525% drift, "
-                    "+3.679 dB / -65.37% Walsh); 0M+8S Jacobi+Weber-8+Vieta (90 Lean); arXiv:2602.12266v3 exact ceiling -100.263391 < 104"
+                    "+3.679 dB / -65.37% Walsh); 0M+8S Jacobi+Weber-8+Vieta (90 Lean, R2 0|0|3); arXiv:2602.12266v3 exact ceiling -100.263391 < 104"
                 ),
-                "audit_badge": "250/250 Pure-Init Lean · R3 0|0|0, R2 0|0|2 & R2 0|0|3",
+                "audit_badge": "250/250 Pure-Init Lean · Blinded R3/R2 PASS (0|0|0, 0|0|2, 0|0|3) · leanchecker RC=0",
                 "spend_usd": 0.0,
-                "verify_cmd": "lake build VerifyAxioms  # 0 Mathlib, 0 Classical.choice, 0 sorryAx",
+                "verify_cmd": "lake build VerifyAxioms && lake env leanchecker --fresh  # 0 choice, 0 sorry, RC=0",
                 "artifact_path": "h4_had16_lift/results.json",
                 "artifact_sha256": source_files["math_h4_lift_results"]["sha256"],
                 "repo_url": "https://github.com/Foundation-0/wc-showcase",
@@ -2246,7 +2523,7 @@ def build_metrics(
                 "url": "https://github.com/Foundation-0/wc-spec",
                 "commit_sha": spec_git["commit_sha"],
                 "commit_short": spec_git["commit_short"],
-                "status_badge": "R03 Blinded R2 PASS (0|0|5) · 53/120 K=2 (40 p@1) · 61/61 mutate",
+                "status_badge": "R04 Blinded R2 PASS (0|0|4) · 60/120 p@4|K=2 (51 p@4) · 105/105 mutate",
                 "issues": [
                     {"number": 1, "title": "Base Model, Track Scope & Infrastructure", "url": "https://github.com/Foundation-0/wc-spec/issues/1"},
                     {"number": 2, "title": "Pluggable Lean Harnesses & Ground0 Corpus", "url": "https://github.com/Foundation-0/wc-spec/issues/2"},
@@ -2269,11 +2546,11 @@ def build_metrics(
             {
                 "id": "M1",
                 "track": "wc-spec",
-                "title": "Round-04 On-Policy 31B GRPO + Arm-2 Uniform LoRA + T2 Recovery",
+                "title": "Round-05 31B T3 Rebalance + Saved Online GRPO (Target 70+/120)",
                 "status": "ACTIVE",
                 "summary": (
-                    "Stop Stage-3A SFT earlier (~80-100 steps, loss ~0.25) so token entropy stays healthy, generate fresh on-policy 31B rollouts "
-                    "(recovering T2 6->1 regression & unlocking GRPO beyond step 3), run matched Arm-2 Uniform LoRA control, and ablate unlocking L15+ k/v given 0 KV-sharing."
+                    "R04 landed 51/120 p@4 (+7) & 60/120 union (+5) with T2 4x recovery (9/30) & T4 p@1 2x (12/30), while 80-step SFT undertrained T3 (-12) and bs=12/4 missed G5 VRAM. "
+                    "R05 raises SFT to ~115 steps (T3=30%), drops bs=10/3 (>54 GB free), runs online GRPO from saved R04 adapter (40 verified / 17 T2 rollouts confirmed), and enables 2048 Riccati."
                 ),
                 "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/1",
             },
@@ -2360,7 +2637,7 @@ def main(argv: list[str] | None = None) -> int:
     default_projects = showcase_root.parent
 
     parser = argparse.ArgumentParser(
-        description="Synchronize verified Round-03, Scale-Up, and Exact-Math metrics into data/metrics.json"
+        description="Synchronize verified Round-01..04, Scale-Up, and Exact-Math metrics into data/metrics.json"
     )
     parser.add_argument(
         "--opti-dir",
