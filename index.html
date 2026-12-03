@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#06090e">
+  <title>HALO ⊗ SiliStack — Verified Telemetry Showcase · Foundation-0</title>
+  <meta name="description" content="Interactive scientific telemetry for Foundation-0 wc-opti and wc-spec. Every figure is rendered live from data/metrics.json with SHA-256 provenance.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2306090e'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2310e89b' stroke-width='2'/%3E%3Cpath d='M10 10l12 12M22 10L10 22' stroke='%2310e89b' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script type="module" src="assets/js/app.js"></script>
+</head>
+<body data-view="judge">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar" id="top">
+    <div class="topbar-inner">
+      <a class="brand" href="#overview" aria-label="HALO ⊗ SiliStack — back to overview">
+        <span class="brand-mark" aria-hidden="true">⊗</span>
+        <span class="brand-text">HALO <span class="brand-otimes">⊗</span> SiliStack</span>
+      </a>
+
+      <div class="countdown" id="countdown" role="timer" aria-live="off">
+        <span class="countdown-k" aria-hidden="true">T−</span>
+        <span class="countdown-v mono" id="countdown-value">——</span>
+        <span class="countdown-l" id="countdown-label">to cutoff</span>
+      </div>
+
+      <span class="halo-badge mono" id="halo-badge">halo@…</span>
+
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#overview"><span class="nav-n">01</span>Overview</a>
+        <a href="#topology"><span class="nav-n">02</span>Topology</a>
+        <a href="#track1"><span class="nav-n">03</span>Track 1</a>
+        <a href="#track2"><span class="nav-n">04</span>Track 2</a>
+        <a href="#ledger"><span class="nav-n">05</span>Ledger</a>
+        <a href="#team"><span class="nav-n">06</span>Team</a>
+      </nav>
+
+      <div class="seg" role="group" aria-label="Presentation mode">
+        <button type="button" class="seg-btn" id="btn-judge" aria-pressed="true">
+          <span class="seg-dot" aria-hidden="true"></span>Judge View
+        </button>
+        <button type="button" class="seg-btn" id="btn-team" aria-pressed="false">
+          <span class="seg-dot" aria-hidden="true"></span>Team Live View
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="wrap">
+      <div class="load-state" id="load-state" role="status">
+        <span class="spinner" aria-hidden="true"></span>Loading telemetry from <code>./data/metrics.json</code>…
+      </div>
+    </div>
+
+    <!-- 01 · Overview -->
+    <section class="section hero" id="overview" aria-labelledby="h-overview">
+      <div class="wrap">
+        <div class="hero-head">
+          <p class="eyebrow"><span class="eyebrow-n">01</span>Overview · Executive Scoreboard</p>
+          <h1 class="display" id="h-overview">Kernel-level speed,<br><em>formally</em> fenced.</h1>
+          <p class="lede" id="hero-sub">Loading model and hardware context…</p>
+          <p class="lede lede-2">Every figure below is fetched at runtime from <code>data/metrics.json</code>. Each scoreboard card carries a <strong>Trace SHA</strong> receipt back to its source artifact and pinned commit.</p>
+          <div class="hero-meta" id="hero-meta"></div>
+        </div>
+        <div class="kpi-grid" id="kpi-grid" aria-label="Executive KPIs"></div>
+        <div class="hero-commits" id="hero-commits" aria-label="Pinned repository commits"></div>
+      </div>
+    </section>
+
+    <!-- 02 · Topology -->
+    <section class="section" id="topology" aria-labelledby="h-topology">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow"><span class="eyebrow-n">02</span>Topology</p>
+          <h2 id="h-topology">HALO ⊗ SiliStack synthesis graph</h2>
+          <p class="lede">Operators flow from the <code>opt</code> lane through the GRPO-tree bridge into the <code>ft</code> lane. Pulses trace live signal edges; select any operator to inspect its module, invariants, telemetry, SHA trace and honest wall.</p>
+        </header>
+
+        <div class="topo-layout">
+          <div class="panel topo-panel">
+            <div class="panel-head">
+              <h3>Directed operator graph</h3>
+              <div class="legend" id="topo-legend"></div>
+            </div>
+            <div class="topo-scroll" tabindex="0" role="region" aria-label="Synthesis topology graph (scrollable on small screens)">
+              <div class="topo-canvas" id="topo-canvas"></div>
+            </div>
+            <p class="hint">Click a node, or focus it and press <kbd>Enter</kbd>. Arrow keys move between operators; hover an edge for its signal label.</p>
+          </div>
+          <aside class="panel inspector" id="operator-inspector" aria-live="polite" aria-label="Operator inspector"></aside>
+        </div>
+
+        <div class="panel walls">
+          <button type="button" class="walls-toggle" id="walls-toggle" aria-expanded="true" aria-controls="walls-panel">
+            <span class="walls-title"><span class="chip tone-crimson mono">NO_FORCED_BRIDGE</span>Structural rejections</span>
+            <span class="walls-count mono" id="walls-count"></span>
+            <span class="chev" aria-hidden="true"></span>
+          </button>
+          <div class="walls-panel" id="walls-panel">
+            <p class="panel-sub">Candidate bridges we evaluated and refused, with the exact obstruction. Filter by the lane each wall constrains.</p>
+            <div class="filter-bar" id="walls-filters" role="toolbar" aria-label="Filter rejections by scope"></div>
+            <div class="walls-list" id="walls-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 · Track 1 -->
+    <section class="section" id="track1" aria-labelledby="h-track1">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow"><span class="eyebrow-n">03</span>Track 1 · <code>wc-opti</code></p>
+          <h2 id="h-track1">H200 end-to-end waterfall, kernels &amp; energy</h2>
+          <p class="lede">Sequence cells compare each stacked optimization against the warm HALO baseline under exact batch-digest parity. Regressions are shown, not hidden.</p>
+          <div class="meta-row" id="t1-meta"></div>
+        </header>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>End-to-end sequence cells</h3>
+            <div class="tabs" id="t1-cell-tabs" role="tablist" aria-label="Sequence cell"></div>
+          </div>
+          <div class="tab-panel" id="t1-cell-body" role="tabpanel" tabindex="0"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>H200 kernel waterfalls</h3>
+            <div class="tabs" id="t1-kernel-tabs" role="tablist" aria-label="Kernel family"></div>
+          </div>
+          <div class="tab-panel" id="t1-kernel-body" role="tabpanel" tabindex="0"></div>
+        </div>
+
+        <div class="energy-banner" id="t1-disclaimer"></div>
+      </div>
+    </section>
+
+    <!-- 04 · Track 2 -->
+    <section class="section" id="track2" aria-labelledby="h-track2">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow eyebrow-cyan"><span class="eyebrow-n">04</span>Track 2 · <code>wc-spec</code></p>
+          <h2 id="h-track2">Formal Lean lab: Pure-Init specialization</h2>
+          <p class="lede">Contamination-audited evaluation, an R1–R5 anti-cheat oracle with kernel axiom tripwires, and an OfflineGRPO loop fenced by gauge-whitened LoRA and Riccati halting.</p>
+          <div class="meta-row" id="t2-meta"></div>
+        </header>
+
+        <div class="grid-2 grid-wide">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>pass@k progression</h3>
+              <div class="tabs" id="t2-prog-modes" role="tablist" aria-label="Progression breakdown"></div>
+            </div>
+            <div id="t2-prog-chain"></div>
+            <div class="chart" id="chart-progression" role="tabpanel" tabindex="0"></div>
+            <div class="team-only" id="t2-prog-table"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Ground0 corpus &amp; eval disjointness</h3></div>
+            <div id="t2-corpus"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Behavioral phase-shift matrix</h3>
+            <p class="panel-sub">Zero-Shot → Day-1 SFT → Day-2 GRPO. Cells shade by magnitude; deltas colour by whether the move went the right way.</p>
+          </div>
+          <div id="t2-phase"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Compile error diagnostics</h3>
+            <p class="panel-sub">Turn-1 vs Turn-2 Lean elaboration failures by category; the dominant category is spotlighted.</p>
+          </div>
+          <div class="chart" id="chart-compile"></div>
+          <div id="t2-compile-note"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>R1–R5 anti-cheat matrix &amp; kernel tripwires</h3>
+            <div class="filter-bar" id="t2-ac-filters" role="toolbar" aria-label="Filter attacks by gate"></div>
+          </div>
+          <div class="stat-grid" id="t2-ac-stats"></div>
+          <div class="ac-list" id="t2-ac-list"></div>
+          <h4 class="sub-h">Kernel axiom tripwires</h4>
+          <div class="tw-grid" id="t2-tripwires"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>OfflineGRPO training curve</h3>
+              <p class="panel-sub mono" id="t2-grpo-sub"></p>
+            </div>
+          </div>
+          <div class="chart" id="chart-grpo"></div>
+          <div class="stat-grid" id="t2-grpo-stats"></div>
+          <div class="team-only" id="t2-grpo-table"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3>P4 · Gauge-whitened LoRA telemetry</h3></div>
+            <div id="t2-p4"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Riccati halting · per-tier</h3></div>
+            <div id="t2-riccati"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3>P3 · PrefixHoistCache (ft-*)</h3></div>
+            <div id="t2-hoist"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>NVML energy &amp; spend</h3></div>
+            <div id="t2-energy"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · Ledger -->
+    <section class="section" id="ledger" aria-labelledby="h-ledger">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow"><span class="eyebrow-n">05</span>Ledger</p>
+          <h2 id="h-ledger">Formal verification &amp; reproducibility ledger</h2>
+          <p class="lede">Every experimental round, its hardware, spend and artifact digest — cross-checked against the provenance manifest — plus the Pure-Init theorem inventory.</p>
+        </header>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Experimental rounds</h3></div>
+          <div class="stat-grid" id="ledger-totals"></div>
+          <div id="ledger-rounds"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Pure-Init <code>OptiEquiv.lean</code> theorem browser</h3>
+            <span class="mono dim" id="thm-count" aria-live="polite"></span>
+          </div>
+          <div class="stat-grid" id="thm-stats"></div>
+          <div class="thm-toolbar">
+            <div class="filter-bar" id="thm-filters" role="toolbar" aria-label="Filter theorems by category"></div>
+            <label class="search">
+              <span class="sr-only">Search theorems</span>
+              <input type="search" id="thm-search" placeholder="Search name or docstring…" autocomplete="off" spellcheck="false">
+            </label>
+          </div>
+          <div class="thm-grid" id="thm-list"></div>
+          <p class="empty" id="thm-empty" hidden>No theorems match the current filter.</p>
+        </div>
+
+        <div class="panel team-only">
+          <div class="panel-head"><h3>Provenance source manifest</h3></div>
+          <div id="ledger-sources"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 · Team -->
+    <section class="section" id="team" aria-labelledby="h-team">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow"><span class="eyebrow-n">06</span>Team</p>
+          <h2 id="h-team">Teammate live workspace &amp; next milestones</h2>
+          <p class="lede">Pinned repositories and tracking issues. Team Live View unlocks the milestone queue and the one-command sync workflow.</p>
+        </header>
+
+        <div class="repo-grid" id="team-repos"></div>
+
+        <div class="panel judge-only unlock">
+          <p>Milestone queue and copyable CLI workflow are part of <strong>Team Live View</strong>.</p>
+          <button type="button" class="btn btn-primary" data-set-view="team" data-focus="team">Unlock Team Live View</button>
+        </div>
+
+        <div class="panel team-only">
+          <div class="panel-head">
+            <h3>Active milestone queue</h3>
+            <span class="mono dim" id="team-ms-count"></span>
+          </div>
+          <div id="team-milestones"></div>
+        </div>
+
+        <div class="panel team-only">
+          <div class="panel-head"><h3>Sync &amp; preview workflow</h3></div>
+          <div class="cmd-grid" id="team-workflow"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-meta" id="footer-meta"></div>
+      <p class="footer-note">Static, air-gapped build: no external scripts, fonts or stylesheets. All values are rendered from <code>data/metrics.json</code> at load time.</p>
+    </div>
+  </footer>
+
+  <div class="backdrop" id="prov-backdrop" hidden></div>
+  <aside class="drawer" id="prov-drawer" role="dialog" aria-modal="true" aria-labelledby="prov-title" hidden>
+    <header class="drawer-head">
+      <div>
+        <p class="eyebrow" id="prov-kicker">Provenance Inspector</p>
+        <h2 id="prov-title">—</h2>
+      </div>
+      <button type="button" class="btn btn-icon" id="prov-close" aria-label="Close provenance inspector">✕</button>
+    </header>
+    <div class="drawer-body" id="prov-body"></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="sr-only" id="sr-live" aria-live="polite"></div>
+</body>
+</html>

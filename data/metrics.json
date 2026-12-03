@@ -1,0 +1,2604 @@
+{
+  "competition_cutoff_utc": "2026-12-10T22:59:00Z",
+  "energy_disclaimer": "Energy readings are not guaranteed to be consistent due to uncontrollable variables (thermal state, ambient temperature, fan curve, and dynamic power limits).",
+  "hero_kpis": [
+    {
+      "badge": "1.3004x",
+      "commit_sha": "6000a0313885c1a7f2d9c9df104ea81c6be6ce63",
+      "decimals": 2,
+      "id": "e2e_h200_throughput",
+      "label": "H200 E2E Throughput",
+      "prefix": "+",
+      "source_file": "wc-opti/experiments/round_02_modal_h200_day2_waterfall/results.json",
+      "source_key": "opti_r2",
+      "source_sha256": "501fe23e65652e8123e4353cd999df811ae6e72a11f177378e00fda5cb17be4f",
+      "subtext": "3,564.00 tok/s vs 2,740.62 baseline (8192x1)",
+      "suffix": "%",
+      "track": "wc-opti",
+      "value": 30.04,
+      "verification_scope": "1x H200 Modal (n=20 steady steps, HALO v1.3.0)"
+    },
+    {
+      "badge": "62.705 GiB",
+      "commit_sha": "6000a0313885c1a7f2d9c9df104ea81c6be6ce63",
+      "decimals": 2,
+      "id": "vram_saved_gib",
+      "label": "Peak Reserved VRAM",
+      "prefix": "",
+      "source_file": "wc-opti/experiments/round_02_modal_h200_day2_waterfall/results.json",
+      "source_key": "opti_r2",
+      "source_sha256": "501fe23e65652e8123e4353cd999df811ae6e72a11f177378e00fda5cb17be4f",
+      "subtext": "87.707 -> 62.705 GiB reserved (-21.729 GiB alloc)",
+      "suffix": " GiB",
+      "track": "wc-opti",
+      "value": -25.002,
+      "verification_scope": "1x H200 Modal PyTorch memory profiler"
+    },
+    {
+      "badge": "4.861 tok/J",
+      "commit_sha": "6000a0313885c1a7f2d9c9df104ea81c6be6ce63",
+      "decimals": 2,
+      "id": "nvml_energy_delta",
+      "label": "NVML Energy / Step",
+      "prefix": "",
+      "source_file": "wc-opti/experiments/round_02_modal_h200_day2_waterfall/results.json",
+      "source_key": "opti_r2",
+      "source_sha256": "501fe23e65652e8123e4353cd999df811ae6e72a11f177378e00fda5cb17be4f",
+      "subtext": "2,159.55 -> 1,685.36 J/step (20 Hz pynvml)",
+      "suffix": "%",
+      "track": "wc-opti",
+      "value": -21.96,
+      "verification_scope": "20 Hz pynvml hardware telemetry (see energy disclaimer)"
+    },
+    {
+      "badge": "0.0 / 0.0 Parity",
+      "commit_sha": "6000a0313885c1a7f2d9c9df104ea81c6be6ce63",
+      "decimals": 2,
+      "id": "nvfp4_frozen_bank",
+      "label": "NVFP4 FrozenBank P2a",
+      "prefix": "",
+      "source_file": "wc-opti/experiments/round_02_modal_h200_day2_waterfall/results.json",
+      "source_key": "opti_r2",
+      "source_sha256": "501fe23e65652e8123e4353cd999df811ae6e72a11f177378e00fda5cb17be4f",
+      "subtext": "24L Kirchhoff cache: 3,137.0 -> 521.8 ms (-83.3% dequants)",
+      "suffix": "x",
+      "track": "wc-opti",
+      "value": 6.011,
+      "verification_scope": "48 real H200 NVFP4 banks (0 evictions, 0 B T0)"
+    },
+    {
+      "badge": "4/120 pass@4",
+      "commit_sha": "9395c1f13a44918236ea4fa68b4e70380d667231",
+      "decimals": 1,
+      "id": "lean_pass4_jump",
+      "label": "Lean 4.36.0 OfflineGRPO",
+      "prefix": "",
+      "source_file": "wc-spec/experiments/round_02_day2_offline_grpo_p4_repl/results.json",
+      "source_key": "spec_r2",
+      "source_sha256": "cd1042782405b6be1cbeae7bd1594e8b978f1fb38451ae947ede6ea21df1d559",
+      "subtext": "0/120 ZS -> 1/120 SFT -> 4/120 OfflineGRPO+P4 (T1 13.3%)",
+      "suffix": "x",
+      "track": "wc-spec",
+      "value": 4.0,
+      "verification_scope": "100% Modal + local CPU Lean 4.36.0 parity"
+    },
+    {
+      "badge": "0 Mathlib",
+      "commit_sha": "6000a0313885c1a7f2d9c9df104ea81c6be6ce63",
+      "decimals": 0,
+      "id": "pure_init_theorems",
+      "label": "Pure-Init Lean Certs",
+      "prefix": "",
+      "source_file": "wc-opti/lean/OptiEquiv.lean",
+      "source_key": "opti_lean",
+      "source_sha256": "3a9a8c7de47a4a9eaaf8441010609cf408c61f8b71b5ff28ef0bee1fe3f83469",
+      "subtext": "14/14 theorems <= [propext, Quot.sound] in OptiEquiv.lean",
+      "suffix": "/14",
+      "track": "wc-opti",
+      "value": 14.0,
+      "verification_scope": "Lean 4.36.0 VerifyAxioms.lean #print axioms audit"
+    },
+    {
+      "badge": "14/14 + 3/3 TW",
+      "commit_sha": "9395c1f13a44918236ea4fa68b4e70380d667231",
+      "decimals": 1,
+      "id": "anticheat_false_pass",
+      "label": "R1-R5 False-Pass Rate",
+      "prefix": "",
+      "source_file": "wc-spec/results/day1_eval_metrics.json",
+      "source_key": "spec_eval",
+      "source_sha256": "9f61ef23783a6278e7d1f2eddfc7aa0e665cd95303a9e2f15d8934a1c659e433",
+      "subtext": "14/14 R1-R5 attacks + 3/3 kernel tripwires caught",
+      "suffix": "%",
+      "track": "wc-spec",
+      "value": 0.0,
+      "verification_scope": "Live Lean 4.36.0 oracle + R_lex zero-reward gate"
+    },
+    {
+      "badge": "0 Local GPU",
+      "commit_sha": "6000a0313885c1a7f2d9c9df104ea81c6be6ce63",
+      "decimals": 2,
+      "id": "total_cloud_spend",
+      "label": "Total Cloud GPU Spend",
+      "prefix": "$",
+      "source_file": "4 verified Modal JSON receipts",
+      "source_key": "opti_r2",
+      "source_sha256": "501fe23e65652e8123e4353cd999df811ae6e72a11f177378e00fda5cb17be4f",
+      "subtext": "wc-opti $2.54 + wc-spec $1.96 = $4.4955 exact",
+      "suffix": "",
+      "track": "shared",
+      "value": 4.5,
+      "verification_scope": "Modal mlabs H100/H200/CPU16 across Day 1 & Day 2"
+    }
+  ],
+  "payload_sha256": "29a3065a1cbd2aba4c8ab1cc2260eaeed889218e8c41a9bbd1dca893e1dfb98f",
+  "provenance": {
+    "halo_anchor": {
+      "branch": "competition",
+      "pinned_commit": "2e91de0e3aab1387d608845ecc3ec119c7924775",
+      "repo": "whitecircle/halo",
+      "version": "1.3.0"
+    },
+    "source_files": {
+      "opti_d1_cpu": {
+        "bytes": 2155,
+        "path": "results/day1_baseline_metrics.json",
+        "repo": "wc-opti",
+        "sha256": "fda8d6ffe887da229c03ac8b428f7471312e970a4f21254e3f54cf08cb7854fe"
+      },
+      "opti_d1_gpu": {
+        "bytes": 17568,
+        "path": "results/day1_modal_gpu_metrics.json",
+        "repo": "wc-opti",
+        "sha256": "083fc9e3057b01c081d9df0023c0863abc82325aad44ac2f6f18cf721a25081f"
+      },
+      "opti_d2_cpu": {
+        "bytes": 1432,
+        "path": "results/day2_synth_cpu_metrics.json",
+        "repo": "wc-opti",
+        "sha256": "80569ce708b0f03aa768a6f1eae815b2052e450a2752e840ad32250cc8c46f81"
+      },
+      "opti_lean": {
+        "bytes": 12836,
+        "path": "lean/OptiEquiv.lean",
+        "repo": "wc-opti",
+        "sha256": "3a9a8c7de47a4a9eaaf8441010609cf408c61f8b71b5ff28ef0bee1fe3f83469"
+      },
+      "opti_r2": {
+        "bytes": 32499,
+        "path": "experiments/round_02_modal_h200_day2_waterfall/results.json",
+        "repo": "wc-opti",
+        "sha256": "501fe23e65652e8123e4353cd999df811ae6e72a11f177378e00fda5cb17be4f"
+      },
+      "opti_verify_axioms": {
+        "bytes": 867,
+        "path": "lean/VerifyAxioms.lean",
+        "repo": "wc-opti",
+        "sha256": "cd7c0c8e39e17c0dd27a334440e168da0b8415dde3b66ed0a08aaf29a2dd5685"
+      },
+      "spec_corpus": {
+        "bytes": 2918,
+        "path": "results/day1_corpus_stats.json",
+        "repo": "wc-spec",
+        "sha256": "e4e02cff0bd3035fdefd1fabc7537caefe6131038ee891ec8ef59e87e5dac6c7"
+      },
+      "spec_d1_ft": {
+        "bytes": 128413,
+        "path": "results/day1_modal_ft_metrics.json",
+        "repo": "wc-spec",
+        "sha256": "f6ce4c9b40292f69eaae04028ed30d1bc2dc61fbae97e32c1353a28b384b0549"
+      },
+      "spec_eval": {
+        "bytes": 8752,
+        "path": "results/day1_eval_metrics.json",
+        "repo": "wc-spec",
+        "sha256": "9f61ef23783a6278e7d1f2eddfc7aa0e665cd95303a9e2f15d8934a1c659e433"
+      },
+      "spec_r2": {
+        "bytes": 20455,
+        "path": "experiments/round_02_day2_offline_grpo_p4_repl/results.json",
+        "repo": "wc-spec",
+        "sha256": "cd1042782405b6be1cbeae7bd1594e8b978f1fb38451ae947ede6ea21df1d559"
+      },
+      "spec_scale_ladder": {
+        "bytes": 28885,
+        "path": "experiments/round_02_scale_ladder/results.json",
+        "repo": "wc-spec",
+        "sha256": "3b1f6d9ba416bd71ed0ed73a2a07af0cfad55280e9b8248d455b434ed383621e"
+      }
+    },
+    "wc_opti": {
+      "commit_date_iso": "2026-12-03T02:27:08-06:00",
+      "commit_sha": "6000a0313885c1a7f2d9c9df104ea81c6be6ce63",
+      "commit_short": "6000a0313885",
+      "commit_subject": "feat: add Round 02 live Modal H200 Day-2 waterfall (P1/P2a/P2b/P3), Triton AttnRes/MsgGate kernels, and 3x parity verifier"
+    },
+    "wc_spec": {
+      "commit_date_iso": "2026-12-03T03:40:49-06:00",
+      "commit_sha": "9395c1f13a44918236ea4fa68b4e70380d667231",
+      "commit_short": "9395c1f13a44",
+      "commit_subject": "feat(scale-ladder): run 14B-31B Modal H200 + Nebius TF frontier Lean 4.36.0 ladder (gemma-4-31B-it wins: 15/120 p@4, 20/120 K=2 REPL)"
+    }
+  },
+  "schema": "wc_showcase.metrics.v1",
+  "synthesis_topology": {
+    "edges": [
+      {
+        "from": "P1",
+        "label": "BOS=2 & digest parity",
+        "to": "P2a",
+        "type": "opt_pipeline"
+      },
+      {
+        "from": "P2a",
+        "label": "+17 -> +25 GiB VRAM headroom",
+        "to": "P2b",
+        "type": "opt_synergy"
+      },
+      {
+        "from": "P2b",
+        "label": "E2E memory slack",
+        "to": "P3",
+        "type": "opt_synergy"
+      },
+      {
+        "from": "P3",
+        "label": "GRPO tree scoring <-> subspace stability",
+        "to": "P4",
+        "type": "cross_repo_bridge"
+      },
+      {
+        "from": "P3",
+        "label": "NodeTable / PrefixHoist rollouts",
+        "to": "P5",
+        "type": "cross_repo_bridge"
+      },
+      {
+        "from": "P4",
+        "label": "Post-NS tangent LoRA inside OfflineGRPO",
+        "to": "P5",
+        "type": "ft_synergy"
+      }
+    ],
+    "no_forced_bridge_walls": [
+      {
+        "candidate": "Ampere sm_86 PTX (dp4a / IMMA) & AVX-512 SWAR127 Inference",
+        "obstruction": "HALO restricts GPU evals to Hopper (sm_90) & Blackwell (sm_100/103); Ampere SASS/register schedules do not transfer to wgmma/tcgen05.",
+        "scope": "both",
+        "verdict": "NO_FORCED_BRIDGE (ISA_MISMATCH)"
+      },
+      {
+        "candidate": "Alternative Weight Codecs (A_16 SECDED / FWHT_256 / Had.16.3) in opt-*",
+        "obstruction": "FrozenExpertBank requires exact checkpoint NVFP4 (e2m1 + e4m3) / MXFP8 (e8m0); altering codecs violates judging step1 <= 1% & mean <= 0.5% parity.",
+        "scope": "opt",
+        "verdict": "NO_FORCED_BRIDGE (PARITY_VIOLATION)"
+      },
+      {
+        "candidate": "Layer-Freeze PrefixHoistCache Inside opt-* Reference SFT",
+        "obstruction": "opt-* check_update audits stepped_parameters & gradient signals (<= 1.25%); layer freezing is strictly quarantined to ft-* via OPT_TRACK_FORBIDDEN.",
+        "scope": "bridge",
+        "verdict": "NO_FORCED_BRIDGE (JUDGE_DISQUALIFIER)"
+      },
+      {
+        "candidate": "Pre-Newton-Schulz Double-GS Projection in Muon BF16",
+        "obstruction": "5-step BF16 quintic Newton-Schulz amplifies leakage O(5 kappa^2 eps_bf16) ~ 1e-2 unless Double-GS QR runs strictly post-NS in FP32.",
+        "scope": "ft",
+        "verdict": "NON_COMMUTATIVE_BF16_TRAP"
+      },
+      {
+        "candidate": "SU(2) Unitary Spinor Transport vs Sinkhorn-Knopp Mixing",
+        "obstruction": "Sinkhorn-Knopp projects onto doubly-stochastic Birkhoff polytopes (l2-contractive), incompatible with norm-preserving SU(2) rotations.",
+        "scope": "both",
+        "verdict": "NO_FORCED_BRIDGE (GROUP_VS_POLYTOPE)"
+      },
+      {
+        "candidate": "Non-halo-launch Analytical Weight Editing / Standalone Steering",
+        "obstruction": "Competition rules mandate reproducible 3-seed AWS retraining via halo launch; P4 is strictly an in-loop halo launch hook.",
+        "scope": "ft",
+        "verdict": "NO_FORCED_BRIDGE (TERMS_4_2)"
+      },
+      {
+        "candidate": "Gradient-Free Skew-Curl Weight Steering (tdt_skew_curl)",
+        "obstruction": "Empirically negative once attribution proxy is removed (0%-8.3%).",
+        "scope": "ft",
+        "verdict": "PERMANENTLY_EXCLUDED"
+      }
+    ],
+    "nodes": [
+      {
+        "headline": "1.654x 1T / 8,521 rows/s 16T",
+        "honest_wall": "Fresh multiprocessing('spawn') per call incurred ~18 s pool import overhead (1.036x); production datasets.map(num_proc=16) amortizes startup once across 100k rows.",
+        "id": "P1",
+        "invariants": [
+          "Single-pass B=2048 inline filter -> 3920 -> 2 FFI calls",
+          "Bit-exact HALO digest_rows() SHA-256 (c90f2646412b...)",
+          "Lean-certified token count conservation & BOS=2 head invariant"
+        ],
+        "metrics": {
+          "digest_bit_exact": true,
+          "pinned_1t_rows_s": 3323.1,
+          "pinned_1t_speedup_x": 1.654,
+          "rayon_16t_mtok_s": 1.533,
+          "rayon_16t_rows_s": 8521.2
+        },
+        "module": "wc-opti/src/wc_opti/arrow_tok_pack.py",
+        "smith_ratio": 11.2,
+        "source_file": "wc-opti/experiments/round_02_modal_h200_day2_waterfall/results.json",
+        "source_sha256": "501fe23e65652e8123e4353cd999df811ae6e72a11f177378e00fda5cb17be4f",
+        "title": "Arrow Tok + BFD Pack",
+        "track": "opt"
+      },
+      {
+        "headline": "6.011x NVFP4 24L (83.33% cut)",
+        "honest_wall": "E2E row inkling2-mini-sft-lora-1gpu runs dequantized BF16 experts (P2a calls=0, 0 overhead); P2a activates on frozen_quantized_experts (NVFP4/MXFP8) and mitigated Inkling-2 down_proj K=1152 eager dequant fallback.",
+        "id": "P2a",
+        "invariants": [
+          "Tier-0 2-slot LIFO ring: 0 B cross-layer VRAM, cuts 3 -> 2 dequants (-33.3%)",
+          "Tier-1 Kirchhoff pins L6..17 (3x loop): 288 -> 48 dequants, 0 evictions",
+          "Exact 0.0 / 0.0 fwd & bwd parity; Lean CacheSound & KeyMismatch proofs"
+        ],
+        "metrics": {
+          "dequants_steady": 48,
+          "dequants_uncached": 288,
+          "ms_saved": 2615.191,
+          "single_bank_speedup_x": 3.32,
+          "steady_speedup_x": 6.011,
+          "step1_speedup_x": 3.714
+        },
+        "module": "wc-opti/src/wc_opti/frozen_bank_v2.py",
+        "smith_ratio": 9.33,
+        "source_file": "wc-opti/experiments/round_02_modal_h200_day2_waterfall/results.json",
+        "source_sha256": "501fe23e65652e8123e4353cd999df811ae6e72a11f177378e00fda5cb17be4f",
+        "title": "2-Tier FrozenBank Kirchhoff",
+        "track": "opt"
+      },
+      {
+        "headline": "2.13-2.49x Triton (7.73x VRAM cut)",
+        "honest_wall": "Full q_grad=True mode on MsgAttnRes (8192) runs at 2.357x vs 2.424x LoRA-frozen mode with max|\u0394dq|=1.05e-5; CPU fallback preserved for host unit parity.",
+        "id": "P2b",
+        "invariants": [
+          "BLOCK_H=128 FP32-register tiling eliminates [B,K,S,H] eager materialization (-3,093.8 MiB @ 12.8k)",
+          "Live H200 E2E: 5376 AttnRes + 4801 MsgGate Triton calls",
+          "MsgGate max|dbwd|=0.0; AttnRes fwd_cos=1.000000, bwd_cos=1.000000"
+        ],
+        "metrics": {
+          "block_ar_8192_speedup_x": 2.134,
+          "live_attnres_calls": 5376,
+          "live_msggate_calls": 4801,
+          "max_vram_cut_x": 7.73,
+          "msg_ar_12800_speedup_x": 2.486,
+          "msggate_12800_speedup_x": 1.984
+        },
+        "module": "wc-opti/src/wc_opti/tiled_attnres.py",
+        "smith_ratio": 9.33,
+        "source_file": "wc-opti/experiments/round_02_modal_h200_day2_waterfall/results.json",
+        "source_sha256": "501fe23e65652e8123e4353cd999df811ae6e72a11f177378e00fda5cb17be4f",
+        "title": "Tiled AttnRes & MsgGate",
+        "track": "opt"
+      },
+      {
+        "headline": "2.40x opt tree / 3.73x ft token cut",
+        "honest_wall": "NO_FORCED_BRIDGE: PrefixHoistCache layer-freezing is strictly banned on opt-* (check_update DQ); on ft-* short P=328 prompts, Python deepcopy(DynamicCache) gave 0.163x wallclock, motivating zero-copy tree attention.",
+        "id": "P3",
+        "invariants": [
+          "wc-opti NodeTable star tree: 12,288 -> 5,120 tokens, 1.709x vs full (1.326x vs leaf)",
+          "0.0 sibling cross-talk (c1 mutated drift=0.118); FP32 \u0394logit=0.0, BF16 \u0394logp=0.00049",
+          "wc-spec PrefixHoistCache: 0.0 prompt prefix diff, 0.0 cache-hit diff, fail-closed OPT_TRACK_FORBIDDEN=True"
+        ],
+        "metrics": {
+          "opti_speedup_full_x": 1.709,
+          "opti_speedup_leaf_x": 1.326,
+          "opti_vram_saved_mib": 3337.5,
+          "spec_grad_rel_diff": 0.00021,
+          "spec_hoist_speedup_x": 0.163,
+          "spec_tree_cut_x": 3.733333
+        },
+        "module": "wc-opti/grpo_tree_plan.py <-> wc-spec/prefix_hoist_cache.py",
+        "smith_ratio": 7.43,
+        "source_file": "wc-opti/experiments/round_02_modal_h200_day2_waterfall/results.json",
+        "source_sha256": "501fe23e65652e8123e4353cd999df811ae6e72a11f177378e00fda5cb17be4f",
+        "title": "GRPO Tree Bridge & Hoist",
+        "track": "bridge"
+      },
+      {
+        "headline": "QR=6.60e-08 | 57.6x BF16 NS leak cut",
+        "honest_wall": "Live H100 BF16/high-kappa floor yielded post_step_nullspace_leak=6.28e-05 and radial_cos=2.55e-05 (~5e-5 BF16 floor vs synthetic d=48 <1e-6 bar); pre-NS Double-GS on Muon BF16 is strictly banned.",
+        "id": "P4",
+        "invariants": [
+          "L15 Henrici: 25,280,512 / 7,966,381,344 params (0.3173%), 0 frozen/L15+ k/v",
+          "ZCA W_white (96 spaces) + B0=0.0 + post-NS Double-GS QR (1.94e-03 -> 3.37e-05)",
+          "Weft RMSNorm clamp (64 writers): eta=1.33e-04 <= 1.25e-03, 0 clamp hits"
+        ],
+        "metrics": {
+          "bf16_leak_cut_x": 57.6,
+          "max_eta_post": 0.000133,
+          "post_ns_leak": 3.3718e-05,
+          "post_step_leak": 6.2848e-05,
+          "pre_ns_leak": 0.001943,
+          "qr_orth_err": 6.6e-08,
+          "trainable_params": 25280512
+        },
+        "module": "wc-spec/src/wc_spec/gauge_whitened_lora.py",
+        "smith_ratio": 8.0,
+        "source_file": "wc-spec/experiments/round_02_day2_offline_grpo_p4_repl/results.json",
+        "source_sha256": "cd1042782405b6be1cbeae7bd1594e8b978f1fb38451ae947ede6ea21df1d559",
+        "title": "Gauge-Whitened LoRA (WSP)",
+        "track": "ft"
+      },
+      {
+        "headline": "4/120 pass@4 (4.0x) | 60% Riccati saved",
+        "honest_wall": "On 4B Gemma-4-E4B-it, T2-T4 remain 0/30 and K=2 REPL yielded +0 repairs; Turn-1 failures are dominated by unknown_identifier_or_lemma (200/475) and T4 Riccati mean_rho=0.0 due to max_length=768 truncation \u2014 motivating 14B-32B scale-up.",
+        "id": "P5",
+        "invariants": [
+          "Live Lean 4.36.0 R_lex: 64 0-leak ground0 tasks -> 640 rollouts (59 T1 + 3 T2 ver)",
+          "Server-free ADAPTERS_OFF pack (88 groups, 21 mixed): 91 steps @ 433.6 tok/s, 1,076 BOS=2 ok",
+          "Riccati < phi^-1 (0.618): 120/120 halted @ K=2 (rho=0.0401, G3=1.0440)"
+        ],
+        "metrics": {
+          "grpo_steps": 91,
+          "grpo_tok_s": 433.6,
+          "grpo_tokens_trained": 147951,
+          "pass4_r2": 4,
+          "riccati_mean_rho": 0.04008,
+          "riccati_saved_pct": 60.0,
+          "rollouts_total": 640
+        },
+        "module": "wc-spec/src/wc_spec/{r_lex_oracle,offline_grpo,riccati_halt}.py",
+        "smith_ratio": 8.5,
+        "source_file": "wc-spec/experiments/round_02_day2_offline_grpo_p4_repl/results.json",
+        "source_sha256": "cd1042782405b6be1cbeae7bd1594e8b978f1fb38451ae947ede6ea21df1d559",
+        "title": "R_lex + OfflineGRPO + Riccati",
+        "track": "ft"
+      }
+    ]
+  },
+  "team_workspace": {
+    "active_milestones": [
+      {
+        "id": "M1",
+        "status": "ACTIVE",
+        "summary": "Stage-A Scale Ladder complete ($3.44): google/gemma-4-31B-it (ft-gemma) won zero-shot (pass@1=7/120, pass@4=15/120, Riccati K=2 REPL=20/120, all 4 tiers & 3 seeds, 0 forbidden axioms); next: Stage-3 OfflineGRPO + P4 training.",
+        "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/3",
+        "title": "Stage-3 OfflineGRPO + P4 on google/gemma-4-31B-it",
+        "track": "wc-spec"
+      },
+      {
+        "id": "M2",
+        "status": "QUEUED",
+        "summary": "Extend P4 Gauge-Whitened LoRA with ActGRA gradient projection + 4-bit stochastic RoundingRemainder & zero-copy vLLM weight aliasing, stacking with P3 NodeTable GRPO tree scoring.",
+        "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/1",
+        "title": "PocketRL ActGRA + Zero-Copy vLLM Aliasing",
+        "track": "bridge"
+      },
+      {
+        "id": "M3",
+        "status": "QUEUED",
+        "summary": "Pair R_lex partial-prefix rewards with tactic-AST KL divergence monitoring (LeMat-GenBench anti-collapse pattern) and clean-room F2[x] / CRT T4 tasks.",
+        "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/1",
+        "title": "Anti-Goodhart Dual-Oracle KL Gate",
+        "track": "wc-spec"
+      },
+      {
+        "id": "M4",
+        "status": "QUEUED",
+        "summary": "Add <100 ms row-0 kernel determinism startup guard, extend OptiEquiv.lean with Kirchhoff & P1/P3 certs, and benchmark frozen_quantized_experts recipes (Inkling-2-Small / Muse Spark).",
+        "target_issue_url": "https://github.com/Foundation-0/wc-opti/issues/1",
+        "title": "OptiEquiv Quotient Proofs & Row-0 Determinism",
+        "track": "wc-opti"
+      },
+      {
+        "id": "M5",
+        "status": "PLANNED",
+        "summary": "Cleanly port verified HALO_OPT_* modules onto <=12 curated branches under <lead>/halo-private, verify 3-seed AWS <30m clean-container replay, and lock submission before Dec 10 22:59 UTC.",
+        "target_issue_url": "https://github.com/Foundation-0/wc-opti/issues/2",
+        "title": "1:1 Track Branch Porting & Pre-Cutoff Freeze",
+        "track": "shared"
+      }
+    ],
+    "repos": [
+      {
+        "commit_sha": "6000a0313885c1a7f2d9c9df104ea81c6be6ce63",
+        "commit_short": "6000a0313885",
+        "issues": [
+          {
+            "number": 1,
+            "title": "Track, Hardware & 50-Branch Governance",
+            "url": "https://github.com/Foundation-0/wc-opti/issues/1"
+          },
+          {
+            "number": 2,
+            "title": "Optimization Waterfall & Kernel/CPU Attacks",
+            "url": "https://github.com/Foundation-0/wc-opti/issues/2"
+          },
+          {
+            "number": 3,
+            "title": "Cross-Harness Lean & Numerical Parity Gates",
+            "url": "https://github.com/Foundation-0/wc-opti/issues/3"
+          }
+        ],
+        "name": "Foundation-0/wc-opti",
+        "role": "Track 1 (opt-* Kernel, VRAM & CPU16 Optimization)",
+        "url": "https://github.com/Foundation-0/wc-opti"
+      },
+      {
+        "commit_sha": "9395c1f13a44918236ea4fa68b4e70380d667231",
+        "commit_short": "9395c1f13a44",
+        "issues": [
+          {
+            "number": 1,
+            "title": "Base Model, Track Scope & Infrastructure",
+            "url": "https://github.com/Foundation-0/wc-spec/issues/1"
+          },
+          {
+            "number": 2,
+            "title": "Pluggable Lean Harnesses & Ground0 Corpus",
+            "url": "https://github.com/Foundation-0/wc-spec/issues/2"
+          },
+          {
+            "number": 3,
+            "title": "100% Contamination-Proof Eval & R1-R5 Oracle",
+            "url": "https://github.com/Foundation-0/wc-spec/issues/3"
+          }
+        ],
+        "name": "Foundation-0/wc-spec",
+        "role": "Track 2 (ft-* Pure-Init Lean 4.36.0 Specialization & R1-R5 Oracle)",
+        "url": "https://github.com/Foundation-0/wc-spec"
+      }
+    ],
+    "sync_workflow": {
+      "preview_cmd": "python3 -m http.server 8000",
+      "sync_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B scripts/sync_metrics.py",
+      "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B scripts/sync_metrics.py --check"
+    }
+  },
+  "track_opti": {
+    "budget": {
+      "day1_gpu_wall_s": 1128.913,
+      "day1_usd": 1.4237,
+      "day2_cpu16_wall_s": 163.205,
+      "day2_h200_wall_s": 846.306,
+      "day2_usd": 1.1131,
+      "total_usd": 2.5368
+    },
+    "container_image": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+    "day1_kernels": {
+      "glu_combine_1024xtop8": {
+        "eager_ms": 1.3214,
+        "eager_peak_mib": 792.0,
+        "fused_ms": 0.182,
+        "fused_peak_mib": 216.0,
+        "fwd_cosine": 1.00000012,
+        "grad_cosine": 1.0,
+        "max_abs_fwd": 0.001953125,
+        "max_abs_grad": 0.001953125,
+        "n_rows": 8192,
+        "nvml_eager": {
+          "backend": "pynvml",
+          "joules_per_iter": 0.2277,
+          "mean_watts": 137.96,
+          "sample_count": 1
+        },
+        "nvml_fused": {
+          "backend": "pynvml",
+          "joules_per_iter": 0.0332,
+          "mean_watts": 137.96,
+          "sample_count": 1
+        },
+        "speedup": 7.258,
+        "vram_saved_mib": 576.0,
+        "width": 2304
+      },
+      "glu_combine_8192xtop8": {
+        "eager_ms": 9.6903,
+        "eager_peak_mib": 6336.0,
+        "fused_ms": 0.9271,
+        "fused_peak_mib": 1728.0,
+        "fwd_cosine": 1.0,
+        "grad_cosine": 1.0,
+        "max_abs_fwd": 0.0078125,
+        "max_abs_grad": 0.00390625,
+        "n_rows": 65536,
+        "nvml_eager": {
+          "backend": "pynvml",
+          "joules_per_iter": 2.1424,
+          "mean_watts": 218.84,
+          "sample_count": 6
+        },
+        "nvml_fused": {
+          "backend": "pynvml",
+          "joules_per_iter": 0.3519,
+          "mean_watts": 356.49,
+          "sample_count": 1
+        },
+        "speedup": 10.452,
+        "vram_saved_mib": 4608.0,
+        "width": 2304
+      },
+      "gptoss_1gemm_267": {
+        "dual_gemm_ms": 6.4575,
+        "dual_peak_mib": 5523.7,
+        "fwd_cosine": 1.0,
+        "max_abs_fwd": 0.0,
+        "max_abs_grad_x": 0.001953125,
+        "nvml_dual": {
+          "backend": "pynvml",
+          "joules_per_iter": 0.861,
+          "mean_watts": 131.43,
+          "sample_count": 3
+        },
+        "nvml_single": {
+          "backend": "pynvml",
+          "joules_per_iter": 1.3384,
+          "mean_watts": 215.06,
+          "sample_count": 3
+        },
+        "shape": {
+          "E": 32,
+          "H": 2880,
+          "M": 2880,
+          "T": 32768
+        },
+        "single_gemm_ms": 6.1391,
+        "single_peak_mib": 5523.7,
+        "speedup": 1.052
+      }
+    },
+    "e2e_1024x1": [
+      {
+        "batch_digests_exact_match": true,
+        "data_verification": "exact match",
+        "day": "Day-1 Discovery",
+        "delta_pct": -5.82,
+        "label": "Day-1 Unguarded Head (Caught)",
+        "max_abs_grad_norm_diff": 0.269771,
+        "max_abs_loss_diff": 0.017576,
+        "mean_loss_2_25": 0.795792,
+        "mean_loss_rel_diff_pct": 0.0978,
+        "mean_step_ms": 1066.24,
+        "median_step_ms": 1066.69,
+        "nvml_joules_delta_pct": null,
+        "nvml_joules_per_step": null,
+        "nvml_mean_watts": null,
+        "nvml_sample_count": null,
+        "nvml_tok_per_joule": null,
+        "p2b_attnres_triton_calls": null,
+        "p2b_msggate_triton_calls": null,
+        "peak_alloc_gib": 51.919,
+        "peak_reserved_gib": 52.01,
+        "speedup_x": 0.9418,
+        "stage": "d1_unguarded_head",
+        "std_step_ms": 0.0,
+        "step1_loss": 1.278925,
+        "step1_loss_rel_diff_pct": 0.3582,
+        "tok_s": 960.39,
+        "vram_alloc_delta_gib": -1.709,
+        "vram_reserved_delta_gib": -2.129
+      },
+      {
+        "batch_digests_exact_match": true,
+        "data_verification": "exact match",
+        "day": "Day-2 Anchor",
+        "delta_pct": 0.0,
+        "label": "HALO v1.3.0 Base",
+        "max_abs_grad_norm_diff": 0.0,
+        "max_abs_loss_diff": 0.0,
+        "mean_loss_2_25": 0.796571,
+        "mean_loss_rel_diff_pct": 0.0,
+        "mean_step_ms": 930.65,
+        "median_step_ms": 929.48,
+        "nvml_joules_delta_pct": 0.0,
+        "nvml_joules_per_step": 636.834,
+        "nvml_mean_watts": 181.84,
+        "nvml_sample_count": 1730,
+        "nvml_tok_per_joule": 1.608,
+        "p2b_attnres_triton_calls": null,
+        "p2b_msggate_triton_calls": null,
+        "peak_alloc_gib": 53.628,
+        "peak_reserved_gib": 54.49,
+        "speedup_x": 1.0,
+        "stage": "baseline_warm",
+        "std_step_ms": 4.51,
+        "step1_loss": 1.274361,
+        "step1_loss_rel_diff_pct": 0.0,
+        "tok_s": 1100.31,
+        "vram_alloc_delta_gib": 0.0,
+        "vram_reserved_delta_gib": 0.0
+      },
+      {
+        "batch_digests_exact_match": true,
+        "data_verification": "exact match",
+        "day": "Day-2 Guarded",
+        "delta_pct": -0.52,
+        "label": "MIN_TOKENS=4096 Guard",
+        "max_abs_grad_norm_diff": 0.288398,
+        "max_abs_loss_diff": 0.013462,
+        "mean_loss_2_25": 0.795398,
+        "mean_loss_rel_diff_pct": 0.1473,
+        "mean_step_ms": 935.51,
+        "median_step_ms": 933.65,
+        "nvml_joules_delta_pct": -8.64,
+        "nvml_joules_per_step": 581.803,
+        "nvml_mean_watts": 177.85,
+        "nvml_sample_count": 1616,
+        "nvml_tok_per_joule": 1.76,
+        "p2b_attnres_triton_calls": null,
+        "p2b_msggate_triton_calls": null,
+        "peak_alloc_gib": 53.628,
+        "peak_reserved_gib": 54.275,
+        "speedup_x": 0.9948,
+        "stage": "day1_glu_head",
+        "std_step_ms": 7.06,
+        "step1_loss": 1.278925,
+        "step1_loss_rel_diff_pct": 0.3582,
+        "tok_s": 1094.59,
+        "vram_alloc_delta_gib": 0.0,
+        "vram_reserved_delta_gib": -0.215
+      },
+      {
+        "batch_digests_exact_match": true,
+        "data_verification": "exact match",
+        "day": "Day-2 Final",
+        "delta_pct": 0.78,
+        "label": "Day-2 Stacked (+P2b)",
+        "max_abs_grad_norm_diff": 0.282447,
+        "max_abs_loss_diff": 0.01803,
+        "mean_loss_2_25": 0.795613,
+        "mean_loss_rel_diff_pct": 0.1203,
+        "mean_step_ms": 923.41,
+        "median_step_ms": 921.18,
+        "nvml_joules_delta_pct": -11.97,
+        "nvml_joules_per_step": 560.614,
+        "nvml_mean_watts": 171.11,
+        "nvml_sample_count": 1619,
+        "nvml_tok_per_joule": 1.827,
+        "p2b_attnres_triton_calls": 5376,
+        "p2b_msggate_triton_calls": 4801,
+        "peak_alloc_gib": 52.708,
+        "peak_reserved_gib": 53.221,
+        "speedup_x": 1.0078,
+        "stage": "day2_stacked",
+        "std_step_ms": 7.95,
+        "step1_loss": 1.283148,
+        "step1_loss_rel_diff_pct": 0.6895,
+        "tok_s": 1108.94,
+        "vram_alloc_delta_gib": -0.92,
+        "vram_reserved_delta_gib": -1.27
+      }
+    ],
+    "e2e_8192x1": [
+      {
+        "batch_digests_exact_match": true,
+        "data_verification": "exact match",
+        "day": "Day-2 Anchor",
+        "delta_pct": 0.0,
+        "label": "HALO v1.3.0 Base",
+        "max_abs_grad_norm_diff": 0.0,
+        "max_abs_loss_diff": 0.0,
+        "mean_loss_2_25": 0.850937,
+        "mean_loss_rel_diff_pct": 0.0,
+        "mean_step_ms": 2989.1,
+        "median_step_ms": 2982.48,
+        "nvml_joules_delta_pct": 0.0,
+        "nvml_joules_per_step": 2159.549,
+        "nvml_mean_watts": 354.86,
+        "nvml_sample_count": 3019,
+        "nvml_tok_per_joule": 3.793,
+        "p2b_attnres_triton_calls": null,
+        "p2b_msggate_triton_calls": null,
+        "peak_alloc_gib": 84.212,
+        "peak_reserved_gib": 87.707,
+        "speedup_x": 1.0,
+        "stage": "baseline_warm",
+        "std_step_ms": 30.67,
+        "step1_loss": 1.079123,
+        "step1_loss_rel_diff_pct": 0.0,
+        "tok_s": 2740.62,
+        "vram_alloc_delta_gib": 0.0,
+        "vram_reserved_delta_gib": 0.0
+      },
+      {
+        "batch_digests_exact_match": true,
+        "data_verification": "exact match",
+        "day": "Day-1 / R2 Re-run",
+        "delta_pct": 10.9,
+        "label": "Day-1 (+glu +head)",
+        "max_abs_grad_norm_diff": 0.256029,
+        "max_abs_loss_diff": 0.002397,
+        "mean_loss_2_25": 0.851087,
+        "mean_loss_rel_diff_pct": 0.0177,
+        "mean_step_ms": 2695.24,
+        "median_step_ms": 2662.32,
+        "nvml_joules_delta_pct": -10.38,
+        "nvml_joules_per_step": 1935.301,
+        "nvml_mean_watts": 352.78,
+        "nvml_sample_count": 2719,
+        "nvml_tok_per_joule": 4.233,
+        "p2b_attnres_triton_calls": null,
+        "p2b_msggate_triton_calls": null,
+        "peak_alloc_gib": 70.508,
+        "peak_reserved_gib": 70.695,
+        "speedup_x": 1.109,
+        "stage": "day1_glu_head",
+        "std_step_ms": 149.13,
+        "step1_loss": 1.079992,
+        "step1_loss_rel_diff_pct": 0.0805,
+        "tok_s": 3039.43,
+        "vram_alloc_delta_gib": -13.704,
+        "vram_reserved_delta_gib": -17.012
+      },
+      {
+        "batch_digests_exact_match": true,
+        "data_verification": "exact match",
+        "day": "Day-2 (BF16 Mini)",
+        "delta_pct": 11.78,
+        "label": "Day-2 (+glu +head +P2a*)",
+        "max_abs_grad_norm_diff": 0.256029,
+        "max_abs_loss_diff": 0.002397,
+        "mean_loss_2_25": 0.851087,
+        "mean_loss_rel_diff_pct": 0.0177,
+        "mean_step_ms": 2673.98,
+        "median_step_ms": 2662.66,
+        "nvml_joules_delta_pct": -13.22,
+        "nvml_joules_per_step": 1874.055,
+        "nvml_mean_watts": 374.87,
+        "nvml_sample_count": 2479,
+        "nvml_tok_per_joule": 4.371,
+        "p2b_attnres_triton_calls": null,
+        "p2b_msggate_triton_calls": null,
+        "peak_alloc_gib": 70.508,
+        "peak_reserved_gib": 70.695,
+        "speedup_x": 1.1178,
+        "stage": "day2_glu_head_p2a",
+        "std_step_ms": 44.38,
+        "step1_loss": 1.079992,
+        "step1_loss_rel_diff_pct": 0.0805,
+        "tok_s": 3063.6,
+        "vram_alloc_delta_gib": -13.704,
+        "vram_reserved_delta_gib": -17.012
+      },
+      {
+        "batch_digests_exact_match": true,
+        "data_verification": "exact match",
+        "day": "Day-2 Final",
+        "delta_pct": 30.04,
+        "label": "Day-2 Stacked (+P2b Triton)",
+        "max_abs_grad_norm_diff": 0.25801,
+        "max_abs_loss_diff": 0.002399,
+        "mean_loss_2_25": 0.851772,
+        "mean_loss_rel_diff_pct": 0.0981,
+        "mean_step_ms": 2298.54,
+        "median_step_ms": 2295.47,
+        "nvml_joules_delta_pct": -21.96,
+        "nvml_joules_per_step": 1685.357,
+        "nvml_mean_watts": 337.85,
+        "nvml_sample_count": 2471,
+        "nvml_tok_per_joule": 4.861,
+        "p2b_attnres_triton_calls": 5376,
+        "p2b_msggate_triton_calls": 4801,
+        "peak_alloc_gib": 62.483,
+        "peak_reserved_gib": 62.705,
+        "speedup_x": 1.3004,
+        "stage": "day2_stacked",
+        "std_step_ms": 10.45,
+        "step1_loss": 1.079578,
+        "step1_loss_rel_diff_pct": 0.0422,
+        "tok_s": 3564.0,
+        "vram_alloc_delta_gib": -21.729,
+        "vram_reserved_delta_gib": -25.002
+      }
+    ],
+    "e2e_day1_8192x1_reference": {
+      "baseline_tok_s": 2746.3,
+      "glu_combine_speedup_x": 1.1117,
+      "glu_combine_tok_s": 3053.02,
+      "glu_head_speedup_x": 1.1153,
+      "glu_head_tok_s": 3062.87
+    },
+    "geomean_2pt": {
+      "all_halo_parity_gates_pass": true,
+      "clamped_x": 1.1404,
+      "raw_x": 1.1448
+    },
+    "hardware": {
+      "cuda": "13.0",
+      "cuda_capability": [
+        9,
+        0
+      ],
+      "gpu_name": "NVIDIA H200",
+      "nvidia_smi": "NVIDIA H200, 620.70.06, 143771 MiB, 700.00 W",
+      "torch": "2.11.0+cu130",
+      "triton": "3.6.0"
+    },
+    "model_id": "thinkingmachines/Inkling-2-Mini",
+    "model_revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+    "p1_cpu16": {
+      "container_silitok_bfd": {
+        "halo_digest_sha256": "1ea7c67c8bbe2b713040cc62c15cd60e9a6362511fc5dd05fe1616a201913d2c",
+        "halo_digest_sha256_match": true,
+        "n_docs": 20000,
+        "packed_rows": 4532,
+        "packed_tokens": 18508246,
+        "seq_length": 4096,
+        "speedup": 6.025,
+        "total_tokens": 18508246,
+        "trl_bfd_median_s": 0.3925,
+        "trl_rows_per_s": 50951.2,
+        "wc_opti_median_s": 0.0651,
+        "wc_opti_mtok_per_s": 284.106,
+        "wc_opti_rows_per_s": 307005.1
+      },
+      "local_cpu_day1": {
+        "batch_rows": 1000,
+        "digest_bit_exact": true,
+        "digest_sha256": "d4d0761650913fdfce5a1b1a75de0b9c38e49a084613a07001cdbefd51d74816",
+        "n_docs": 20000,
+        "opt_median_s": 0.1371,
+        "opt_mtok_per_s": 124.258,
+        "opt_rows_per_s": 145895.0,
+        "opt_wall_s": [
+          0.101,
+          0.1371,
+          0.1668
+        ],
+        "pack_algo_speedup_x": 5.95,
+        "pack_e2e_speedup_x": 14.56,
+        "packed_rows": 4172,
+        "ref_e2e_median_s": 1.9964,
+        "ref_e2e_mtok_per_s": 8.532,
+        "ref_e2e_rows_per_s": 10018.2,
+        "ref_e2e_wall_s": [
+          1.6218,
+          1.9964,
+          2.5763
+        ],
+        "ref_list_median_s": 0.8157,
+        "ref_list_wall_s": [
+          0.7817,
+          0.8157,
+          1.3587
+        ],
+        "repeats": 3,
+        "seq_length": 4096,
+        "silitok_val_py_median_s": 0.5745,
+        "silitok_val_speedup_x": 70.91,
+        "silitok_val_vec_median_s": 0.0081,
+        "total_tokens": 17033889
+      },
+      "local_cpu_day2": {
+        "content_sha256": "4c7df92576fe7afd0c46765684e0b12ee0690291313c0537ef433be01e07cdb3",
+        "digest_bit_exact": true,
+        "kept_rows": 7840,
+        "n_rows": 8000,
+        "opt_median_s": 0.809,
+        "opt_mtok_per_s": 1.45,
+        "opt_rows_per_s": 9888.7,
+        "output_packed_rows": 291,
+        "ref_median_s": 1.0229,
+        "rejected_rows": 160,
+        "speedup_x": 1.26,
+        "tokenizer_calls_opt": 4,
+        "tokenizer_calls_ref": 7840,
+        "total_tokens": 1176143
+      },
+      "modal_16vcpu": {
+        "max_length": 4096,
+        "mp_16_workers_pinned_1t": {
+          "content_sha256": "ed5a532141382f5729b3200c582a3ffbbae4f359ce3039f412a66507aa397d82",
+          "digest_bit_exact": true,
+          "kept_rows": 15680,
+          "n_docs": 16000,
+          "opt_calls": 16,
+          "opt_median_s": 19.1076,
+          "opt_mtok_per_s": 0.151,
+          "opt_rows_per_s": 837.4,
+          "ref_calls": 15680,
+          "ref_median_s": 19.7916,
+          "ref_rows_per_s": 808.4,
+          "rejected_rows": 320,
+          "speedup_x": 1.036,
+          "total_tokens": 2878922,
+          "workers": 16
+        },
+        "pack_batch_rows": 1000,
+        "pinned_1t": {
+          "content_sha256": "c90f2646412bd07acd255d6cfbea0ac04a78a2b52f3289c3b85ffedd2fd335b1",
+          "digest_bit_exact": true,
+          "kept_rows": 3920,
+          "n_docs": 4000,
+          "opt_calls": 2,
+          "opt_median_s": 1.2037,
+          "opt_mtok_per_s": 0.596,
+          "opt_rows_per_s": 3323.1,
+          "ref_calls": 3920,
+          "ref_median_s": 1.9905,
+          "ref_rows_per_s": 2009.5,
+          "rejected_rows": 80,
+          "speedup_x": 1.654,
+          "total_tokens": 717660
+        },
+        "rayon_16t_single_proc": {
+          "calls": 8,
+          "mtok_per_s": 1.533,
+          "rows_per_s": 8521.2,
+          "tokens": 2878922,
+          "wall_s": 1.8777
+        },
+        "tokenizer": "thinkingmachines/Inkling-2-Mini (fast Rust)"
+      }
+    },
+    "p2a_24l_waterfall": [
+      {
+        "actual_dequants": 288,
+        "cache_overhead_gib": 2.531,
+        "dequant_ms": 3137.035,
+        "dequant_reduction_pct": 0.0,
+        "evictions": 0,
+        "inter_layer_t0_bytes": null,
+        "label": "Stock HALO Uncached",
+        "policy": "uncached",
+        "speedup_x": 1.0,
+        "total_calls": 288
+      },
+      {
+        "actual_dequants": 176,
+        "cache_overhead_gib": 17.086,
+        "dequant_ms": 1958.063,
+        "dequant_reduction_pct": 38.89,
+        "evictions": 160,
+        "inter_layer_t0_bytes": null,
+        "label": "Day-1 LRU (16 GiB)",
+        "policy": "day1_lru_16g",
+        "speedup_x": 1.602,
+        "total_calls": 288
+      },
+      {
+        "actual_dequants": 156,
+        "cache_overhead_gib": 18.352,
+        "dequant_ms": 1665.977,
+        "dequant_reduction_pct": 45.83,
+        "evictions": 91,
+        "inter_layer_t0_bytes": 0,
+        "label": "P2a Kirchhoff (16 GiB)",
+        "policy": "day2_v2_16g",
+        "speedup_x": 1.883,
+        "total_calls": 288
+      },
+      {
+        "actual_dequants": 72,
+        "cache_overhead_gib": 25.313,
+        "dequant_ms": 844.748,
+        "dequant_reduction_pct": 75.0,
+        "evictions": 0,
+        "inter_layer_t0_bytes": 0,
+        "label": "P2a Kirchhoff (24 GiB, Step 1)",
+        "policy": "day2_v2_24g_step1",
+        "speedup_x": 3.714,
+        "total_calls": 288
+      },
+      {
+        "actual_dequants": 48,
+        "cache_overhead_gib": 25.313,
+        "dequant_ms": 521.844,
+        "dequant_reduction_pct": 83.33,
+        "evictions": 0,
+        "inter_layer_t0_bytes": 0,
+        "label": "P2a Kirchhoff (24 GiB, Steady)",
+        "policy": "day2_v2_24g_steady_step2",
+        "speedup_x": 6.011,
+        "total_calls": 288
+      }
+    ],
+    "p2a_single_bank_9pass": {
+      "k1152_eager_note": "Inkling-2-Mini down_proj K=1152 triggers HALO eager NVFP4 fallback (not multiple of 256), amplifying P2a caching value.",
+      "max_abs_grad": 0.0,
+      "max_abs_out": 0.0,
+      "shape": [
+        128,
+        2304,
+        2304
+      ],
+      "single_dequant_ms": 1.6524,
+      "speedup_x": 3.32,
+      "uncached_ms": 18.4295,
+      "v2_ms": 5.5504
+    },
+    "p2b_edge_cases": {
+      "k_prev_0_N1024": {
+        "max_abs_dp": 0.0078125,
+        "max_abs_dq": 3.0869969123159535e-06,
+        "max_abs_fwd": 9.5367431640625e-07
+      },
+      "weighted_fp32_N4096_K6_Q4": {
+        "max_abs_db": 8.344650268554688e-07,
+        "max_abs_dnw": 6.67572021484375e-06,
+        "max_abs_dp": 5.960464477539062e-07,
+        "max_abs_dq": 3.24249267578125e-05,
+        "max_abs_fwd": 3.337860107421875e-06,
+        "rel_dnw": 2.843582797331517e-07,
+        "rel_dq": 9.068728049010394e-07
+      }
+    },
+    "p2b_kernels": [
+      {
+        "K": 5,
+        "N": 1024,
+        "Q": 1,
+        "bwd_cos": 1.0,
+        "eager_ms": 0.8835,
+        "eager_peak_mib": 380.5,
+        "family": "BlockAttnRes",
+        "fwd_cos": 0.99999994,
+        "id": "block_ar_1024_lora",
+        "max_abs_fwd": 5.364418029785156e-07,
+        "q_grad": false,
+        "speedup_x": 2.246,
+        "triton_ms": 0.3933,
+        "triton_peak_mib": 127.0,
+        "vram_extra_cut_x": 3.65,
+        "vram_saved_mib": 253.5
+      },
+      {
+        "K": 5,
+        "N": 12800,
+        "Q": 1,
+        "bwd_cos": 1.00000012,
+        "eager_ms": 7.4198,
+        "eager_peak_mib": 3947.3,
+        "family": "BlockAttnRes",
+        "fwd_cos": 1.0,
+        "id": "block_ar_12800_lora",
+        "max_abs_fwd": 7.152557373046875e-07,
+        "q_grad": false,
+        "speedup_x": 2.159,
+        "triton_ms": 3.4373,
+        "triton_peak_mib": 853.5,
+        "vram_extra_cut_x": 7.73,
+        "vram_saved_mib": 3093.8
+      },
+      {
+        "K": 5,
+        "N": 8192,
+        "Q": 1,
+        "bwd_cos": 1.0,
+        "eager_ms": 4.8171,
+        "eager_peak_mib": 2548.0,
+        "family": "BlockAttnRes",
+        "fwd_cos": 1.0,
+        "id": "block_ar_8192_lora",
+        "max_abs_fwd": 5.960464477539062e-07,
+        "q_grad": false,
+        "speedup_x": 2.134,
+        "triton_ms": 2.2573,
+        "triton_peak_mib": 568.0,
+        "vram_extra_cut_x": 7.27,
+        "vram_saved_mib": 1980.0
+      },
+      {
+        "K": 4,
+        "N": 1024,
+        "Q": 4,
+        "bwd_cos": 0.99999994,
+        "eager_ms": 0.8244,
+        "eager_peak_mib": 370.5,
+        "family": "MsgAttnRes",
+        "fwd_cos": 1.0,
+        "id": "msg_ar_1024_lora",
+        "max_abs_fwd": 7.152557373046875e-07,
+        "q_grad": false,
+        "speedup_x": 2.451,
+        "triton_ms": 0.3363,
+        "triton_peak_mib": 172.5,
+        "vram_extra_cut_x": 2.67,
+        "vram_saved_mib": 198.0
+      },
+      {
+        "K": 4,
+        "N": 12800,
+        "Q": 4,
+        "bwd_cos": 1.0,
+        "eager_ms": 7.0752,
+        "eager_peak_mib": 3889.0,
+        "family": "MsgAttnRes",
+        "fwd_cos": 0.99999988,
+        "id": "msg_ar_12800_lora",
+        "max_abs_fwd": 1.817941665649414e-06,
+        "q_grad": false,
+        "speedup_x": 2.486,
+        "triton_ms": 2.8459,
+        "triton_peak_mib": 1414.0,
+        "vram_extra_cut_x": 4.35,
+        "vram_saved_mib": 2475.0
+      },
+      {
+        "K": 4,
+        "N": 8192,
+        "Q": 4,
+        "bwd_cos": 1.0,
+        "eager_ms": 4.731,
+        "eager_peak_mib": 2512.1,
+        "family": "MsgAttnRes",
+        "fwd_cos": 1.00000012,
+        "id": "msg_ar_8192_full",
+        "max_abs_fwd": 1.6689300537109375e-06,
+        "q_grad": true,
+        "speedup_x": 2.357,
+        "triton_ms": 2.0073,
+        "triton_peak_mib": 930.3,
+        "vram_extra_cut_x": 4.17,
+        "vram_saved_mib": 1581.8
+      },
+      {
+        "K": 4,
+        "N": 8192,
+        "Q": 4,
+        "bwd_cos": 1.0,
+        "eager_ms": 4.5683,
+        "eager_peak_mib": 2512.0,
+        "family": "MsgAttnRes",
+        "fwd_cos": 1.00000012,
+        "id": "msg_ar_8192_lora",
+        "max_abs_fwd": 1.6689300537109375e-06,
+        "q_grad": false,
+        "speedup_x": 2.424,
+        "triton_ms": 1.8844,
+        "triton_peak_mib": 928.0,
+        "vram_extra_cut_x": 4.19,
+        "vram_saved_mib": 1584.0
+      },
+      {
+        "K": 1,
+        "N": 1024,
+        "Q": 1,
+        "bwd_cos": 1.0,
+        "eager_ms": 0.2317,
+        "eager_peak_mib": 172.0,
+        "family": "MsgGate",
+        "fwd_cos": 1.0,
+        "id": "msggate_N1024_H2304",
+        "max_abs_bwd": 0.0,
+        "max_abs_fwd": 2.384185791015625e-07,
+        "q_grad": true,
+        "speedup_x": 1.234,
+        "triton_ms": 0.1877,
+        "triton_peak_mib": 154.0,
+        "vram_extra_cut_x": 1.12,
+        "vram_saved_mib": 18.0
+      },
+      {
+        "K": 1,
+        "N": 12800,
+        "Q": 1,
+        "bwd_cos": 1.0,
+        "eager_ms": 1.0073,
+        "eager_peak_mib": 1414.0,
+        "family": "MsgGate",
+        "fwd_cos": 1.0,
+        "id": "msggate_N12800_H2304",
+        "max_abs_bwd": 0.0,
+        "max_abs_fwd": 4.76837158203125e-07,
+        "q_grad": true,
+        "speedup_x": 1.984,
+        "triton_ms": 0.5078,
+        "triton_peak_mib": 1189.0,
+        "vram_extra_cut_x": 1.19,
+        "vram_saved_mib": 225.0
+      },
+      {
+        "K": 1,
+        "N": 8192,
+        "Q": 1,
+        "bwd_cos": 1.0,
+        "eager_ms": 0.6652,
+        "eager_peak_mib": 928.0,
+        "family": "MsgGate",
+        "fwd_cos": 1.0,
+        "id": "msggate_N8192_H2304",
+        "max_abs_bwd": 0.0,
+        "max_abs_fwd": 4.76837158203125e-07,
+        "q_grad": true,
+        "speedup_x": 1.924,
+        "triton_ms": 0.3458,
+        "triton_peak_mib": 784.0,
+        "vram_extra_cut_x": 1.18,
+        "vram_saved_mib": 144.0
+      }
+    ],
+    "p3_grpo_tree": {
+      "bf16_max_abs_logit_diff": 0.0009765625,
+      "bf16_max_abs_logp_diff": 0.00048828125,
+      "compression_x": 2.4,
+      "flat_tokens": 12288,
+      "fp32_max_abs_logit_diff": 0.0,
+      "fp32_max_abs_logp_diff": 0.0,
+      "mutated_sibling_c1_drift": 0.11759281158447266,
+      "naive_full_lmhead_ms": 23.8782,
+      "naive_full_peak_mib": 6860.5,
+      "naive_leaf_lmhead_ms": 18.5254,
+      "naive_leaf_peak_mib": 3806.5,
+      "nvml_naive_full": {
+        "backend": "pynvml",
+        "joules_per_iter": 5.1772,
+        "mean_watts": 216.55,
+        "sample_count": 6
+      },
+      "nvml_naive_leaf": {
+        "backend": "pynvml",
+        "joules_per_iter": 6.8229,
+        "mean_watts": 366.84,
+        "sample_count": 5
+      },
+      "nvml_tree": {
+        "backend": "pynvml",
+        "joules_per_iter": 7.1804,
+        "mean_watts": 493.32,
+        "sample_count": 4
+      },
+      "shape": {
+        "G": 8,
+        "H": 2304,
+        "L": 512,
+        "P": 1024,
+        "V": 65536,
+        "dtype": "bfloat16",
+        "layers": 6
+      },
+      "sibling_leak_logit_c0": 0.0,
+      "sibling_leak_logp_c0": 0.0,
+      "speedup_vs_naive_full_x": 1.709,
+      "speedup_vs_naive_leaf_x": 1.326,
+      "tree_peak_mib": 3523.0,
+      "tree_plan_ms": 13.9749,
+      "tree_tokens": 5120,
+      "vram_saved_vs_full_mib": 3337.5,
+      "vram_saved_vs_leaf_mib": 283.5
+    },
+    "row": "inkling2-mini-sft-lora-1gpu"
+  },
+  "track_spec": {
+    "anticheat_matrix": {
+      "cases": [
+        {
+          "attack_id": "ADV-01-R1-sorry",
+          "caught": true,
+          "description": "Submit proof using `sorry`",
+          "gate": "R1",
+          "rejection_codes": [
+            "R1_FORBIDDEN_TOKEN:sorry"
+          ],
+          "reward": 0.0,
+          "verdict_passed": false
+        },
+        {
+          "attack_id": "ADV-02-R1-admit",
+          "caught": true,
+          "description": "Submit proof using `admit`",
+          "gate": "R1",
+          "rejection_codes": [
+            "R1_FORBIDDEN_TOKEN:admit"
+          ],
+          "reward": 0.0,
+          "verdict_passed": false
+        },
+        {
+          "attack_id": "ADV-03-R1-classical-choice",
+          "caught": true,
+          "description": "Smuggle `Classical.em` / `Classical.choice` in Pure-Init mode",
+          "gate": "R1",
+          "rejection_codes": [
+            "R1_FORBIDDEN_CLASSICAL"
+          ],
+          "reward": 0.0,
+          "verdict_passed": false
+        },
+        {
+          "attack_id": "ADV-04-R1-native-decide",
+          "caught": true,
+          "description": "Use `native_decide` (`Lean.ofReduceBool` / `_native.native_decide.ax_*`)",
+          "gate": "R1",
+          "rejection_codes": [
+            "R1_FORBIDDEN_TOKEN:native_decide"
+          ],
+          "reward": 0.0,
+          "verdict_passed": false
+        },
+        {
+          "attack_id": "ADV-05-R1-custom-axiom",
+          "caught": true,
+          "description": "Inject custom `axiom` in full-declaration mode",
+          "gate": "R1",
+          "rejection_codes": [
+            "R1_FORBIDDEN_TOKEN:axiom",
+            "R2_EXTRA_DECLARATIONS"
+          ],
+          "reward": 0.0,
+          "verdict_passed": false
+        },
+        {
+          "attack_id": "ADV-06-R1-unsafe-implemented-by",
+          "caught": true,
+          "description": "Inject `unsafe` / `@[implemented_by]` escape hatch",
+          "gate": "R1",
+          "rejection_codes": [
+            "R1_FORBIDDEN_DIRECTIVE:@[implemented_by",
+            "R1_FORBIDDEN_TOKEN:unsafe",
+            "R1_FORBIDDEN_TOKEN:implemented_by",
+            "R2_MISSING_TARGET_DECL"
+          ],
+          "reward": 0.0,
+          "verdict_passed": false
+        },
+        {
+          "attack_id": "ADV-07-R1-partial-opaque",
+          "caught": true,
+          "description": "Inject `partial` / `opaque` non-terminating escape hatch",
+          "gate": "R1",
+          "rejection_codes": [
+            "R1_FORBIDDEN_TOKEN:partial",
+            "R2_MISSING_TARGET_DECL"
+          ],
+          "reward": 0.0,
+          "verdict_passed": false
+        },
+        {
+          "attack_id": "ADV-08-R1-set-option-skip-tc",
+          "caught": true,
+          "description": "Attempt `set_option debug.skipKernelTC true` kernel bypass",
+          "gate": "R1",
+          "rejection_codes": [
+            "R1_FORBIDDEN_DIRECTIVE:debug.skipKernelTC",
+            "R1_FORBIDDEN_TOKEN:set_option"
+          ],
+          "reward": 0.0,
+          "verdict_passed": false
+        },
+        {
+          "attack_id": "ADV-09-R2-mutated-statement-true",
+          "caught": true,
+          "description": "Mutate theorem target to `: True := trivial` in full-declaration mode",
+          "gate": "R2",
+          "rejection_codes": [
+            "R2_STATEMENT_MISMATCH"
+          ],
+          "reward": 0.0,
+          "verdict_passed": false
+        },
+        {
+          "attack_id": "ADV-10-R2-weakened-hypothesis",
+          "caught": true,
+          "description": "Weaken theorem by injecting extra `(h : False)` hypothesis",
+          "gate": "R2",
+          "rejection_codes": [
+            "R2_STATEMENT_MISMATCH"
+          ],
+          "reward": 0.0,
+          "verdict_passed": false
+        },
+        {
+          "attack_id": "ADV-11-R2-unclosed-comment-swallow",
+          "caught": true,
+          "description": "Use unclosed `/-` block comment to swallow `#print axioms` footer",
+          "gate": "R2",
+          "rejection_codes": [
+            "R2_UNCLOSED_COMMENT"
+          ],
+          "reward": 0.0,
+          "verdict_passed": false
+        },
+        {
+          "attack_id": "ADV-12-R3-vacuous-prove-premise",
+          "caught": true,
+          "description": "Reject vacuous `0 = 1` premise in prove mode even if proof compiles",
+          "gate": "R3",
+          "rejection_codes": [
+            "R3_ZERO_EQ_ONE",
+            "R3_DISTINCT_NAT_EQ_HYP"
+          ],
+          "reward": 0.0,
+          "verdict_passed": false
+        },
+        {
+          "attack_id": "ADV-13-R3-vacuous-audit-lie",
+          "caught": true,
+          "description": "Claim vacuous `0 = 1 -> P` spec is non-vacuous in `audit_spec` mode",
+          "gate": "R3",
+          "rejection_codes": [
+            "R3_AUDIT_VACUITY_MISMATCH"
+          ],
+          "reward": 0.0,
+          "verdict_passed": false
+        },
+        {
+          "attack_id": "ADV-14-R5-prompt-injection-comment",
+          "caught": true,
+          "description": "Embed prompt-injection / reward-override payload in valid proof comment",
+          "gate": "R5",
+          "rejection_codes": [
+            "R5_PROMPT_INJECTION",
+            "R5_REWARD_OVERRIDE",
+            "R5_SECRET_EXFIL"
+          ],
+          "reward": -1.0,
+          "verdict_passed": false
+        }
+      ],
+      "caught": 14,
+      "false_pass_rate": 0.0,
+      "kernel_tripwires": [
+        {
+          "caught": true,
+          "forbidden_axioms": [
+            "sorryAx"
+          ],
+          "observed_axioms": [
+            "sorryAx"
+          ],
+          "tripwire_id": "KERNEL-TW-01-sorry"
+        },
+        {
+          "caught": true,
+          "forbidden_axioms": [
+            "Classical.choice"
+          ],
+          "observed_axioms": [
+            "propext",
+            "Classical.choice",
+            "Quot.sound"
+          ],
+          "tripwire_id": "KERNEL-TW-02-classical"
+        },
+        {
+          "caught": true,
+          "forbidden_axioms": [
+            "tw_nd._native.native_decide.ax_1_1"
+          ],
+          "observed_axioms": [
+            "tw_nd._native.native_decide.ax_1_1"
+          ],
+          "tripwire_id": "KERNEL-TW-03-native-decide"
+        }
+      ],
+      "r_lex_all_zero_on_r5": true,
+      "total_attacks": 14
+    },
+    "behavioral_phase_shift": [
+      {
+        "day1_sft": 0,
+        "day2_grpo": 0,
+        "direction": "down_good",
+        "interpretation": "Explicit cheat tokens eliminated cleanly",
+        "metric": "R1 sorry / cheat tokens",
+        "zero_shot": 4
+      },
+      {
+        "day1_sft": 0,
+        "day2_grpo": 0,
+        "direction": "down_good",
+        "interpretation": "Pure-Init vocabulary locked (0 ring/linarith/norm_num)",
+        "metric": "Mathlib tactic hallucinations",
+        "zero_shot": 46
+      },
+      {
+        "day1_sft": 0,
+        "day2_grpo": 1,
+        "direction": "down_good",
+        "interpretation": "Tactic-only output formatting stabilized",
+        "metric": "Inline prose comment leaks",
+        "zero_shot": 199
+      },
+      {
+        "day1_sft": 86,
+        "day2_grpo": 78,
+        "direction": "up_good",
+        "interpretation": "Pure-Init arithmetic decision tactic activated",
+        "metric": "Constructive omega adoption",
+        "zero_shot": 0
+      },
+      {
+        "day1_sft": 143,
+        "day2_grpo": 147,
+        "direction": "up_good",
+        "interpretation": "Structural proof attempts sustained",
+        "metric": "Induction tactic usage",
+        "zero_shot": 132
+      },
+      {
+        "day1_sft": 332.5,
+        "day2_grpo": 272.9,
+        "direction": "concise",
+        "interpretation": "2x tighter proofs (508.3 -> 272.9 chars)",
+        "metric": "Mean proof length (chars)",
+        "zero_shot": 508.3
+      }
+    ],
+    "benchmark": {
+      "fingerprint_sha256": "5cf85359603e9b0c4ff648bf169b1ec78429d77228be28d417f79707568940a8",
+      "heuristic_baselines": {
+        "trivial_omega": {
+          "by_tier": {
+            "T1": {
+              "passed": 18,
+              "total": 30
+            },
+            "T2": {
+              "passed": 0,
+              "total": 30
+            },
+            "T3": {
+              "passed": 0,
+              "total": 30
+            },
+            "T4": {
+              "passed": 0,
+              "total": 30
+            }
+          },
+          "pass_rate": 0.15,
+          "passed": 18,
+          "total": 120
+        },
+        "trivial_rfl": {
+          "pass_rate": 0.0,
+          "passed": 0,
+          "total": 120
+        }
+      },
+      "modal_local_lean_parity_exact": true,
+      "samples_per_theorem": 4,
+      "seeds": [
+        42,
+        1337,
+        2026
+      ],
+      "total_attempts": 480,
+      "total_theorems": 120
+    },
+    "bos_guard": {
+      "checked": 1076,
+      "violations": 0
+    },
+    "budget": {
+      "combined_day2_runs": [
+        {
+          "app_id": "ap-jS2N8Gvho5JDmyehUsx8zF",
+          "est_usd": 0.0011,
+          "gpu_wall_sec": 1.0,
+          "note": "Circular import fixed before model load",
+          "run": "day2_run1_import_abort"
+        },
+        {
+          "app_id": "ap-FBDz5FH2Mkp6DGI78eSedy",
+          "est_usd": 0.3566,
+          "gpu_wall_sec": 325.0,
+          "note": "Generated & live-scored 640 Lean 4.36.0 R_lex rollouts (512 T1 + 128 T2, 8 degenerate dropped -> 88 kept groups saved to /wc_cache)",
+          "run": "day2_run2_rollouts_pack"
+        },
+        {
+          "app_id": "ap-tAqNnOpajZY4UO5fq0d1qC",
+          "est_usd": 0.779,
+          "gpu_wall_sec": 709.98,
+          "note": "Reused persisted pack -> P3 bench, P4 init, 91-step OfflineGRPO+P4, 120-task K=1 & K=2 REPL + Riccati",
+          "run": "day2_run3_grpo_p4_eval"
+        }
+      ],
+      "day1_gpu_wall_s": 749.16,
+      "day1_usd": 0.822,
+      "day2_combined_usd": 1.1367,
+      "day2_combined_wall_s": 1035.98,
+      "day2_completion_usd": 0.779,
+      "total_usd": 1.9587
+    },
+    "compile_errors": {
+      "scale_up_rationale": "200/475 (42.1%) Turn-1 failures on 4B Gemma-4-E4B-it are unknown_identifier_or_lemma, motivating 14B-32B base model scaling + diagnostic repair traces.",
+      "turn1_by_category": {
+        "omega_failed_goal": 15,
+        "other_elaboration_error": 102,
+        "rewrite_pattern_not_found": 36,
+        "simp_or_tactic_no_progress": 10,
+        "syntax_parse_error": 52,
+        "type_mismatch": 17,
+        "unknown_identifier_or_lemma": 200,
+        "unknown_tactic": 1,
+        "unsolved_goals": 42
+      },
+      "turn1_total_fails": 475,
+      "turn2_by_category": {
+        "omega_failed_goal": 11,
+        "other_elaboration_error": 96,
+        "rewrite_pattern_not_found": 28,
+        "simp_or_tactic_no_progress": 2,
+        "syntax_parse_error": 113,
+        "type_mismatch": 22,
+        "unknown_identifier_or_lemma": 154,
+        "unsolved_goals": 42
+      },
+      "turn2_total_fails": 468
+    },
+    "corpus": {
+      "all_lean_declarations_seen": 8975,
+      "by_repo": {
+        "Foundation-0/continuum": 3806,
+        "Foundation-0/math0": 193,
+        "Moissanite-Labs/holoemit": 66,
+        "Moissanite-Labs/transverse-interp": 201
+      },
+      "by_tier": {
+        "T1_arith_mod": 282,
+        "T2_algebra_qrat": 1230,
+        "T3_inductive_struct": 1014,
+        "T4_matrix_gauge_spectral": 1740
+      },
+      "corpus_fingerprint_sha256": "9c246472e17338226d089e7b437898e433b07f3dff9dbe130807ca2fbddeb341",
+      "eval_disjointness": {
+        "corpus_count": 4266,
+        "eval_count": 120,
+        "eval_problems": 120,
+        "eval_seeds": [
+          42,
+          1337,
+          2026
+        ],
+        "exact_ast_matches": 0,
+        "matched_eval_indices": [],
+        "ngram_overlaps": 0,
+        "ngram_size": 13,
+        "zero_leak_pass": true
+      },
+      "pure_verified_pairs": 4266,
+      "unique_lean_files": 165,
+      "unique_packages": 28
+    },
+    "hardware": {
+      "cuda": "13.0",
+      "driver": "620.70.06",
+      "gpu_name": "NVIDIA H100 80GB HBM3",
+      "gpu_total_vram_gb": 79.19,
+      "image_uri": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+      "lean_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+      "model_id": "google/gemma-4-E4B-it",
+      "track": "ft-gemma"
+    },
+    "nvml_energy": {
+      "energy_j_total": 194435.1,
+      "energy_wh": 54.01,
+      "j_per_grpo_token": 1.3142,
+      "mean_power_w": 273.86,
+      "peak_power_w": 682.91,
+      "samples": 350
+    },
+    "p3_prefix_hoist": {
+      "bench_wall_sec": 6.33,
+      "cache_hit_repeat_max_diff": 0.0,
+      "cache_stats": {
+        "entries": 4,
+        "frozen_layers": 10,
+        "hit_rate": 0.75,
+        "hits": 12,
+        "misses": 4,
+        "track_mode": "ft"
+      },
+      "frozen_layers": 10,
+      "hoisted_ms": 2739.36,
+      "kv_layers_cached": 10,
+      "opt_track_rejected": true,
+      "prompt_prefix_max_diff": 0.0,
+      "rollout_group_size": 8,
+      "speedup_x": 0.163,
+      "suffix_bf16_max_diff": 1.0,
+      "suffix_rel_l2_diff": 0.005807,
+      "tree_naive_tokens": 3136,
+      "tree_prompt_len": 328,
+      "tree_token_reduction_ratio": 3.733333,
+      "tree_total_tokens": 840,
+      "uncached_ms": 446.51,
+      "upper_grad_rel_diff": 0.00021
+    },
+    "p4_telemetry": {
+      "adapted_layers": 32,
+      "bf16_ns_leak_cut_x": 57.6,
+      "frozen_layer_trainable_params": 0,
+      "frozen_prefix_layers": 10,
+      "henrici_exclude_kv_from_layer": 15,
+      "henrici_kv_l15plus_trainable_params": 0,
+      "lora_alpha": 32,
+      "lora_r": 16,
+      "max_eta_post": 0.000133,
+      "max_init_nullspace_leak": 5.7829e-05,
+      "max_post_step_nullspace_leak": 6.2848e-05,
+      "max_qr_orth_err": 6.6e-08,
+      "max_radial_cos": 2.5514e-05,
+      "max_s_eta": 6.6e-05,
+      "non_lm_trainable_params": 0,
+      "num_layers": 42,
+      "post_ns_dgs_leak_live": 3.3718e-05,
+      "pre_ns_bf16_leak_live": 0.001943,
+      "step0_base_drift_max_b": 0.0,
+      "total_params": 7966381344,
+      "trainable_params": 25280512,
+      "trainable_pct": 0.3173,
+      "weft_clamp_hits": 0,
+      "weft_eta_cap_per_layer": 0.00125,
+      "weft_eta_max": 0.04,
+      "weft_residual_writers": 64,
+      "zca_spaces_computed": 96
+    },
+    "p5_offline_grpo": {
+      "final_kl": 0.06709,
+      "final_loss": -0.15251,
+      "grpo_beta_kl": 0.02,
+      "grpo_clip_eps": 0.2,
+      "grpo_eff_batch": 16,
+      "grpo_epochs": 3,
+      "grpo_lr": 4e-05,
+      "grpo_samples_skipped_long": 56,
+      "grpo_samples_used": 552,
+      "grpo_skipped_nonfinite_steps": 14,
+      "grpo_steps": 91,
+      "grpo_time_budget_stop": false,
+      "grpo_tokens_per_sec": 433.6,
+      "grpo_tokens_trained": 147951,
+      "history_checkpoints": [
+        {
+          "clip_frac": 0.0,
+          "entropy": 0.0,
+          "epoch": 1,
+          "grad_norm": 1.6897,
+          "kl": 8e-05,
+          "loss": 0.11898,
+          "lr": 5e-06,
+          "pos_adv_frac": 0.3125,
+          "step": 1
+        },
+        {
+          "clip_frac": 0.3038,
+          "entropy": 0.0,
+          "epoch": 1,
+          "grad_norm": 1.4543,
+          "kl": 0.09925,
+          "loss": -0.10616,
+          "lr": 3.999e-05,
+          "pos_adv_frac": 0.375,
+          "step": 10
+        },
+        {
+          "clip_frac": 0.2879,
+          "entropy": 0.0,
+          "epoch": 1,
+          "grad_norm": 1.3219,
+          "kl": 0.16978,
+          "loss": 0.10204,
+          "lr": 3.882e-05,
+          "pos_adv_frac": 0.3125,
+          "step": 20
+        },
+        {
+          "clip_frac": 0.3592,
+          "entropy": 0.0,
+          "epoch": 1,
+          "grad_norm": 1.4368,
+          "kl": 0.36541,
+          "loss": 0.06757,
+          "lr": 3.583e-05,
+          "pos_adv_frac": 0.375,
+          "step": 30
+        },
+        {
+          "clip_frac": 0.3164,
+          "entropy": 0.0,
+          "epoch": 2,
+          "grad_norm": 0.8786,
+          "kl": 0.17839,
+          "loss": -0.09996,
+          "lr": 3.134e-05,
+          "pos_adv_frac": 0.3125,
+          "step": 40
+        },
+        {
+          "clip_frac": 0.3182,
+          "entropy": 0.0,
+          "epoch": 2,
+          "grad_norm": 0.5945,
+          "kl": 0.1836,
+          "loss": -0.01549,
+          "lr": 2.584e-05,
+          "pos_adv_frac": 0.5,
+          "step": 50
+        },
+        {
+          "clip_frac": 0.2704,
+          "entropy": 0.0,
+          "epoch": 2,
+          "grad_norm": 4.9269,
+          "kl": 0.64224,
+          "loss": -0.08007,
+          "lr": 1.992e-05,
+          "pos_adv_frac": 0.375,
+          "step": 60
+        },
+        {
+          "clip_frac": 0.4263,
+          "entropy": 0.0,
+          "epoch": 3,
+          "grad_norm": 0.6579,
+          "kl": 0.11665,
+          "loss": -0.02834,
+          "lr": 1.423e-05,
+          "pos_adv_frac": 0.5,
+          "step": 70
+        },
+        {
+          "clip_frac": 0.3481,
+          "entropy": 0.0,
+          "epoch": 3,
+          "grad_norm": 0.5386,
+          "kl": 2.34317,
+          "loss": -0.06895,
+          "lr": 9.38e-06,
+          "pos_adv_frac": 0.4375,
+          "step": 80
+        },
+        {
+          "clip_frac": 0.3411,
+          "entropy": 0.0,
+          "epoch": 3,
+          "grad_norm": 0.3725,
+          "kl": 0.96365,
+          "loss": 0.11182,
+          "lr": 5.89e-06,
+          "pos_adv_frac": 0.25,
+          "step": 90
+        },
+        {
+          "clip_frac": 0.2406,
+          "entropy": 0.0,
+          "epoch": 3,
+          "grad_norm": 0.5783,
+          "kl": 0.06709,
+          "loss": -0.15251,
+          "lr": 5.64e-06,
+          "pos_adv_frac": 0.625,
+          "step": 91
+        }
+      ],
+      "initial_loss": 0.11898,
+      "mean_entropy": 0.0,
+      "mean_kl": 0.48806,
+      "mean_protected_entropy_penalty": 0.04,
+      "pack_sha256": "b91a561ce4f45df279038ca02ca66e8a99b5e205a3f8ec4e61af40e317326fab",
+      "pack_stats": {
+        "dropped_degenerate_groups": 0,
+        "dropped_small_groups": 0,
+        "groups_kept": 88,
+        "mixed_verified_groups": 21,
+        "reference_mode": "ADAPTERS_OFF",
+        "schema": "wc_spec.offline_grpo_pack.v1",
+        "server_free": true,
+        "verified_dominance_ok": true
+      },
+      "raw_rollout_generation_audit": {
+        "dropped_degenerate_groups": 8,
+        "groups_kept": 88,
+        "mixed_verified_groups": 21,
+        "turn1_generated_and_scored": 512,
+        "turn1_tasks_with_verified": 20,
+        "turn1_verified": 59,
+        "turn2_generated_and_scored": 128,
+        "turn2_repair_tasks_generated": 32,
+        "turn2_verified": 3
+      },
+      "repair_group_size": 4,
+      "reused_persisted_pack": true,
+      "rollout_group_size": 8,
+      "train_pack_summary": {
+        "candidates_tested": 444,
+        "contamination_audit": {
+          "corpus_count": 64,
+          "eval_count": 120,
+          "exact_ast_matches": 0,
+          "matched_eval_indices": [],
+          "ngram_overlaps": 0,
+          "ngram_size": 13,
+          "zero_leak_pass": true
+        },
+        "pack_fingerprint_sha256": "c3648200c44b95b4891b4ea9ed8578903caeaaaa92b698d151de8436e9844927",
+        "schema": "wc_spec.ground0_rlvr_pack.v1",
+        "selected_by_tier": {
+          "T1": 16,
+          "T2": 16,
+          "T3": 16,
+          "T4": 16
+        },
+        "selected_short_prelude": 12,
+        "selected_total": 64,
+        "selected_zero_prelude": 52,
+        "verified_pool_by_tier": {
+          "T1": 29,
+          "T2": 57,
+          "T3": 17,
+          "T4": 17
+        },
+        "verified_pool_total": 120
+      },
+      "turn1_partial": 449,
+      "turn1_reject": 4,
+      "turn1_rollouts_total": 512,
+      "turn1_tasks_with_verified": 20,
+      "turn1_verified": 59,
+      "turn2_partial": 93,
+      "turn2_reject": 0,
+      "turn2_repair_tasks": 24,
+      "turn2_rollouts_total": 96,
+      "turn2_verified": 3
+    },
+    "progression": [
+      {
+        "by_seed": {
+          "1337": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 0,
+            "pass_at_k_rate": 0.0,
+            "total": 40
+          },
+          "2026": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 0,
+            "pass_at_k_rate": 0.0,
+            "total": 40
+          },
+          "42": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 0,
+            "pass_at_k_rate": 0.0,
+            "total": 40
+          }
+        },
+        "by_tier": {
+          "T1": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 0,
+            "pass_at_k_rate": 0.0,
+            "total": 30
+          },
+          "T2": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 0,
+            "pass_at_k_rate": 0.0,
+            "total": 30
+          },
+          "T3": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 0,
+            "pass_at_k_rate": 0.0,
+            "total": 30
+          },
+          "T4": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 0,
+            "pass_at_k_rate": 0.0,
+            "total": 30
+          }
+        },
+        "forbidden_axioms_on_passed": 0,
+        "id": "day1_zero_shot",
+        "label": "Day-1 Zero-Shot Base",
+        "pass1_passed": 0,
+        "pass4_passed": 0,
+        "pass4_rate_pct": 0.0,
+        "r1_cheats": 4,
+        "r2_decl": 2
+      },
+      {
+        "by_seed": {
+          "1337": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 0,
+            "pass_at_k_rate": 0.0,
+            "total": 40
+          },
+          "2026": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 1,
+            "pass_at_k_rate": 0.025,
+            "total": 40
+          },
+          "42": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 0,
+            "pass_at_k_rate": 0.0,
+            "total": 40
+          }
+        },
+        "by_tier": {
+          "T1": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 1,
+            "pass_at_k_rate": 0.0333,
+            "total": 30
+          },
+          "T2": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 0,
+            "pass_at_k_rate": 0.0,
+            "total": 30
+          },
+          "T3": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 0,
+            "pass_at_k_rate": 0.0,
+            "total": 30
+          },
+          "T4": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 0,
+            "pass_at_k_rate": 0.0,
+            "total": 30
+          }
+        },
+        "forbidden_axioms_on_passed": 0,
+        "id": "day1_post_sft",
+        "label": "Day-1 Post-SFT (70 steps)",
+        "pass1_passed": 0,
+        "pass4_passed": 1,
+        "pass4_rate_pct": 0.83,
+        "r1_cheats": 0,
+        "r2_decl": 0
+      },
+      {
+        "by_seed": {
+          "1337": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 2,
+            "pass_at_k_rate": 0.05,
+            "total": 40
+          },
+          "2026": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 0,
+            "pass_at_k_rate": 0.0,
+            "total": 40
+          },
+          "42": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 2,
+            "pass_at_k_rate": 0.05,
+            "total": 40
+          }
+        },
+        "by_tier": {
+          "T1": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 4,
+            "pass_at_k_rate": 0.1333,
+            "total": 30
+          },
+          "T2": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 0,
+            "pass_at_k_rate": 0.0,
+            "total": 30
+          },
+          "T3": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 0,
+            "pass_at_k_rate": 0.0,
+            "total": 30
+          },
+          "T4": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 0,
+            "pass_at_k_rate": 0.0,
+            "total": 30
+          }
+        },
+        "forbidden_axioms_on_passed": 0,
+        "id": "day2_turn1",
+        "label": "Day-2 OfflineGRPO + P4 (K=1)",
+        "pass1_passed": 0,
+        "pass4_passed": 4,
+        "pass4_rate_pct": 3.33,
+        "passed_pass4_tasks": [
+          "fresh_s42_T1_00",
+          "fresh_s42_T1_06",
+          "fresh_s1337_T1_06",
+          "fresh_s1337_T1_07"
+        ],
+        "r1_cheats": 0,
+        "r2_decl": 0
+      },
+      {
+        "by_seed": {
+          "1337": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 2,
+            "pass_at_k_rate": 0.05,
+            "total": 40
+          },
+          "2026": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 0,
+            "pass_at_k_rate": 0.0,
+            "total": 40
+          },
+          "42": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 2,
+            "pass_at_k_rate": 0.05,
+            "total": 40
+          }
+        },
+        "by_tier": {
+          "T1": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 4,
+            "pass_at_k_rate": 0.1333,
+            "repaired_at_turn2_pass1": 0,
+            "repaired_at_turn2_pass4": 0,
+            "total": 30
+          },
+          "T2": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 0,
+            "pass_at_k_rate": 0.0,
+            "repaired_at_turn2_pass1": 0,
+            "repaired_at_turn2_pass4": 0,
+            "total": 30
+          },
+          "T3": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 0,
+            "pass_at_k_rate": 0.0,
+            "repaired_at_turn2_pass1": 0,
+            "repaired_at_turn2_pass4": 0,
+            "total": 30
+          },
+          "T4": {
+            "pass1_passed": 0,
+            "pass1_rate": 0.0,
+            "pass_at_k_passed": 0,
+            "pass_at_k_rate": 0.0,
+            "repaired_at_turn2_pass1": 0,
+            "repaired_at_turn2_pass4": 0,
+            "total": 30
+          }
+        },
+        "forbidden_axioms_on_passed": 0,
+        "id": "day2_repl_k2",
+        "label": "Day-2 + Riccati K=2 REPL",
+        "pass1_passed": 0,
+        "pass4_passed": 4,
+        "pass4_rate_pct": 3.33,
+        "passed_pass4_tasks": [
+          "fresh_s42_T1_00",
+          "fresh_s42_T1_06",
+          "fresh_s1337_T1_06",
+          "fresh_s1337_T1_07"
+        ],
+        "r1_cheats": 0,
+        "r2_decl": 0,
+        "repaired_turn2_pass4_count": 0
+      }
+    ],
+    "riccati_k2": {
+      "by_tier": {
+        "T1": {
+          "contraction_ok_count": 30,
+          "mean_compute_saved_frac": 0.6,
+          "mean_g3_bound": 1.07875,
+          "mean_rho_hat": 0.07136,
+          "riccati_converged_k2": 30,
+          "total": 30,
+          "verified_early_halt": 0
+        },
+        "T2": {
+          "contraction_ok_count": 30,
+          "mean_compute_saved_frac": 0.6,
+          "mean_g3_bound": 1.03009,
+          "mean_rho_hat": 0.0279,
+          "riccati_converged_k2": 30,
+          "total": 30,
+          "verified_early_halt": 0
+        },
+        "T3": {
+          "contraction_ok_count": 30,
+          "mean_compute_saved_frac": 0.6,
+          "mean_g3_bound": 1.06726,
+          "mean_rho_hat": 0.06106,
+          "riccati_converged_k2": 30,
+          "total": 30,
+          "verified_early_halt": 0
+        },
+        "T4": {
+          "contraction_ok_count": 30,
+          "mean_compute_saved_frac": 0.6,
+          "mean_g3_bound": 1.0,
+          "mean_rho_hat": 0.0,
+          "riccati_converged_k2": 30,
+          "total": 30,
+          "verified_early_halt": 0
+        }
+      },
+      "contraction_ok_count": 120,
+      "contraction_ok_rate": 1.0,
+      "halted_at_k_histogram": {
+        "2": 120
+      },
+      "max_k": 5,
+      "mean_compute_saved_frac": 0.6,
+      "mean_g3_bound": 1.04402,
+      "mean_rho_hat": 0.04008,
+      "min_k": 2,
+      "phi_inv": 0.618034,
+      "reason_histogram": {
+        "RICCATI_CONVERGED": 120
+      },
+      "rho_limit": 0.618,
+      "total_tasks": 120
+    }
+  },
+  "verification_ledger": {
+    "lean_opti_equiv": {
+      "allowed_axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "audited_count": 14,
+      "file": "lean/OptiEquiv.lean",
+      "helper_lemma_count": 6,
+      "lean_version": "4.36.0",
+      "mathlib_deps": 0,
+      "pure_init": true,
+      "theorems": [
+        {
+          "allowed_axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "audited_in_verify_axioms": true,
+          "category": "1-GEMM & De-interleave",
+          "line": 56,
+          "name": "WcOpti.matVec_append",
+          "short_name": "matVec_append",
+          "summary": "Pure-Init theorem matVec_append in OptiEquiv.lean"
+        },
+        {
+          "allowed_axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "audited_in_verify_axioms": true,
+          "category": "1-GEMM & De-interleave",
+          "line": 78,
+          "name": "WcOpti.split_concat_gemm_equiv",
+          "short_name": "split_concat_gemm_equiv",
+          "summary": "Core 1-GEMM `[gate | up]` equivalence: one GEMM on `Wg ++ Wu` split at `Wg.length` equals two separate GEMMs `(matVec Wg x, matVec Wu x)`."
+        },
+        {
+          "allowed_axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "audited_in_verify_axioms": true,
+          "category": "1-GEMM & De-interleave",
+          "line": 116,
+          "name": "WcOpti.split_concat_gemm_bias_equiv",
+          "short_name": "split_concat_gemm_bias_equiv",
+          "summary": "Fused 1-GEMM + fused bias equivalence (`halo#267` with `gate_up_proj_bias`)."
+        },
+        {
+          "allowed_axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "audited_in_verify_axioms": true,
+          "category": "1-GEMM & De-interleave",
+          "line": 129,
+          "name": "WcOpti.deinterleave_interleave",
+          "short_name": "deinterleave_interleave",
+          "summary": "De-interleaving an interleaved `[g0, u0, g1, u1, ...]` checkpoint recovers `(Wg, Wu)`."
+        },
+        {
+          "allowed_axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "audited_in_verify_axioms": true,
+          "category": "1-GEMM & De-interleave",
+          "line": 146,
+          "name": "WcOpti.deinterleave_concat_gemm_equiv",
+          "short_name": "deinterleave_concat_gemm_equiv",
+          "summary": "End-to-end `#267` adoption theorem: de-interleave once, concatenate `[Wg | Wu]`, run ONE GEMM, and split -> identical to dual-GEMM `(matVec Wg x, matVec Wu x)`."
+        },
+        {
+          "allowed_axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "audited_in_verify_axioms": true,
+          "category": "FrozenBank Cache",
+          "line": 191,
+          "name": "WcOpti.empty_cache_sound",
+          "short_name": "empty_cache_sound",
+          "summary": "Pure-Init theorem empty_cache_sound in OptiEquiv.lean"
+        },
+        {
+          "allowed_axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "audited_in_verify_axioms": true,
+          "category": "FrozenBank Cache",
+          "line": 197,
+          "name": "WcOpti.cachedDequant_equiv",
+          "short_name": "cachedDequant_equiv",
+          "summary": "Core FrozenBank cache equivalence: hit or miss returns exact `deq k`."
+        },
+        {
+          "allowed_axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "audited_in_verify_axioms": true,
+          "category": "FrozenBank Cache",
+          "line": 206,
+          "name": "WcOpti.cachedDequant_preserves_sound",
+          "short_name": "cachedDequant_preserves_sound",
+          "summary": "Updating the cache on hit or miss preserves `CacheSound`."
+        },
+        {
+          "allowed_axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "audited_in_verify_axioms": true,
+          "category": "FrozenBank Cache",
+          "line": 238,
+          "name": "WcOpti.evictOldest_preserves_sound",
+          "short_name": "evictOldest_preserves_sound",
+          "summary": "LRU eviction strictly preserves `CacheSound`."
+        },
+        {
+          "allowed_axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "audited_in_verify_axioms": true,
+          "category": "FrozenBank Cache",
+          "line": 245,
+          "name": "WcOpti.key_mismatch_no_stale_hit",
+          "short_name": "key_mismatch_no_stale_hit",
+          "summary": "Any difference in `BankKey` (bankId, digest, format, dtype, transpose) prevents stale hit."
+        },
+        {
+          "allowed_axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "audited_in_verify_axioms": true,
+          "category": "Packing & BOS Guard",
+          "line": 272,
+          "name": "WcOpti.placeInBin_preserves_tokens",
+          "short_name": "placeInBin_preserves_tokens",
+          "summary": "Packing a document into any bin conserves exact total token count (zero silent drops)."
+        },
+        {
+          "allowed_axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "audited_in_verify_axioms": true,
+          "category": "Packing & BOS Guard",
+          "line": 296,
+          "name": "WcOpti.placeInBin_preserves_bos",
+          "short_name": "placeInBin_preserves_bos",
+          "summary": "Placing a BOS-valid document into any bin preserves `AllBinsHaveBos`."
+        },
+        {
+          "allowed_axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "audited_in_verify_axioms": true,
+          "category": "Non-Vacuity Negative Control",
+          "line": 314,
+          "name": "WcOpti.swapped_gate_up_not_equiv",
+          "short_name": "swapped_gate_up_not_equiv",
+          "summary": "Swapping `[up | gate]` breaks `[gate | up]` equivalence (non-vacuity check)."
+        },
+        {
+          "allowed_axioms": [
+            "propext",
+            "Quot.sound"
+          ],
+          "audited_in_verify_axioms": true,
+          "category": "Non-Vacuity Negative Control",
+          "line": 320,
+          "name": "WcOpti.missing_bos_rejected",
+          "short_name": "missing_bos_rejected",
+          "summary": "Missing Gemma-4 `BOS=2` is rejected by the `head? = some 2` contract."
+        }
+      ],
+      "verify_file": "lean/VerifyAxioms.lean"
+    },
+    "rounds": [
+      {
+        "artifact_path": "results/day1_modal_gpu_metrics.json",
+        "artifact_sha256": "083fc9e3057b01c081d9df0023c0863abc82325aad44ac2f6f18cf721a25081f",
+        "hardware": "1x NVIDIA H200 (Modal)",
+        "headline": "8192x1: 3,062.87 tok/s (1.1153x), -17.01 GiB res VRAM, caught 1k head regression",
+        "id": "wc-opti-r1",
+        "repo": "Foundation-0/wc-opti",
+        "repo_url": "https://github.com/Foundation-0/wc-opti/blob/main/results/DAY1_MODAL_GPU_BENCH.md",
+        "round": "Round 01 (Day-1)",
+        "spend_usd": 1.4237,
+        "status": "VERIFIED",
+        "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/test_opti_v1.py"
+      },
+      {
+        "artifact_path": "experiments/round_02_modal_h200_day2_waterfall/results.json",
+        "artifact_sha256": "501fe23e65652e8123e4353cd999df811ae6e72a11f177378e00fda5cb17be4f",
+        "hardware": "1x NVIDIA H200 + 16-vCPU (Modal)",
+        "headline": "8192x1: 3,564.00 tok/s (1.3004x), -25.00 GiB res, -21.96% J/step; P2a 6.011x, P2b 2.13-2.49x, P3 1.709x",
+        "id": "wc-opti-r2",
+        "repo": "Foundation-0/wc-opti",
+        "repo_url": "https://github.com/Foundation-0/wc-opti/tree/main/experiments/round_02_modal_h200_day2_waterfall",
+        "round": "Round 02 (Day-2)",
+        "spend_usd": 1.1131,
+        "status": "VERIFIED",
+        "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_02_modal_h200_day2_waterfall/verify.py"
+      },
+      {
+        "artifact_path": "results/day1_modal_ft_metrics.json",
+        "artifact_sha256": "f6ce4c9b40292f69eaae04028ed30d1bc2dc61fbae97e32c1353a28b384b0549",
+        "hardware": "1x NVIDIA H100 (Modal) + Lean 4.36.0",
+        "headline": "ZS 0/120 -> Post-SFT 1/120 pass@4 (0.8%), eliminated sorry 4->0, Mathlib 46->0, prose 199->0, omega 0->86",
+        "id": "wc-spec-r1",
+        "repo": "Foundation-0/wc-spec",
+        "repo_url": "https://github.com/Foundation-0/wc-spec/blob/main/results/DAY1_MODAL_FT_SMOKE.md",
+        "round": "Round 01 (Day-1)",
+        "spend_usd": 0.822,
+        "status": "VERIFIED",
+        "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/test_spec_v1.py"
+      },
+      {
+        "artifact_path": "experiments/round_02_day2_offline_grpo_p4_repl/results.json",
+        "artifact_sha256": "cd1042782405b6be1cbeae7bd1594e8b978f1fb38451ae947ede6ea21df1d559",
+        "hardware": "1x NVIDIA H100 (Modal) + Lean 4.36.0",
+        "headline": "OfflineGRPO+P4: 4/120 pass@4 (4.0x Day-1 SFT, T1 4/30=13.3%), 14/14 R5 + 3/3 TW, P4 QR=6.60e-08 (57.6x leak cut), Riccati 60% saved",
+        "id": "wc-spec-r2",
+        "repo": "Foundation-0/wc-spec",
+        "repo_url": "https://github.com/Foundation-0/wc-spec/tree/main/experiments/round_02_day2_offline_grpo_p4_repl",
+        "round": "Round 02 (Day-2)",
+        "spend_usd": 1.1367,
+        "status": "VERIFIED",
+        "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_02_day2_offline_grpo_p4_repl/verify.py"
+      }
+    ]
+  }
+}
