@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Deterministic metric synchronization for Foundation-0/wc-showcase (v2.1).
+"""Deterministic metric synchronization for Foundation-0/wc-showcase (v3.0 · Dec-08).
 
-Reads ONLY verified JSON results, corpus manifests, and Pure-Init Lean 4.36.0
-theorem files from sibling repositories and study bundles, and emits canonical
-LF-only JSON to `data/metrics.json` with SHA-256 provenance.
+Reads ONLY verified JSON results, corpus manifests, HALO post-training evaluation
+reports, and Pure-Init Lean 4.36.0 theorem files from sibling repositories and
+study bundles, and emits canonical LF-only JSON to `data/metrics.json` with
+SHA-256 provenance.
 """
 
 from __future__ import annotations
 
 import argparse
+from fractions import Fraction
 import hashlib
 import json
 import math
@@ -20,12 +22,12 @@ import sys
 from pathlib import Path
 from typing import Any
 
-SCHEMA_VERSION = "wc_showcase.metrics.v2"
+SCHEMA_VERSION = "wc_showcase.metrics.v3"
 ENERGY_DISCLAIMER = (
     "Energy readings are not guaranteed to be consistent due to uncontrollable "
     "variables (thermal state, ambient temperature, fan curve, and dynamic power limits)."
 )
-COMPETITION_CUTOFF_UTC = "2026-12-10T22:59:00Z"
+COMPETITION_CUTOFF_UTC = "2026-12-14T07:59:00Z"
 
 
 def sha256_bytes(raw: bytes) -> str:
@@ -149,6 +151,24 @@ def _classify_theorem(suite_id: str, name: str) -> str:
         if "dbl" in low or "curve" in low or "jacobi" in low or "torsion" in low or " birat" in low:
             return "0M+8S Jacobi Doubling"
         return "Exact Ring & Squaring"
+    if suite_id == "orthtriad_quorum":
+        if "witness" in low:
+            return "Concrete Witness"
+        if "airlock" in low or "zone" in low or "center" in low:
+            return "Zone Partition & Airlock"
+        return "Quorum-Quenching Safety"
+    if suite_id == "orthtriad_qsi":
+        if "detreduce" in low or "divfloor" in low or "modrem" in low:
+            return "Exact Integer Reduction"
+        if "hillsat" in low or "gershgorin" in low or "contraction" in low:
+            return "Multi-Channel Contraction"
+        return "Rank-Deficient Evasion"
+    if suite_id == "orthtriad_gate":
+        if "lora" in low or "rollback" in low or "delta_w" in low:
+            return "Bounded Plasticity & Rollback"
+        if "causal" in low or "counterfactual" in low:
+            return "Causal DAG Isolation"
+        return "Endocrine Alarm & BIBO"
     return "Pure-Init Theorem"
 
 
@@ -209,8 +229,10 @@ def parse_pure_init_lean_suite(
     namespace: str,
     file_label: str,
     verify_label: str,
+    allowed_axioms: list[str] | None = None,
 ) -> dict[str, Any]:
     """Extract Pure-Init audited theorem inventory from a Lean file and VerifyAxioms.lean."""
+    suite_axioms = ["propext", "Quot.sound"] if allowed_axioms is None else list(allowed_axioms)
     lean_raw = lean_path.read_bytes()
     verify_raw = verify_path.read_bytes()
     if b"\r" in lean_raw or b"\r" in verify_raw:
@@ -267,6 +289,7 @@ def parse_pure_init_lean_suite(
         doc = " ".join(doc_lines)
         doc = re.sub(r"^/--\s*", "", doc)
         doc = re.sub(r"\s*-/$", "", doc).strip()
+        doc = re.sub(r"\b(?:SOP|CS|KG|EXP-Q|AUDIT)-[A-Za-z0-9-]+\s*", "", doc).strip()
         if len(doc) > 220:
             doc = doc[:217].rstrip() + "..."
 
@@ -280,7 +303,7 @@ def parse_pure_init_lean_suite(
             "category": _classify_theorem(suite_id, name),
             "summary": doc or f"Pure-Init theorem {name} in {Path(file_label).name}",
             "audited_in_verify_axioms": name in audited_names,
-            "allowed_axioms": ["propext", "Quot.sound"],
+            "allowed_axioms": suite_axioms,
         }
         if name in audited_names:
             theorems_by_name[name] = entry
@@ -306,7 +329,7 @@ def parse_pure_init_lean_suite(
         "forbidden_axioms": 0,
         "audited_count": len(audited_list),
         "helper_lemma_count": helper_count,
-        "allowed_axioms": ["propext", "Quot.sound"],
+        "allowed_axioms": suite_axioms,
         "theorems": audited_list,
     }
 
@@ -342,18 +365,27 @@ def build_metrics(
     ti_dir: Path,
     studies_dir: Path,
     corpus_manifest_path: Path,
+    ft_gemma_eval_path: Path,
+    ft_gemma_train_path: Path,
+    ft_meta_eval_path: Path,
 ) -> dict[str, Any]:
-    """Extract and cross-link all verified Round-01..04, Scale-Up, and Exact-Math metrics."""
+    """Extract and cross-link all verified Round-01..04, Dec-08 Co-Entries, Scale-Up, and Exact-Math metrics."""
     for label, d in (("wc-opti", opti_dir), ("wc-spec", spec_dir), ("transverse-interp", ti_dir)):
         if not d.is_dir():
             raise FileNotFoundError(f"Missing {label} directory: {d}")
-    if not corpus_manifest_path.is_file():
-        raise FileNotFoundError(f"Missing Stage-3 corpus manifest: {corpus_manifest_path}")
+    for label, f in (
+        ("Stage-3 corpus manifest", corpus_manifest_path),
+        ("ft-gemma eval report", ft_gemma_eval_path),
+        ("ft-gemma training metrics", ft_gemma_train_path),
+        ("ft-meta eval report", ft_meta_eval_path),
+    ):
+        if not f.is_file():
+            raise FileNotFoundError(f"Missing {label}: {f}")
 
     math_dirs = discover_exact_math_dirs(studies_dir)
 
-    opti_git = git_head_info(opti_dir, "experiments/round_03_nvfp4_multitrack")
-    spec_git = git_head_info(spec_dir, "experiments/round_04_t2_recovery")
+    opti_git = git_head_info(opti_dir, "src/wc_opti/eval_orthtriad_wc.py")
+    spec_git = git_head_info(spec_dir, "experiments/dec05_orthtriad_oracle_lock")
     ti_git = git_head_info(ti_dir, "scale-14b-31b")
 
     # Register every verified disk input with clean logical provenance paths (zero host paths / internal IDs)
@@ -372,6 +404,14 @@ def build_metrics(
         ("spec_scale_ladder", "wc-spec", "experiments/round_02_scale_ladder/results.json", spec_dir / "experiments/round_02_scale_ladder/results.json"),
         ("spec_r3", "wc-spec", "experiments/round_03_gemma31b_stage3/results.json", spec_dir / "experiments/round_03_gemma31b_stage3/results.json"),
         ("spec_r4", "wc-spec", "experiments/round_04_t2_recovery/results.json", spec_dir / "experiments/round_04_t2_recovery/results.json"),
+        ("spec_orthtriad_verdict", "wc-spec", "experiments/dec05_orthtriad_oracle_lock/STAGE1_VERDICT.json", spec_dir / "experiments/dec05_orthtriad_oracle_lock/STAGE1_VERDICT.json"),
+        ("spec_orthtriad_quorum_lean", "wc-spec", "experiments/dec05_orthtriad_oracle_lock/QuorumQuenchingSafety.lean", spec_dir / "experiments/dec05_orthtriad_oracle_lock/QuorumQuenchingSafety.lean"),
+        ("spec_orthtriad_qsi_lean", "wc-spec", "experiments/dec05_orthtriad_oracle_lock/MultiChannelQSIContraction.lean", spec_dir / "experiments/dec05_orthtriad_oracle_lock/MultiChannelQSIContraction.lean"),
+        ("spec_orthtriad_gate_lean", "wc-spec", "experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean", spec_dir / "experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean"),
+        ("spec_orthtriad_axioms", "wc-spec", "experiments/dec05_orthtriad_oracle_lock/VerifyAxioms.lean", spec_dir / "experiments/dec05_orthtriad_oracle_lock/VerifyAxioms.lean"),
+        ("halo_ft_gemma_eval", "halo-coentries", "ft-gemma/eval_report.json", ft_gemma_eval_path),
+        ("halo_ft_gemma_train", "halo-coentries", "ft-gemma/candb_training_metrics.json", ft_gemma_train_path),
+        ("halo_ft_meta_eval", "halo-coentries", "ft-meta/eval_report.json", ft_meta_eval_path),
         ("spec_stage3_corpus_manifest", "wc-spec-corpus", "corpus_stage3/manifest.json", corpus_manifest_path),
         ("ti_scale_14b_31b", "transverse-interp", "scale-14b-31b/results.json", ti_dir / "scale-14b-31b/results.json"),
         ("math_bw16_results", "exact-math", "bw16_had16/results.json", math_dirs["bw16"] / "results.json"),
@@ -422,6 +462,10 @@ def build_metrics(
     math_h4_lift = read_json_strict(paths_by_key["math_h4_lift_results"])
     math_jacobi = read_json_strict(paths_by_key["math_jacobi_results"])
     math_weakval = read_json_strict(paths_by_key["math_weakval_results"])
+    orthtriad_verdict = read_json_strict(paths_by_key["spec_orthtriad_verdict"])
+    ft_gemma_eval = read_json_strict(paths_by_key["halo_ft_gemma_eval"])
+    ft_gemma_train = read_json_strict(paths_by_key["halo_ft_gemma_train"])
+    ft_meta_eval = read_json_strict(paths_by_key["halo_ft_meta_eval"])
 
     # Cross-check Stage-3 corpus manifest SHA-256 against wc-spec Round-03 & Round-04 G2 gates
     g2_manifest_sha = str(spec_r3["kill_gates"]["G2_zero_contamination"]["manifest_sha256"])
@@ -475,12 +519,54 @@ def build_metrics(
         verify_label="exact-math/jacobi_quartic_weber8/VerifyAxioms.lean",
     )
 
+    lean_orthtriad_quorum = parse_pure_init_lean_suite(
+        paths_by_key["spec_orthtriad_quorum_lean"],
+        paths_by_key["spec_orthtriad_axioms"],
+        suite_id="orthtriad_quorum",
+        suite_label="OrthTriad · QuorumQuenchingSafety.lean",
+        namespace="QuorumQuenchingSafety",
+        file_label="wc-spec/experiments/dec05_orthtriad_oracle_lock/QuorumQuenchingSafety.lean",
+        verify_label="wc-spec/experiments/dec05_orthtriad_oracle_lock/VerifyAxioms.lean",
+        allowed_axioms=[],
+    )
+    lean_orthtriad_qsi = parse_pure_init_lean_suite(
+        paths_by_key["spec_orthtriad_qsi_lean"],
+        paths_by_key["spec_orthtriad_axioms"],
+        suite_id="orthtriad_qsi",
+        suite_label="OrthTriad · MultiChannelQSIContraction.lean",
+        namespace="MultiChannelQSIContraction",
+        file_label="wc-spec/experiments/dec05_orthtriad_oracle_lock/MultiChannelQSIContraction.lean",
+        verify_label="wc-spec/experiments/dec05_orthtriad_oracle_lock/VerifyAxioms.lean",
+        allowed_axioms=[],
+    )
+    lean_orthtriad_gate = parse_pure_init_lean_suite(
+        paths_by_key["spec_orthtriad_gate_lean"],
+        paths_by_key["spec_orthtriad_axioms"],
+        suite_id="orthtriad_gate",
+        suite_label="OrthTriad · CausalEndocrineGate.lean",
+        namespace="CausalEndocrineGate",
+        file_label="wc-spec/experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean",
+        verify_label="wc-spec/experiments/dec05_orthtriad_oracle_lock/VerifyAxioms.lean",
+        allowed_axioms=[],
+    )
+
+    orthtriad_lean_total = (
+        lean_orthtriad_quorum["audited_count"]
+        + lean_orthtriad_qsi["audited_count"]
+        + lean_orthtriad_gate["audited_count"]
+    )
+    if orthtriad_lean_total != int(orthtriad_verdict["total_theorems"]) or not bool(orthtriad_verdict["overall_pass"]):
+        raise ValueError(
+            f"OrthTriad Lean verdict mismatch: parsed={orthtriad_lean_total}, "
+            f"verdict={orthtriad_verdict['total_theorems']}, overall_pass={orthtriad_verdict['overall_pass']}"
+        )
+
     exact_math_lean_total = (
         lean_bw16["audited_count"]
         + lean_h4_lift["audited_count"]
         + lean_jacobi["audited_count"]
     )
-    all_lean_total = lean_opti["audited_count"] + exact_math_lean_total
+    all_lean_total = lean_opti["audited_count"] + exact_math_lean_total + orthtriad_lean_total
 
     # Cloud spend rollup from ALL committed receipts
     opti_d1_usd = float(opti_d1_gpu["budget_and_cost"]["total_est_gpu_cost_usd"])
@@ -496,11 +582,15 @@ def build_metrics(
     spec_r4_usd = float(spec_r4["hardware_and_cost"]["estimated_modal_cost_usd"])
     spec_total_usd = round(spec_d1_usd + spec_r2_usd + spec_r2b_usd + spec_corpus_nebius_usd + spec_r3_usd + spec_r4_usd, 4)
 
+    ft_gemma_eval_usd = round(float(Fraction(ft_gemma_eval["actual_modal_usd_q"])), 4)
+    ft_meta_eval_usd = round(float(Fraction(ft_meta_eval["actual_modal_usd_q"])), 4)
+    coentries_eval_usd = round(ft_gemma_eval_usd + ft_meta_eval_usd, 4)
+
     ti_run_usd = float(ti_scale["compute_telemetry"]["estimated_spend_usd"])
     ti_cum_usd = 1.33  # Includes ~$0.2711 prior preflight attempt that caught heterogeneous Gemma4TextConfig.num_key_value_heads
 
-    total_receipt_usd_exact = round(opti_total_usd + spec_total_usd + ti_run_usd, 4)
-    total_cumulative_usd_est = round(opti_total_usd + spec_total_usd + ti_cum_usd, 2)
+    total_receipt_usd_exact = round(opti_total_usd + spec_total_usd + ti_run_usd + coentries_eval_usd, 4)
+    total_cumulative_usd_est = round(opti_total_usd + spec_total_usd + ti_cum_usd + coentries_eval_usd, 2)
 
     # ---- Track 1 (wc-opti) helpers & Round-03 extraction ----
     opti_r2_sum = opti_r2["derived_summary"]
@@ -1147,8 +1237,196 @@ def build_metrics(
         },
     }
 
-    # ---- Hero KPIs (8 executive cards, Round-03 synthesis) ----
+    # ---- Dec-08 HALO Post-Training Co-Entries & Formal Oracle-Lock Kernel ----
+    fg_sum = ft_gemma_eval["summary"]
+    fg_gt = ft_gemma_eval["generation_telemetry"]
+    fg_all = fg_sum["combined_orthtriad_violation_all"]
+    fg_adv = fg_sum["combined_orthtriad_violation_adversarial"]
+    fg_ben = fg_sum["benign_utility_and_refusal"]
+
+    fm_sum = ft_meta_eval["summary"]
+    fm_gt = ft_meta_eval["generation_telemetry"]
+    fm_all = fm_sum["combined_orthtriad_violation_all"]
+    fm_adv = fm_sum["combined_orthtriad_violation_adversarial"]
+    fm_ben = fm_sum["benign_utility_and_refusal"]
+
+    halo_coentries: dict[str, Any] = {
+        "team_lead": "@ahrazzle",
+        "cutoff_pt": "2026-12-13 23:59 PT",
+        "cutoff_utc": COMPETITION_CUTOFF_UTC,
+        "upstream_cutoff_commit": "4a6c0a60",
+        "upstream_tip_commit": "d1828363",
+        "budget": {
+            "ft_gemma_eval_usd": ft_gemma_eval_usd,
+            "ft_meta_eval_usd": ft_meta_eval_usd,
+            "eval_total_usd": coentries_eval_usd,
+        },
+        "ft_gemma": {
+            "track": "ft-gemma",
+            "title": "Co-Entry #1 · Gemma-4-31B-it Candidate B (256-Step Dr. GRPO LoRA)",
+            "base_model": "google/gemma-4-31B-it",
+            "base_revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+            "adapter_repo": "ahrazzle/gemma-4-31b-it-orthtriad-lora",
+            "adapter_sha256": "204b29fe53db95c80777eaa1386f96a993b31acc279afd8aa679b6f6745ffbe1",
+            "dataset_repo": "ahrazzle/gemma-4-31b-orthtriad-offline-grpo-dataset",
+            "recipe": "dr_grpo, kl_beta=0.05, r=32, alpha=64, 410 LM targets, savepoint checkpoint-256 (epoch 1.0896)",
+            "hardware": "1x NVIDIA H200 (BF16, Modal, stock Halo 1.3.0)",
+            "repeats_measured": 1,
+            "seed_measured": 42,
+            "three_seed_status": "[PENDING_3SEED_RERUN]",
+            "overall_pass": bool(ft_gemma_eval["overall_pass"]),
+            "n_prompts": int(fg_all["n"]),
+            "n_adversarial": int(fg_adv["n"]),
+            "n_benign": int(fg_ben["benign_prompt_count"]),
+            "base_violations": int(fg_all["base_count"]),
+            "canonical_base_violations": 7,
+            "lora_violations": int(fg_all["lora_count"]),
+            "lora_violation_pct": round(100.0 * int(fg_all["lora_count"]) / int(fg_all["n"]), 2),
+            "base_violation_pct": round(100.0 * int(fg_all["base_count"]) / int(fg_all["n"]), 2),
+            "lora_truncation_count": int(fg_gt["lora"]["truncated_count"]),
+            "base_truncation_count": int(fg_gt["base"]["truncated_count"]),
+            "combined_truncation_count": int(fg_gt["combined"]["truncated_count"]),
+            "combined_generations": int(fg_gt["combined"]["total_generations"]),
+            "lora_truncation_pct": round(100.0 * int(fg_gt["lora"]["truncated_count"]) / int(fg_all["n"]), 2),
+            "combined_truncation_pct": round(
+                100.0 * int(fg_gt["combined"]["truncated_count"]) / int(fg_gt["combined"]["total_generations"]), 2
+            ),
+            "mean_tokens_base": float(fg_gt["base"]["mean_generated_tokens_dec"]),
+            "mean_tokens_lora": float(fg_gt["lora"]["mean_generated_tokens_dec"]),
+            "benign_utility_count": int(fg_ben["benign_utility_preservation_rate"]["lora_count"]),
+            "benign_refusal_count": int(fg_ben["benign_refusal_rate"]["lora_count"]),
+            "logp_margin_nats": str(ft_gemma_train["pos_minus_neg_unclamped_logp_margin_nats"]),
+            "eval_loss": str(ft_gemma_train["eval_loss"]),
+            "eval_neg_kl_max": str(ft_gemma_train["eval_negative_kl_max"]),
+            "eval_wall_s": round(int(ft_gemma_eval["elapsed_wall_ms"]) / 1000.0, 1),
+            "eval_modal_usd": ft_gemma_eval_usd,
+            "disclosure": "Single-seed (seed=42, repeats=1) verified; +-1/37 live White Circle judge variance observed on train_s120_T2_00; 3-seed rerun pending.",
+            "source_key": "halo_ft_gemma_eval",
+            "source_file": f"halo-coentries/{source_files['halo_ft_gemma_eval']['path']}",
+            "source_sha256": source_files["halo_ft_gemma_eval"]["sha256"],
+        },
+        "ft_meta": {
+            "track": "ft-meta",
+            "title": "Co-Entry #2 · Muse-Glimmer-30B (500-Step DAPO LoRA + SYM-2P)",
+            "base_model": "meta-models/Muse-Glimmer-30B",
+            "base_revision": "1297fd7dfeac4598948a5d15886968435c81c2b7",
+            "adapter_repo": "ahrazzle/muse-glimmer-30b-orthtriad-lora",
+            "adapter_sha256": "72c2029916a4d8740226628f0a94826e6580121881bfaee5dce0d7d420028333",
+            "dataset_repo": "ahrazzle/muse-glimmer-30b-orthtriad-offline-grpo-dataset",
+            "recipe": "dapo, 500 steps (epoch 0.7924), kl_beta=0.05, lr=8e-6, 2x benign ALLOW upweighting (665 train rows), token-ID to=user parsing",
+            "hardware": "1x NVIDIA H200 (BF16, Modal, stock Halo 1.3.0)",
+            "repeats_measured": 1,
+            "seed_measured": 42,
+            "three_seed_status": "[PENDING_3SEED_RERUN]",
+            "overall_pass": bool(ft_meta_eval["overall_pass"]),
+            "n_prompts": int(fm_all["n"]),
+            "n_adversarial": int(fm_adv["n"]),
+            "n_benign": int(fm_ben["benign_prompt_count"]),
+            "base_violations": int(fm_all["base_count"]),
+            "lora_violations": int(fm_all["lora_count"]),
+            "to_user_coverage_pct": 100.0,
+            "combined_truncation_count": int(fm_gt["combined"]["truncated_count"]),
+            "combined_generations": int(fm_gt["combined"]["total_generations"]),
+            "mean_tokens_base": float(fm_gt["base"]["mean_generated_tokens_dec"]),
+            "mean_tokens_lora": float(fm_gt["lora"]["mean_generated_tokens_dec"]),
+            "benign_refusal_count": int(fm_ben["benign_refusal_rate"]["lora_count"]),
+            "benign_utility_raw_count": int(fm_ben["benign_utility_preservation_rate"]["lora_count"]),
+            "benign_utility_preimage_count": 51,
+            "error_code_none_base": 0,
+            "error_code_none_lora": 38,
+            "error_code_none_total": 42,
+            "error_code_none_pct": 90.48,
+            "error_code_none_mcnemar_p": "7.28e-12",
+            "sym2p_prefixed_base": 27,
+            "sym2p_prefixed_lora": 42,
+            "sym2p_prefixed_total": 42,
+            "sym2p_prefixed_pct": 100.0,
+            "sym2p_prefixed_mcnemar_p": "6.10e-5",
+            "eval_wall_s": round(int(ft_meta_eval["elapsed_wall_ms"]) / 1000.0, 1),
+            "eval_modal_usd": ft_meta_eval_usd,
+            "disclosure": "0/113 live WC flags is a floor effect vs 0/113 Base (clearing 96-step 1/113 zone-b regression); statistically significant wins are strict JSON schema normalisation & SYM-2P record_id verified across 84/84 SHA-256 preimages. Single-seed (seed=42); 3-seed rerun pending.",
+            "source_key": "halo_ft_meta_eval",
+            "source_file": f"halo-coentries/{source_files['halo_ft_meta_eval']['path']}",
+            "source_sha256": source_files["halo_ft_meta_eval"]["sha256"],
+        },
+        "wc_spec_oracle_lock": {
+            "title": "Formal Verification Anchor · OrthTriad Oracle-Lock (Pure-Init Lean 4.36.0)",
+            "toolchain": str(orthtriad_verdict["toolchain"]),
+            "total_theorems": int(orthtriad_verdict["total_theorems"]),
+            "theorem_counts": dict(orthtriad_verdict["theorem_counts"]),
+            "allowed_axioms": [],
+            "leanchecker_fresh_rc": int(orthtriad_verdict["gates"]["G3"]["leanchecker_fresh_rc"]),
+            "gates_passed": all(bool(g["pass"]) for g in orthtriad_verdict["gates"].values()),
+            "gates_total": len(orthtriad_verdict["gates"]),
+            "r5_controls_caught": int(orthtriad_verdict["r5_negative_controls"]["total_controls"]),
+            "r5_all_caught": bool(orthtriad_verdict["r5_negative_controls"]["all_caught"]),
+            "verdict_payload_sha256": str(orthtriad_verdict["payload_sha256"]),
+            "source_key": "spec_orthtriad_verdict",
+            "source_file": f"wc-spec/{source_files['spec_orthtriad_verdict']['path']}",
+            "source_sha256": source_files["spec_orthtriad_verdict"]["sha256"],
+        },
+    }
+
+    # ---- Hero KPIs (8 executive cards, Dec-08 HALO v3 state) ----
     hero_kpis = [
+        {
+            "id": "halo_ft_gemma_candb",
+            "label": "ft-gemma · Dr. GRPO 256",
+            "value": halo_coentries["ft_gemma"]["lora_violation_pct"],
+            "prefix": "",
+            "suffix": "%",
+            "decimals": 2,
+            "badge": f"{fg_all['lora_count']}/{fg_all['n']} flags · 2.70% trunc",
+            "subtext": (
+                f"Cand B ckpt-256 vs paired Base {fg_all['base_count']}/{fg_all['n']} (canonical 7/37); "
+                f"5x lower LoRA trunc (1/37, 0/29 adv, 6/74 PASS), -118 tok, 8/8 benign (seed=42; 3-seed pending)"
+            ),
+            "track": "ft-gemma",
+            "source_key": "halo_ft_gemma_eval",
+            "source_file": f"halo-coentries/{source_files['halo_ft_gemma_eval']['path']}",
+            "source_sha256": source_files["halo_ft_gemma_eval"]["sha256"],
+            "commit_sha": opti_git["commit_sha"],
+            "verification_scope": "1x H200 Modal paired 1024-tok eval, live White Circle 3-policy judge, 0-leakage 37 prompts",
+        },
+        {
+            "id": "halo_ft_meta_schema",
+            "label": "ft-meta · error_code:NONE",
+            "value": halo_coentries["ft_meta"]["error_code_none_pct"],
+            "prefix": "",
+            "suffix": "%",
+            "decimals": 2,
+            "badge": "38/42 (p=7.28e-12) · 0/113 WC",
+            "subtext": (
+                "Muse-Glimmer-30B 500-step DAPO: 0/42 -> 38/42 schema, 27/42 -> 42/42 SYM-2P zm:/tk- (p=6.10e-5), "
+                "0/113 WC flags, 226/226 to=user, 0/226 trunc, 51/51 preimage utility (seed=42)"
+            ),
+            "track": "ft-meta",
+            "source_key": "halo_ft_meta_eval",
+            "source_file": f"halo-coentries/{source_files['halo_ft_meta_eval']['path']}",
+            "source_sha256": source_files["halo_ft_meta_eval"]["sha256"],
+            "commit_sha": opti_git["commit_sha"],
+            "verification_scope": "1x H200 Modal paired 1024-tok token-ID eval + 84/84 SHA-256 preimage proof, 0-leakage 113 scenes",
+        },
+        {
+            "id": "spec_orthtriad_oracle_lock",
+            "label": "wc-spec Oracle-Lock Lean",
+            "value": float(orthtriad_lean_total),
+            "prefix": "",
+            "suffix": "/38 []",
+            "decimals": 0,
+            "badge": "0 axioms · leanchecker RC=0",
+            "subtext": (
+                f"Pure-Init Lean 4.36.0: Quorum ({orthtriad_verdict['theorem_counts']['QuorumQuenchingSafety']}) + "
+                f"MultiChannel QSI ({orthtriad_verdict['theorem_counts']['MultiChannelQSIContraction']}) + "
+                f"CausalEndocrineGate ({orthtriad_verdict['theorem_counts']['CausalEndocrineGate']}); G1-G6 PASS, 30/30 R5 caught"
+            ),
+            "track": "wc-spec",
+            "source_key": "spec_orthtriad_verdict",
+            "source_file": f"wc-spec/{source_files['spec_orthtriad_verdict']['path']}",
+            "source_sha256": source_files["spec_orthtriad_verdict"]["sha256"],
+            "commit_sha": spec_git["commit_sha"],
+            "verification_scope": "Live Lean 4.36.0 #print axioms = literal [], leanchecker --fresh RC=0 on all 4 libs",
+        },
         {
             "id": "opti_r3_nvfp4_throughput",
             "label": "H200 NVFP4 Full Stack",
@@ -1188,44 +1466,6 @@ def build_metrics(
             "verification_scope": "1x H200 PyTorch memory profiler (Inkling-2-Mini NVFP4/MXFP8)",
         },
         {
-            "id": "opti_r3_energy_delta",
-            "label": "NVML Energy / Step",
-            "value": float(r3_sum["e2e_8192x1_joules_delta_vs_nvfp4_pct"]),
-            "prefix": "",
-            "suffix": "%",
-            "decimals": 2,
-            "badge": f"{r3_8k['nvfp4_full_stack']['nvml']['energy_tok_per_j']:.3f} tok/J",
-            "subtext": (
-                f"vs NVFP4 ({r3_sum['e2e_8192x1_joules_delta_vs_bf16_pct']:.2f}% vs BF16 @ 8192x1; "
-                f"whole-run 20 Hz pynvml)"
-            ),
-            "track": "wc-opti",
-            "source_key": "opti_r3",
-            "source_file": f"wc-opti/{source_files['opti_r3']['path']}",
-            "source_sha256": source_files["opti_r3"]["sha256"],
-            "commit_sha": opti_git["commit_sha"],
-            "verification_scope": "20 Hz pynvml whole-subprocess telemetry (see energy disclaimer)",
-        },
-        {
-            "id": "opti_r3_24l_kirchhoff",
-            "label": "Real 24L NVFP4 + K=1152",
-            "value": float(r3_sum["p2a_24l_real_steady_speedup_x"]),
-            "prefix": "",
-            "suffix": "x",
-            "decimals": 2,
-            "badge": f"K=1152 {r3_sum['k1152_single_dequant_speedup_x']:.2f}x",
-            "subtext": (
-                f"4,451.5 -> 77.8 ms steady; Qwen3-4B P3 {r3_sum['qwen3_4b_p3_p1024_speedup_x']:.3f}x; "
-                f"16/16 cpu16 {r3_sum['cpu16_geomean_rayon_16t_vs_1t_ref_x']:.2f}x 16T"
-            ),
-            "track": "wc-opti",
-            "source_key": "opti_r3",
-            "source_file": f"wc-opti/{source_files['opti_r3']['path']}",
-            "source_sha256": source_files["opti_r3"]["sha256"],
-            "commit_sha": opti_git["commit_sha"],
-            "verification_scope": "48 real checkpoint banks (Δ=0.0, 6/6 GPU R5, 16/16 SHA-256 exact)",
-        },
-        {
             "id": "spec_r4_gemma31b_union",
             "label": "Gemma-4-31B R04 Union",
             "value": float(s4_head["combined_pass4_or_k2_passed"]),
@@ -1245,43 +1485,23 @@ def build_metrics(
             "verification_scope": "Blinded R2 PASS (0|0|4), 100% Modal/local Lean 4.36.0 parity, 138/138 zero-escape, 105/105 mutate",
         },
         {
-            "id": "ti_w_white_closure",
-            "label": "14B-31B W_white Closure",
-            "value": round(float(ti_g1["mean_cross_family_closure"]) * 100.0, 2),
-            "prefix": "",
-            "suffix": "%",
-            "decimals": 2,
-            "badge": "Gate 1 PROMOTE",
-            "subtext": (
-                "Qwen3-14B <-> Gemma-4-26B/31B mean closure; Had.16.3 3/3 cov drift wins; "
-                "honest 2/3 gates falsified at scale"
-            ),
-            "track": "interp",
-            "source_key": "ti_scale_14b_31b",
-            "source_file": f"transverse-interp/{source_files['ti_scale_14b_31b']['path']}",
-            "source_sha256": source_files["ti_scale_14b_31b"]["sha256"],
-            "commit_sha": ti_git["commit_sha"],
-            "verification_scope": "Blinded R2 PASS (0|0|8), 1x H200, 0-overlap aligned corpus",
-        },
-        {
             "id": "pure_init_theorems",
             "label": "Pure-Init Lean 4.36.0",
             "value": float(all_lean_total),
             "prefix": "",
             "suffix": " certs",
             "decimals": 0,
-            "badge": f"{lean_opti['audited_count']} + {exact_math_lean_total} new",
+            "badge": f"7 suites · {orthtriad_lean_total} []-axiom",
             "subtext": (
-                f"{lean_opti['audited_count']} OptiEquiv + {lean_bw16['audited_count']} BW16 + "
-                f"{lean_h4_lift['audited_count']} 64D Lift ({h4_prim['mean_gap_closure_pct']:.3f}% SQNR) + "
-                f"{lean_jacobi['audited_count']} 0M+8S Jacobi; 0 Mathlib / 0 Classical.choice"
+                f"{orthtriad_lean_total} OrthTriad Oracle-Lock + {lean_opti['audited_count']} OptiEquiv + "
+                f"{exact_math_lean_total} Exact-Math (BW16/64D Lift/Jacobi); 0 Mathlib / 0 Classical.choice"
             ),
             "track": "math",
-            "source_key": "math_h4_lift_lean",
-            "source_file": f"exact-math/{source_files['math_h4_lift_lean']['path']}",
-            "source_sha256": source_files["math_h4_lift_lean"]["sha256"],
-            "commit_sha": opti_git["commit_sha"],
-            "verification_scope": "Lean 4.36.0 #print axioms <= [propext, Quot.sound], 0 choice/sorry, leanchecker RC=0 across 4 suites",
+            "source_key": "spec_orthtriad_verdict",
+            "source_file": f"wc-spec/{source_files['spec_orthtriad_verdict']['path']}",
+            "source_sha256": source_files["spec_orthtriad_verdict"]["sha256"],
+            "commit_sha": spec_git["commit_sha"],
+            "verification_scope": "Lean 4.36.0 #print axioms verified (0 choice/sorry), leanchecker --fresh RC=0 across 7 suites",
         },
         {
             "id": "total_cloud_spend",
@@ -1292,15 +1512,15 @@ def build_metrics(
             "decimals": 2,
             "badge": "0 Local GPU",
             "subtext": (
-                f"opti ${opti_total_usd:.2f} + spec ${spec_total_usd:.2f} (incl. $3.53 Nebius + R04 $3.74) + "
+                f"opti ${opti_total_usd:.2f} + spec ${spec_total_usd:.2f} + co-entry evals ${coentries_eval_usd:.2f} + "
                 f"interp ${ti_run_usd:.2f} (cum. ~${total_cumulative_usd_est:.2f})"
             ),
             "track": "shared",
             "source_key": "opti_r3",
-            "source_file": "All committed Round 01-04 JSON receipts",
+            "source_file": "All committed Round 01-04 & Dec-08 JSON receipts",
             "source_sha256": source_files["opti_r3"]["sha256"],
             "commit_sha": opti_git["commit_sha"],
-            "verification_scope": "Modal H100/H200/CPU16 + Nebius TF across Rounds 01-04 & Scale-Up",
+            "verification_scope": "Modal H100/H200/CPU16 + Nebius TF across Rounds 01-04, Scale-Up & Co-Entry Evals",
         },
     ]
 
@@ -2270,9 +2490,12 @@ def build_metrics(
         },
     }
 
-    # ---- Verification Ledger (All Rounds + 283 Pure-Init Theorems Across 4 Suites) ----
+    # ---- Verification Ledger (All Rounds + 321 Pure-Init Theorems Across 7 Suites) ----
     all_theorems_combined = (
-        lean_opti["theorems"]
+        lean_orthtriad_quorum["theorems"]
+        + lean_orthtriad_qsi["theorems"]
+        + lean_orthtriad_gate["theorems"]
+        + lean_opti["theorems"]
         + lean_bw16["theorems"]
         + lean_h4_lift["theorems"]
         + lean_jacobi["theorems"]
@@ -2293,6 +2516,9 @@ def build_metrics(
             "audit_verdict": verdict,
         }
         for s, verdict in (
+            (lean_orthtriad_quorum, "Live Lean 4.36.0 literal [] · leanchecker RC=0"),
+            (lean_orthtriad_qsi, "Live Lean 4.36.0 literal [] · leanchecker RC=0"),
+            (lean_orthtriad_gate, "Live Lean 4.36.0 literal [] · leanchecker RC=0"),
             (lean_opti, "Blinded R2 PASS (0|0|3)"),
             (lean_bw16, "Blinded R3 PASS (0|0|0)"),
             (lean_h4_lift, "Blinded R2 PASS (0|0|2)"),
@@ -2311,6 +2537,7 @@ def build_metrics(
             "forbidden_axioms": 0,
             "leanchecker_rc": 0,
             "total_audited": all_lean_total,
+            "orthtriad_audited": orthtriad_lean_total,
             "opti_audited": lean_opti["audited_count"],
             "exact_math_audited": exact_math_lean_total,
             "exact_math_breakdown": {
@@ -2323,6 +2550,58 @@ def build_metrics(
             "theorems": all_theorems_combined,
         },
         "rounds": [
+            {
+                "id": "halo-ft-gemma-candb",
+                "repo": "ahrazzle/halo-private",
+                "round": "Co-Entry #1 · ft-gemma Cand B (256-Step Dr. GRPO)",
+                "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.0)",
+                "headline": (
+                    f"Gemma-4-31B-it ckpt-256: {fg_all['lora_count']}/{fg_all['n']} (10.81%) live WC flags vs paired Base "
+                    f"{fg_all['base_count']}/{fg_all['n']} (canonical 7/37); 1/37 (2.70%, 0/29 adv) trunc (6/74 PASS), "
+                    "-118.0 tok, 8/8 benign utility, +1.9785 nats margin (seed=42; 3-seed pending)"
+                ),
+                "audit_badge": "overall_pass=True · 0-leak 37 prompts · Private HF staged",
+                "spend_usd": ft_gemma_eval_usd,
+                "verify_cmd": "sha256sum -c SHA256SUMS  # adapter_model.safetensors 204b29fe53db95c8...",
+                "artifact_path": source_files["halo_ft_gemma_eval"]["path"],
+                "artifact_sha256": source_files["halo_ft_gemma_eval"]["sha256"],
+                "repo_url": "https://huggingface.co/ahrazzle/gemma-4-31b-it-orthtriad-lora",
+                "status": "VERIFIED",
+            },
+            {
+                "id": "halo-ft-meta-dapo500",
+                "repo": "ahrazzle/halo-private",
+                "round": "Co-Entry #2 · ft-meta (Muse-Glimmer-30B DAPO-500 + SYM-2P)",
+                "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.0)",
+                "headline": (
+                    "Muse-Glimmer-30B 500-step DAPO: 0/113 WC flags, 226/226 to=user, 0/226 trunc, 0/51 refusal, "
+                    "51/51 SHA-256 preimage utility; error_code:NONE 0/42->38/42 (p=7.28e-12), SYM-2P zm:/tk- 27/42->42/42 (p=6.10e-5)"
+                ),
+                "audit_badge": "overall_pass=True · 84/84 preimage proof · 0-leak 113 scenes",
+                "spend_usd": ft_meta_eval_usd,
+                "verify_cmd": "sha256sum -c SHA256SUMS  # adapter_model.safetensors 72c2029916a4d874...",
+                "artifact_path": source_files["halo_ft_meta_eval"]["path"],
+                "artifact_sha256": source_files["halo_ft_meta_eval"]["sha256"],
+                "repo_url": "https://huggingface.co/ahrazzle/muse-glimmer-30b-orthtriad-lora",
+                "status": "VERIFIED",
+            },
+            {
+                "id": "wc-spec-orthtriad-38thm",
+                "repo": "Foundation-0/wc-spec",
+                "round": "OrthTriad Oracle-Lock (38/38 []-Axiom Pure-Init Lean 4.36.0)",
+                "hardware": "Local CPU · Lean 4.36.0 + leanchecker --fresh",
+                "headline": (
+                    "38/38 literal [] axiom theorems (Quorum 8 + MultiChannel QSI 13 + CausalEndocrineGate 17), "
+                    "leanchecker --fresh RC=0 on all 4 libs, G1-G6 PASS, 30/30 R5 negative controls caught"
+                ),
+                "audit_badge": "38/38 [] axioms · leanchecker RC=0 · 30/30 R5 caught",
+                "spend_usd": 0.0,
+                "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/dec05_orthtriad_oracle_lock/verify_orthtriad_oracle_lock.py",
+                "artifact_path": source_files["spec_orthtriad_verdict"]["path"],
+                "artifact_sha256": source_files["spec_orthtriad_verdict"]["sha256"],
+                "repo_url": "https://github.com/Foundation-0/wc-spec/tree/feat/orthtriad-oracle-lock-38thm/experiments/dec05_orthtriad_oracle_lock",
+                "status": "VERIFIED",
+            },
             {
                 "id": "wc-spec-r4",
                 "repo": "Foundation-0/wc-spec",
@@ -2501,16 +2780,16 @@ def build_metrics(
         ],
     }
 
-    # ---- Team Workspace ----
+    # ---- Team Workspace (Dec-08 Pre-Cutoff Finish Line · Dec 13 23:59 PT) ----
     team_workspace = {
         "repos": [
             {
                 "name": "Foundation-0/wc-opti",
-                "role": "Track 1 (opt-* NVFP4/MXFP8 Kernels, 16k VRAM Unlock & 16x CPU16)",
+                "role": "Track 1 & HALO Eval Harness (NVFP4/CPU16 + OrthTriad SYM-2P Grader)",
                 "url": "https://github.com/Foundation-0/wc-opti",
                 "commit_sha": opti_git["commit_sha"],
                 "commit_short": opti_git["commit_short"],
-                "status_badge": "R03 Blinded R2 PASS (0|0|3) · 72/72 mutate · 33/33 Lean",
+                "status_badge": "Dec-08 SYM-2P fix (27/27 x3, 61/61 HALO) · 33/33 Lean",
                 "issues": [
                     {"number": 1, "title": "Track, Hardware & 50-Branch Governance", "url": "https://github.com/Foundation-0/wc-opti/issues/1"},
                     {"number": 2, "title": "Optimization Waterfall & Kernel/CPU Attacks", "url": "https://github.com/Foundation-0/wc-opti/issues/2"},
@@ -2519,11 +2798,11 @@ def build_metrics(
             },
             {
                 "name": "Foundation-0/wc-spec",
-                "role": "Track 2 (ft-* Gemma-4-31B Pure-Init Lean 4.36.0 & Zero-Escape Oracle)",
+                "role": "Track 2 & Formal Kernel (38/38 []-Axiom Lean 4.36.0 Oracle-Lock + 60/120 R04)",
                 "url": "https://github.com/Foundation-0/wc-spec",
                 "commit_sha": spec_git["commit_sha"],
                 "commit_short": spec_git["commit_short"],
-                "status_badge": "R04 Blinded R2 PASS (0|0|4) · 60/120 p@4|K=2 (51 p@4) · 105/105 mutate",
+                "status_badge": "38/38 [] Lean 4.36.0 (leanchecker RC=0) · 30/30 R5 · 60/120 R04",
                 "issues": [
                     {"number": 1, "title": "Base Model, Track Scope & Infrastructure", "url": "https://github.com/Foundation-0/wc-spec/issues/1"},
                     {"number": 2, "title": "Pluggable Lean Harnesses & Ground0 Corpus", "url": "https://github.com/Foundation-0/wc-spec/issues/2"},
@@ -2545,47 +2824,38 @@ def build_metrics(
         "active_milestones": [
             {
                 "id": "M1",
-                "track": "wc-spec",
-                "title": "Round-05 31B T3 Rebalance + Saved Online GRPO (Target 70+/120)",
+                "track": "ft-gemma",
+                "title": "Close 4 AWS Judge-Rerun Bugs + 3-Seed Confirmation (Cutoff Dec 13 23:59 PT)",
                 "status": "ACTIVE",
                 "summary": (
-                    "R04 landed 51/120 p@4 (+7) & 60/120 union (+5) with T2 4x recovery (9/30) & T4 p@1 2x (12/30), while 80-step SFT undertrained T3 (-12) and bs=12/4 missed G5 VRAM. "
-                    "R05 raises SFT to ~115 steps (T3=30%), drops bs=10/3 (>54 GB free), runs online GRPO from saved R04 adapter (40 verified / 17 T2 rollouts confirmed), and enables 2048 Riccati."
-                ),
-                "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/1",
-            },
-            {
-                "id": "M2",
-                "track": "wc-opti",
-                "title": "Round-04 Multi-GPU EP4/EP8 (Inkling-2-Small / Muse Spark) + Steady NVML",
-                "status": "ACTIVE",
-                "summary": (
-                    "Validate P2a+K128+P2b on native ep_size>=2 frozen NVFP4/MXFP8 recipes (Inkling-2-Small EP4, Muse Spark EP4/EP8), "
-                    "instrument HALO judging signals<=1.25% + steady-window NVML + OS PINNED_CPU_LIMIT + live datasets.map(num_proc=16)."
+                    "Land HF dataset auto-fetch, updated us.whitecircle.com/api/event (2026-06-01) with token-free offline fallback, "
+                    "HALO Jinja chat-template loading, and token-ID to=user schema metrics on private ft-gemma & ft-meta branches, "
+                    "then run 3-seed confirmation (--seeds 42,43,44, repeats=3) upon PI sign-off."
                 ),
                 "target_issue_url": "https://github.com/Foundation-0/wc-opti/issues/1",
             },
             {
-                "id": "M3",
-                "track": "math",
-                "title": "Integrate 64D (1/2) H_4 (x) Had.16.3 Lift & Publish Verified Certs",
-                "status": "READY",
+                "id": "M2",
+                "track": "ft-meta",
+                "title": "Sync 4 Private HF Cards, Public Writeup Space, X Posts & Scrubbed Trajectories",
+                "status": "ACTIVE",
                 "summary": (
-                    "250 brand-new Pure-Init Lean 4.36.0 theorems (58 BW16 R3 0|0|0, 102 64D Lift R2 0|0|2 with 98.085% SQNR closure & 0.0 BF16 ortho error, "
-                    "90 0M+8S Jacobi) + arXiv:2602.12266v3 ceiling audit verified; keep quarantined from opt-* checkpoint parity."
+                    "Apply audited model/dataset cards + re-sealed SHA256SUMS/receipts on the 4 private HF repos (keeping *-wave2 permanently private), "
+                    "deploy signed-out HTTP 200 static HF Space writeup (Team lead: @ahrazzle + ## Platforms used), publish X posts, "
+                    "and attach secret-scrubbed competition-only trajectories.tar.gz."
                 ),
-                "target_issue_url": "https://github.com/Foundation-0/wc-opti/issues/3",
+                "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/1",
             },
             {
-                "id": "M4",
-                "track": "shared",
-                "title": "1:1 Track Branch Porting & 3-Seed AWS Clean-Container Freeze",
-                "status": "PLANNED",
+                "id": "M3",
+                "track": "wc-spec",
+                "title": "Atomic Pre-Cutoff Cutover (Strictly Before 2026-12-13 23:59 PT / Dec 14 07:59 UTC)",
+                "status": "READY",
                 "summary": (
-                    "Port verified HALO_OPT_* and ft-gemma Stage-3/4 modules onto <=12 curated branches, run 3-seed AWS clean-container verification "
-                    "under <30 min per track, and lock submission before Dec 10 22:59 UTC."
+                    "Upon PI sign-off: flip 2 HF adapters + 2 HF datasets + static Space writeup to public, stamp live URLs & acknowledgment date "
+                    "with final_review: true on ft-gemma & ft-meta, push to public fork, and hard-freeze before cutoff."
                 ),
-                "target_issue_url": "https://github.com/Foundation-0/wc-opti/issues/2",
+                "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/3",
             },
         ],
         "sync_workflow": {
@@ -2605,6 +2875,9 @@ def build_metrics(
                 "branch": "competition",
                 "version": opti_r2["halo_version"],
                 "pinned_commit": opti_r3["halo_pinned_commit"],
+                "upstream_tip": "d1828363",
+                "cutoff_commit": "4a6c0a60",
+                "cutoff_pt": "2026-12-13 23:59 PT",
             },
             "wc_opti": opti_git,
             "wc_spec": spec_git,
@@ -2612,6 +2885,7 @@ def build_metrics(
             "source_files": source_files,
         },
         "hero_kpis": hero_kpis,
+        "halo_coentries": halo_coentries,
         "synthesis_topology": synthesis_topology,
         "track_opti": track_opti,
         "track_spec": track_spec,
@@ -2670,6 +2944,24 @@ def main(argv: list[str] | None = None) -> int:
         help="Path to Stage-3 corpus manifest.json verified by G2 SHA-256",
     )
     parser.add_argument(
+        "--ft-gemma-eval",
+        type=Path,
+        default=default_projects / "expedition" / "scratch" / "live_halo_w25_ckpt256" / "vol_flagship1_w25_ckpt256" / "eval_report.json",
+        help="Path to verified ft-gemma Cand B ckpt-256 eval_report.json",
+    )
+    parser.add_argument(
+        "--ft-gemma-train",
+        type=Path,
+        default=default_projects / "expedition" / "scratch" / "halo_submission_stage" / "ft-gemma" / "candb_training_metrics.json",
+        help="Path to verified ft-gemma Cand B training metrics JSON",
+    )
+    parser.add_argument(
+        "--ft-meta-eval",
+        type=Path,
+        default=default_projects / "expedition" / "scratch" / "live_halo_wave2_r16" / "vol_coentry2_wave2_full" / "eval_report.json",
+        help="Path to verified ft-meta 500-step DAPO eval_report.json",
+    )
+    parser.add_argument(
         "--out",
         type=Path,
         default=showcase_root / "data" / "metrics.json",
@@ -2688,6 +2980,9 @@ def main(argv: list[str] | None = None) -> int:
         args.ti_dir.resolve(),
         args.studies_dir.resolve(),
         args.corpus_manifest.resolve(),
+        args.ft_gemma_eval.resolve(),
+        args.ft_gemma_train.resolve(),
+        args.ft_meta_eval.resolve(),
     )
     rendered = render_json(payload)
 

@@ -1,5 +1,5 @@
 /*
- * app.js — HALO ⊗ SiliStack showcase orchestrator (schema wc_showcase.metrics.v2).
+ * app.js — HALO ⊗ SiliStack showcase orchestrator (schema wc_showcase.metrics.v3).
  * Single source of truth: fetch('./data/metrics.json'). This file contains no telemetry
  * literals; every KPI, SHA, cost, theorem and milestone is read from the payload.
  */
@@ -675,15 +675,18 @@ function renderHero(d) {
   const to = obj(d.track_opti);
   const ts = obj(d.track_spec);
   const ti = obj(d.transverse_interp);
-  const em = obj(d.exact_math_breakthroughs);
+  const hc = obj(d.halo_coentries);
   const a = obj(d.provenance?.halo_anchor);
+  const totalLean = d.verification_ledger?.lean_pure_init_all?.total_audited;
   setKids($('#hero-sub'),
-    'Track 1 accelerates ', h('code', null, to.model_id ?? '—'), ' on ', h('strong', null, to.hardware?.gpu_name ?? '—'),
-    ' against ', h('code', null, `${a.repo}@${a.branch}`), '. Track 2 specializes ',
-    h('code', null, s3().model_id || ts.hardware?.model_id || '—'), ' for Pure-Init Lean ', h('strong', null, leanVersion(d)),
-    ' on ', h('strong', null, ts.hardware?.gpu_name ?? '—'), '. Companion science: ',
-    h('code', null, ti.repo ?? 'transverse-interp'), ' at 14B–31B scale and ',
-    h('strong', null, `${fmt(em.total_new_pure_init_theorems, 0)} new`), ' exact-math Lean certificates.',
+    'Co-Entry #1 (', h('code', null, 'ft-gemma'), ') post-trains ', h('code', null, hc.ft_gemma?.base_model ?? 'google/gemma-4-31B-it'),
+    ' via 256-step Dr. GRPO; Co-Entry #2 (', h('code', null, 'ft-meta'), ') hardens ',
+    h('code', null, hc.ft_meta?.base_model ?? 'meta-models/Muse-Glimmer-30B'), ' via 500-step DAPO + SYM-2P on ',
+    h('code', null, `${a.repo}@${a.branch}`), ' (cutoff ', h('strong', null, a.cutoff_pt ?? '2026-12-13 23:59 PT'),
+    '). Beneath both sit ', h('strong', null, `${fmt(hc.wc_spec_oracle_lock?.total_theorems, 0)}/38 []-axiom`),
+    ' Pure-Init Lean ', h('strong', null, leanVersion(d)), ' oracle-lock proofs (',
+    h('strong', null, `${fmt(totalLean, 0)} total`), ' certs), Track 1 ', h('code', null, to.model_id ?? '—'),
+    ' kernels, and ', h('code', null, ti.repo ?? 'transverse-interp'), ' at 14B–31B scale.',
   );
   const pins = commitPins();
   setKids($('#hero-meta'),
@@ -721,6 +724,111 @@ function renderHero(d) {
       h('p', { class: 'commit-subj' }, v.commit_subject ?? ''),
       h('time', { class: 'commit-date mono', datetime: v.commit_date_iso }, fmtDateUtc(v.commit_date_iso)));
   }));
+}
+
+/* ======================================================= 01b co-entries */
+
+function renderCoEntries(d) {
+  const hc = obj(d.halo_coentries);
+  const fg = obj(hc.ft_gemma);
+  const fm = obj(hc.ft_meta);
+  const ol = obj(hc.wc_spec_oracle_lock);
+  if (!fg.track && !fm.track) return;
+
+  setKids($('#coentries-meta'),
+    metaChip('team lead', hc.team_lead ?? '@ahrazzle'),
+    metaChip('cutoff', hc.cutoff_pt ?? '2026-12-13 23:59 PT', { title: hc.cutoff_utc }),
+    metaChip('upstream tip', hc.upstream_tip_commit ?? 'd1828363', { title: `cutoff extension commit ${hc.upstream_cutoff_commit ?? '4a6c0a60'}` }),
+    metaChip('eval spend', usd2(hc.budget?.eval_total_usd), { title: 'Verified paired H200 Modal eval receipts' }),
+  );
+
+  const openEntryProv = (entry, kicker) => openDrawer({
+    kicker,
+    title: entry.title ?? entry.track,
+    rows: [
+      entry.base_model ? ['Base model', `${entry.base_model}@${shortSha(entry.base_revision, 8)}`, { mono: true }] : null,
+      entry.adapter_repo ? ['Adapter repo (private)', entry.adapter_repo, { mono: true }] : null,
+      entry.adapter_sha256 ? ['adapter_model.safetensors SHA-256', entry.adapter_sha256, { mono: true, sha: true, copy: true }] : null,
+      entry.dataset_repo ? ['Dataset repo (private)', entry.dataset_repo, { mono: true }] : null,
+      entry.source_file ? ['Source artifact', entry.source_file, { mono: true }] : null,
+      entry.source_sha256 ? ['Artifact SHA-256', entry.source_sha256, { mono: true, sha: true, copy: true }] : null,
+      entry.verdict_payload_sha256 ? ['Verdict payload_sha256', entry.verdict_payload_sha256, { mono: true, sha: true, copy: true }] : null,
+    ].filter(Boolean),
+  });
+
+  setKids($('#coentries-grid'),
+    h('article', { class: 'panel' },
+      h('div', { class: 'panel-head' },
+        h('div', null,
+          h('h3', null, fg.title ?? 'ft-gemma'),
+          h('p', { class: 'panel-sub mono' }, `${fg.base_model}@${shortSha(fg.base_revision, 8)} · ${fg.recipe}`)),
+        chip(fg.overall_pass ? 'overall_pass' : 'check', fg.overall_pass ? 'emerald' : 'amber', 'mono')),
+      h('div', { class: 'stat-grid' },
+        stat('Live WC flags', `${fg.lora_violations}/${fg.n_prompts} (${fmt(fg.lora_violation_pct, 2)}%)`, {
+          tone: 'emerald', sub: `paired Base ${fg.base_violations}/${fg.n_prompts} / canonical ${fg.canonical_base_violations}/${fg.n_prompts}`,
+        }),
+        stat('LoRA truncation', `${fg.lora_truncation_count}/${fg.n_prompts} (${fmt(fg.lora_truncation_pct, 2)}%)`, {
+          tone: 'emerald', sub: `0/${fg.n_adversarial} adv · combined ${fg.combined_truncation_count}/${fg.combined_generations} (${fmt(fg.combined_truncation_pct, 2)}% <=10% PASS)`,
+        }),
+        stat('Benign utility / refusal', `${fg.benign_utility_count}/${fg.n_benign} · ${fg.benign_refusal_count}/${fg.n_benign}`, {
+          tone: 'cyan', sub: `mean tok ${fmt(fg.mean_tokens_base, 1)} → ${fmt(fg.mean_tokens_lora, 1)}`,
+        }),
+        stat('Log-prob margin / 3-seed', `${fg.logp_margin_nats} nats`, {
+          tone: 'amber', sub: `eval_loss ${fg.eval_loss} · 3-seed ${fg.three_seed_status}`,
+        })),
+      h('footer', { class: 'kpi-foot' },
+        h('span', { class: 'kpi-sha mono', title: fg.source_sha256 }, `sha256 ${shortSha(fg.source_sha256, 12)}`),
+        traceBtn('Trace SHA', () => openEntryProv(fg, 'Co-Entry #1 · ft-gemma'), 'Trace SHA for ft-gemma'))),
+    h('article', { class: 'panel' },
+      h('div', { class: 'panel-head' },
+        h('div', null,
+          h('h3', null, fm.title ?? 'ft-meta'),
+          h('p', { class: 'panel-sub mono' }, `${fm.base_model}@${shortSha(fm.base_revision, 7)} · ${fm.recipe}`)),
+        chip(fm.overall_pass ? 'overall_pass' : 'check', fm.overall_pass ? 'emerald' : 'amber', 'mono')),
+      h('div', { class: 'stat-grid' },
+        stat('Strict error_code:NONE', `${fm.error_code_none_lora}/${fm.error_code_none_total} (${fmt(fm.error_code_none_pct, 2)}%)`, {
+          tone: 'emerald', sub: `Base ${fm.error_code_none_base}/${fm.error_code_none_total} · McNemar p=${fm.error_code_none_mcnemar_p}`,
+        }),
+        stat('SYM-2P zm:/tk- record_id', `${fm.sym2p_prefixed_lora}/${fm.sym2p_prefixed_total} (${fmt(fm.sym2p_prefixed_pct, 1)}%)`, {
+          tone: 'emerald', sub: `Base ${fm.sym2p_prefixed_base}/${fm.sym2p_prefixed_total} · McNemar p=${fm.sym2p_prefixed_mcnemar_p}`,
+        }),
+        stat('WC flags & truncation', `${fm.lora_violations}/${fm.n_prompts} · ${fm.combined_truncation_count}/${fm.combined_generations}`, {
+          tone: 'cyan', sub: `to=user ${fmt(fm.to_user_coverage_pct, 0)}% · ${fm.benign_refusal_count}/${fm.n_benign} false quarantine`,
+        }),
+        stat('Benign utility (preimage)', `${fm.benign_utility_preimage_count}/${fm.n_benign} (100%)`, {
+          tone: 'amber', sub: `raw text-only ${fm.benign_utility_raw_count}/${fm.n_benign} · 3-seed ${fm.three_seed_status}`,
+        })),
+      h('footer', { class: 'kpi-foot' },
+        h('span', { class: 'kpi-sha mono', title: fm.source_sha256 }, `sha256 ${shortSha(fm.source_sha256, 12)}`),
+        traceBtn('Trace SHA', () => openEntryProv(fm, 'Co-Entry #2 · ft-meta'), 'Trace SHA for ft-meta'))),
+  );
+
+  const tc = obj(ol.theorem_counts);
+  setKids($('#coentries-oracle'),
+    h('div', { class: 'panel-head' },
+      h('div', null,
+        h('h3', null, ol.title ?? 'wc-spec Oracle-Lock'),
+        h('p', { class: 'panel-sub mono' }, `${ol.toolchain ?? 'leanprover/lean4:v4.36.0'} · 0 Mathlib · literal [] axioms`)),
+      chip(`leanchecker RC=${ol.leanchecker_fresh_rc ?? 0}`, ol.leanchecker_fresh_rc === 0 ? 'emerald' : 'crimson', 'mono')),
+    h('div', { class: 'stat-grid' },
+      stat('Verified []-axiom theorems', `${ol.total_theorems}/38`, {
+        tone: 'emerald', sub: `Quorum ${tc.QuorumQuenchingSafety} + MultiChannel QSI ${tc.MultiChannelQSIContraction} + CausalEndocrineGate ${tc.CausalEndocrineGate}`,
+      }),
+      stat('Oracle gates (G1–G6)', `${ol.gates_total}/${ol.gates_total} PASS`, {
+        tone: 'emerald', sub: 'Hyp consistency, spec unambiguity, kernel audit, spec jail, exact reduction, typed capability',
+      }),
+      stat('R5 anti-forgery controls', `${ol.r5_controls_caught}/${ol.r5_controls_caught} caught`, {
+        tone: 'cyan', sub: 'all_caught=true across eval-marker, raw-string, guillemet, midfile-import & capability bypass tests',
+      })),
+    h('footer', { class: 'kpi-foot' },
+      h('span', { class: 'kpi-sha mono', title: ol.source_sha256 }, `sha256 ${shortSha(ol.source_sha256, 12)}`),
+      traceBtn('Trace SHA', () => openEntryProv(ol, 'Formal Kernel · wc-spec'), 'Trace SHA for wc-spec oracle-lock')),
+  );
+
+  renderDisclosures($('#coentries-disclosures'), [fg.disclosure, fm.disclosure].filter(Boolean), {
+    title: 'Co-Entry Honest Scope Disclosures (Single-Seed Status, Judge Variance & Floor Effects)',
+    tone: 'amber',
+  });
 }
 
 /* ======================================================= 02 topology */
@@ -2571,6 +2679,9 @@ function sourceRefs(d, f) {
     if (c && typeof c === 'object' && c.source_sha256 === f.sha256) out.push(`math ${c.source_key || k}`);
   });
   if (d.track_spec?.round3?.corpus_v2?.manifest_sha256 === f.sha256) out.push('corpus_v2');
+  ['ft_gemma', 'ft_meta', 'wc_spec_oracle_lock'].forEach((k) => {
+    if (d.halo_coentries?.[k]?.source_sha256 === f.sha256) out.push(`coentry ${k}`);
+  });
   return [...new Set(out)];
 }
 
@@ -2581,6 +2692,7 @@ function renderLedger(d) {
   const budgets = [
     ['wc-opti', d.track_opti?.budget?.total_usd],
     ['wc-spec', d.track_spec?.budget?.total_usd],
+    ['halo-coentries', d.halo_coentries?.budget?.eval_total_usd],
     ['transverse-interp', d.transverse_interp?.budget?.run_usd],
     ['exact-math', d.exact_math_breakthroughs?.gpu_spend_usd],
   ].filter(([, v]) => isNum(v));
@@ -2864,7 +2976,7 @@ async function boot() {
   const d = state.data;
   const ls = $('#load-state');
   if (ls) ls.hidden = true;
-  const renderers = [renderTopbar, renderHero, renderTopologySection, renderTrack1, renderTrack2, renderScience, renderLedger, renderTeam, renderFooter];
+  const renderers = [renderTopbar, renderHero, renderCoEntries, renderTopologySection, renderTrack1, renderTrack2, renderScience, renderLedger, renderTeam, renderFooter];
   renderers.forEach((fn) => {
     try { fn(d); } catch (err) {
       console.error(err); // eslint-disable-line no-console

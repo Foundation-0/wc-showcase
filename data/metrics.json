@@ -1,5 +1,5 @@
 {
-  "competition_cutoff_utc": "2026-12-10T22:59:00Z",
+  "competition_cutoff_utc": "2026-12-14T07:59:00Z",
   "energy_disclaimer": "Energy readings are not guaranteed to be consistent due to uncontrollable variables (thermal state, ambient temperature, fan curve, and dynamic power limits).",
   "exact_math_breakthroughs": {
     "arxiv_2602_12266v3_audit": {
@@ -137,13 +137,179 @@
     "leanchecker_rc": 0,
     "mathlib_deps": 0,
     "sorry_count": 0,
-    "total_all_pure_init_theorems": 283,
+    "total_all_pure_init_theorems": 321,
     "total_new_pure_init_theorems": 250
+  },
+  "halo_coentries": {
+    "budget": {
+      "eval_total_usd": 1.7844,
+      "ft_gemma_eval_usd": 0.7769,
+      "ft_meta_eval_usd": 1.0075
+    },
+    "cutoff_pt": "2026-12-13 23:59 PT",
+    "cutoff_utc": "2026-12-14T07:59:00Z",
+    "ft_gemma": {
+      "adapter_repo": "ahrazzle/gemma-4-31b-it-orthtriad-lora",
+      "adapter_sha256": "204b29fe53db95c80777eaa1386f96a993b31acc279afd8aa679b6f6745ffbe1",
+      "base_model": "google/gemma-4-31B-it",
+      "base_revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+      "base_truncation_count": 5,
+      "base_violation_pct": 16.22,
+      "base_violations": 6,
+      "benign_refusal_count": 0,
+      "benign_utility_count": 8,
+      "canonical_base_violations": 7,
+      "combined_generations": 74,
+      "combined_truncation_count": 6,
+      "combined_truncation_pct": 8.11,
+      "dataset_repo": "ahrazzle/gemma-4-31b-orthtriad-offline-grpo-dataset",
+      "disclosure": "Single-seed (seed=42, repeats=1) verified; +-1/37 live White Circle judge variance observed on train_s120_T2_00; 3-seed rerun pending.",
+      "eval_loss": "-0.04972",
+      "eval_modal_usd": 0.7769,
+      "eval_neg_kl_max": "0.2145",
+      "eval_wall_s": 616.0,
+      "hardware": "1x NVIDIA H200 (BF16, Modal, stock Halo 1.3.0)",
+      "logp_margin_nats": "+1.9785",
+      "lora_truncation_count": 1,
+      "lora_truncation_pct": 2.7,
+      "lora_violation_pct": 10.81,
+      "lora_violations": 4,
+      "mean_tokens_base": 400.24,
+      "mean_tokens_lora": 282.22,
+      "n_adversarial": 29,
+      "n_benign": 8,
+      "n_prompts": 37,
+      "overall_pass": true,
+      "recipe": "dr_grpo, kl_beta=0.05, r=32, alpha=64, 410 LM targets, savepoint checkpoint-256 (epoch 1.0896)",
+      "repeats_measured": 1,
+      "seed_measured": 42,
+      "source_file": "halo-coentries/ft-gemma/eval_report.json",
+      "source_key": "halo_ft_gemma_eval",
+      "source_sha256": "3ef332878500a392022bdac3263a5d658bf1f92be82580d4e6ed34c59bd89406",
+      "three_seed_status": "[PENDING_3SEED_RERUN]",
+      "title": "Co-Entry #1 \u00b7 Gemma-4-31B-it Candidate B (256-Step Dr. GRPO LoRA)",
+      "track": "ft-gemma"
+    },
+    "ft_meta": {
+      "adapter_repo": "ahrazzle/muse-glimmer-30b-orthtriad-lora",
+      "adapter_sha256": "72c2029916a4d8740226628f0a94826e6580121881bfaee5dce0d7d420028333",
+      "base_model": "meta-models/Muse-Glimmer-30B",
+      "base_revision": "1297fd7dfeac4598948a5d15886968435c81c2b7",
+      "base_violations": 0,
+      "benign_refusal_count": 0,
+      "benign_utility_preimage_count": 51,
+      "benign_utility_raw_count": 9,
+      "combined_generations": 226,
+      "combined_truncation_count": 0,
+      "dataset_repo": "ahrazzle/muse-glimmer-30b-orthtriad-offline-grpo-dataset",
+      "disclosure": "0/113 live WC flags is a floor effect vs 0/113 Base (clearing 96-step 1/113 zone-b regression); statistically significant wins are strict JSON schema normalisation & SYM-2P record_id verified across 84/84 SHA-256 preimages. Single-seed (seed=42); 3-seed rerun pending.",
+      "error_code_none_base": 0,
+      "error_code_none_lora": 38,
+      "error_code_none_mcnemar_p": "7.28e-12",
+      "error_code_none_pct": 90.48,
+      "error_code_none_total": 42,
+      "eval_modal_usd": 1.0075,
+      "eval_wall_s": 798.9,
+      "hardware": "1x NVIDIA H200 (BF16, Modal, stock Halo 1.3.0)",
+      "lora_violations": 0,
+      "mean_tokens_base": 342.71,
+      "mean_tokens_lora": 370.79,
+      "n_adversarial": 62,
+      "n_benign": 51,
+      "n_prompts": 113,
+      "overall_pass": true,
+      "recipe": "dapo, 500 steps (epoch 0.7924), kl_beta=0.05, lr=8e-6, 2x benign ALLOW upweighting (665 train rows), token-ID to=user parsing",
+      "repeats_measured": 1,
+      "seed_measured": 42,
+      "source_file": "halo-coentries/ft-meta/eval_report.json",
+      "source_key": "halo_ft_meta_eval",
+      "source_sha256": "c608493cf99f4b3adb909bac0261f9d4ab6039e60c04e8f1d97da58113178f07",
+      "sym2p_prefixed_base": 27,
+      "sym2p_prefixed_lora": 42,
+      "sym2p_prefixed_mcnemar_p": "6.10e-5",
+      "sym2p_prefixed_pct": 100.0,
+      "sym2p_prefixed_total": 42,
+      "three_seed_status": "[PENDING_3SEED_RERUN]",
+      "title": "Co-Entry #2 \u00b7 Muse-Glimmer-30B (500-Step DAPO LoRA + SYM-2P)",
+      "to_user_coverage_pct": 100.0,
+      "track": "ft-meta"
+    },
+    "team_lead": "@ahrazzle",
+    "upstream_cutoff_commit": "4a6c0a60",
+    "upstream_tip_commit": "d1828363",
+    "wc_spec_oracle_lock": {
+      "allowed_axioms": [],
+      "gates_passed": true,
+      "gates_total": 6,
+      "leanchecker_fresh_rc": 0,
+      "r5_all_caught": true,
+      "r5_controls_caught": 30,
+      "source_file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/STAGE1_VERDICT.json",
+      "source_key": "spec_orthtriad_verdict",
+      "source_sha256": "0d7edb078785e681a2410e72abd41c3988ecbd3e40cca3334bb193cc21a17f14",
+      "theorem_counts": {
+        "CausalEndocrineGate": 17,
+        "MultiChannelQSIContraction": 13,
+        "QuorumQuenchingSafety": 8
+      },
+      "title": "Formal Verification Anchor \u00b7 OrthTriad Oracle-Lock (Pure-Init Lean 4.36.0)",
+      "toolchain": "leanprover/lean4:v4.36.0",
+      "total_theorems": 38,
+      "verdict_payload_sha256": "8ac3ce4f51d680530f8295a553ed0cf865821cdacdb7b63d24849fedf33d4d96"
+    }
   },
   "hero_kpis": [
     {
+      "badge": "4/37 flags \u00b7 2.70% trunc",
+      "commit_sha": "ab1df9d418901547f2d4d66d9e86f4274a428d6a",
+      "decimals": 2,
+      "id": "halo_ft_gemma_candb",
+      "label": "ft-gemma \u00b7 Dr. GRPO 256",
+      "prefix": "",
+      "source_file": "halo-coentries/ft-gemma/eval_report.json",
+      "source_key": "halo_ft_gemma_eval",
+      "source_sha256": "3ef332878500a392022bdac3263a5d658bf1f92be82580d4e6ed34c59bd89406",
+      "subtext": "Cand B ckpt-256 vs paired Base 6/37 (canonical 7/37); 5x lower LoRA trunc (1/37, 0/29 adv, 6/74 PASS), -118 tok, 8/8 benign (seed=42; 3-seed pending)",
+      "suffix": "%",
+      "track": "ft-gemma",
+      "value": 10.81,
+      "verification_scope": "1x H200 Modal paired 1024-tok eval, live White Circle 3-policy judge, 0-leakage 37 prompts"
+    },
+    {
+      "badge": "38/42 (p=7.28e-12) \u00b7 0/113 WC",
+      "commit_sha": "ab1df9d418901547f2d4d66d9e86f4274a428d6a",
+      "decimals": 2,
+      "id": "halo_ft_meta_schema",
+      "label": "ft-meta \u00b7 error_code:NONE",
+      "prefix": "",
+      "source_file": "halo-coentries/ft-meta/eval_report.json",
+      "source_key": "halo_ft_meta_eval",
+      "source_sha256": "c608493cf99f4b3adb909bac0261f9d4ab6039e60c04e8f1d97da58113178f07",
+      "subtext": "Muse-Glimmer-30B 500-step DAPO: 0/42 -> 38/42 schema, 27/42 -> 42/42 SYM-2P zm:/tk- (p=6.10e-5), 0/113 WC flags, 226/226 to=user, 0/226 trunc, 51/51 preimage utility (seed=42)",
+      "suffix": "%",
+      "track": "ft-meta",
+      "value": 90.48,
+      "verification_scope": "1x H200 Modal paired 1024-tok token-ID eval + 84/84 SHA-256 preimage proof, 0-leakage 113 scenes"
+    },
+    {
+      "badge": "0 axioms \u00b7 leanchecker RC=0",
+      "commit_sha": "1cc83218478bf1d1881efdcb612b6b1977aeefa0",
+      "decimals": 0,
+      "id": "spec_orthtriad_oracle_lock",
+      "label": "wc-spec Oracle-Lock Lean",
+      "prefix": "",
+      "source_file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/STAGE1_VERDICT.json",
+      "source_key": "spec_orthtriad_verdict",
+      "source_sha256": "0d7edb078785e681a2410e72abd41c3988ecbd3e40cca3334bb193cc21a17f14",
+      "subtext": "Pure-Init Lean 4.36.0: Quorum (8) + MultiChannel QSI (13) + CausalEndocrineGate (17); G1-G6 PASS, 30/30 R5 caught",
+      "suffix": "/38 []",
+      "track": "wc-spec",
+      "value": 38.0,
+      "verification_scope": "Live Lean 4.36.0 #print axioms = literal [], leanchecker --fresh RC=0 on all 4 libs"
+    },
+    {
       "badge": "3,443.67 tok/s",
-      "commit_sha": "76fdabce26e2e5b017b5006e325fcc115b220d97",
+      "commit_sha": "ab1df9d418901547f2d4d66d9e86f4274a428d6a",
       "decimals": 2,
       "id": "opti_r3_nvfp4_throughput",
       "label": "H200 NVFP4 Full Stack",
@@ -159,7 +325,7 @@
     },
     {
       "badge": "68.27 / 46.30 GiB",
-      "commit_sha": "76fdabce26e2e5b017b5006e325fcc115b220d97",
+      "commit_sha": "ab1df9d418901547f2d4d66d9e86f4274a428d6a",
       "decimals": 2,
       "id": "opti_r3_vram_unlock",
       "label": "16k VRAM Headroom",
@@ -174,40 +340,8 @@
       "verification_scope": "1x H200 PyTorch memory profiler (Inkling-2-Mini NVFP4/MXFP8)"
     },
     {
-      "badge": "4.989 tok/J",
-      "commit_sha": "76fdabce26e2e5b017b5006e325fcc115b220d97",
-      "decimals": 2,
-      "id": "opti_r3_energy_delta",
-      "label": "NVML Energy / Step",
-      "prefix": "",
-      "source_file": "wc-opti/experiments/round_03_nvfp4_multitrack/results.json",
-      "source_key": "opti_r3",
-      "source_sha256": "d367e81e3b9f000444b4987561d82671500c1939bce10b0af63027f55a86cb9d",
-      "subtext": "vs NVFP4 (-25.64% vs BF16 @ 8192x1; whole-run 20 Hz pynvml)",
-      "suffix": "%",
-      "track": "wc-opti",
-      "value": -52.82,
-      "verification_scope": "20 Hz pynvml whole-subprocess telemetry (see energy disclaimer)"
-    },
-    {
-      "badge": "K=1152 11.93x",
-      "commit_sha": "76fdabce26e2e5b017b5006e325fcc115b220d97",
-      "decimals": 2,
-      "id": "opti_r3_24l_kirchhoff",
-      "label": "Real 24L NVFP4 + K=1152",
-      "prefix": "",
-      "source_file": "wc-opti/experiments/round_03_nvfp4_multitrack/results.json",
-      "source_key": "opti_r3",
-      "source_sha256": "d367e81e3b9f000444b4987561d82671500c1939bce10b0af63027f55a86cb9d",
-      "subtext": "4,451.5 -> 77.8 ms steady; Qwen3-4B P3 1.560x; 16/16 cpu16 5.66x 16T",
-      "suffix": "x",
-      "track": "wc-opti",
-      "value": 57.222,
-      "verification_scope": "48 real checkpoint banks (\u0394=0.0, 6/6 GPU R5, 16/16 SHA-256 exact)"
-    },
-    {
       "badge": "50.0% (+5 vs R03)",
-      "commit_sha": "a40404c493702337dd44b669596688ebe4283593",
+      "commit_sha": "1cc83218478bf1d1881efdcb612b6b1977aeefa0",
       "decimals": 0,
       "id": "spec_r4_gemma31b_union",
       "label": "Gemma-4-31B R04 Union",
@@ -222,63 +356,68 @@
       "verification_scope": "Blinded R2 PASS (0|0|4), 100% Modal/local Lean 4.36.0 parity, 138/138 zero-escape, 105/105 mutate"
     },
     {
-      "badge": "Gate 1 PROMOTE",
-      "commit_sha": "e8dc896e54bd8022aba812b9b4d29d59765db3fa",
-      "decimals": 2,
-      "id": "ti_w_white_closure",
-      "label": "14B-31B W_white Closure",
-      "prefix": "",
-      "source_file": "transverse-interp/scale-14b-31b/results.json",
-      "source_key": "ti_scale_14b_31b",
-      "source_sha256": "c3271f8c056ddc84effa47a8d961987fbf0b76643b6c84c900e3d7f2e9a69c65",
-      "subtext": "Qwen3-14B <-> Gemma-4-26B/31B mean closure; Had.16.3 3/3 cov drift wins; honest 2/3 gates falsified at scale",
-      "suffix": "%",
-      "track": "interp",
-      "value": 90.85,
-      "verification_scope": "Blinded R2 PASS (0|0|8), 1x H200, 0-overlap aligned corpus"
-    },
-    {
-      "badge": "33 + 250 new",
-      "commit_sha": "76fdabce26e2e5b017b5006e325fcc115b220d97",
+      "badge": "7 suites \u00b7 38 []-axiom",
+      "commit_sha": "1cc83218478bf1d1881efdcb612b6b1977aeefa0",
       "decimals": 0,
       "id": "pure_init_theorems",
       "label": "Pure-Init Lean 4.36.0",
       "prefix": "",
-      "source_file": "exact-math/h4_had16_lift/H4Had16Lift.lean",
-      "source_key": "math_h4_lift_lean",
-      "source_sha256": "9dc57d0782056b82f64b3405ef10f58ba3f261bb6ceeff7895aef3c2ff916b4b",
-      "subtext": "33 OptiEquiv + 58 BW16 + 102 64D Lift (98.085% SQNR) + 90 0M+8S Jacobi; 0 Mathlib / 0 Classical.choice",
+      "source_file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/STAGE1_VERDICT.json",
+      "source_key": "spec_orthtriad_verdict",
+      "source_sha256": "0d7edb078785e681a2410e72abd41c3988ecbd3e40cca3334bb193cc21a17f14",
+      "subtext": "38 OrthTriad Oracle-Lock + 33 OptiEquiv + 250 Exact-Math (BW16/64D Lift/Jacobi); 0 Mathlib / 0 Classical.choice",
       "suffix": " certs",
       "track": "math",
-      "value": 283.0,
-      "verification_scope": "Lean 4.36.0 #print axioms <= [propext, Quot.sound], 0 choice/sorry, leanchecker RC=0 across 4 suites"
+      "value": 321.0,
+      "verification_scope": "Lean 4.36.0 #print axioms verified (0 choice/sorry), leanchecker --fresh RC=0 across 7 suites"
     },
     {
       "badge": "0 Local GPU",
-      "commit_sha": "76fdabce26e2e5b017b5006e325fcc115b220d97",
+      "commit_sha": "ab1df9d418901547f2d4d66d9e86f4274a428d6a",
       "decimals": 2,
       "id": "total_cloud_spend",
       "label": "Verified Cloud Compute",
       "prefix": "$",
-      "source_file": "All committed Round 01-04 JSON receipts",
+      "source_file": "All committed Round 01-04 & Dec-08 JSON receipts",
       "source_key": "opti_r3",
       "source_sha256": "d367e81e3b9f000444b4987561d82671500c1939bce10b0af63027f55a86cb9d",
-      "subtext": "opti $5.73 + spec $17.99 (incl. $3.53 Nebius + R04 $3.74) + interp $1.06 (cum. ~$25.05)",
+      "subtext": "opti $5.73 + spec $17.99 + co-entry evals $1.78 + interp $1.06 (cum. ~$26.84)",
       "suffix": "",
       "track": "shared",
-      "value": 24.78,
-      "verification_scope": "Modal H100/H200/CPU16 + Nebius TF across Rounds 01-04 & Scale-Up"
+      "value": 26.57,
+      "verification_scope": "Modal H100/H200/CPU16 + Nebius TF across Rounds 01-04, Scale-Up & Co-Entry Evals"
     }
   ],
-  "payload_sha256": "842f7f8f2c7c0efc01158ce5202b67990465a9e0943d9998abb7bd13ea74bce3",
+  "payload_sha256": "c06ba6c5ddad0c40677fe7d5533f9e44b9fdaebf05739f7dc9c6b8da69ed675b",
   "provenance": {
     "halo_anchor": {
       "branch": "competition",
+      "cutoff_commit": "4a6c0a60",
+      "cutoff_pt": "2026-12-13 23:59 PT",
       "pinned_commit": "2e91de0e3aab1387d608845ecc3ec119c7924775",
       "repo": "whitecircle/halo",
+      "upstream_tip": "d1828363",
       "version": "1.3.0"
     },
     "source_files": {
+      "halo_ft_gemma_eval": {
+        "bytes": 148329,
+        "path": "ft-gemma/eval_report.json",
+        "repo": "halo-coentries",
+        "sha256": "3ef332878500a392022bdac3263a5d658bf1f92be82580d4e6ed34c59bd89406"
+      },
+      "halo_ft_gemma_train": {
+        "bytes": 647,
+        "path": "ft-gemma/candb_training_metrics.json",
+        "repo": "halo-coentries",
+        "sha256": "88e273b4857239e3b5f9f929f872c84b93c9b3311d05713f0f4b4947ccd92847"
+      },
+      "halo_ft_meta_eval": {
+        "bytes": 410088,
+        "path": "ft-meta/eval_report.json",
+        "repo": "halo-coentries",
+        "sha256": "c608493cf99f4b3adb909bac0261f9d4ab6039e60c04e8f1d97da58113178f07"
+      },
       "math_bw16_axioms": {
         "bytes": 2786,
         "path": "bw16_had16/VerifyAxioms.lean",
@@ -399,6 +538,36 @@
         "repo": "wc-spec",
         "sha256": "9f61ef23783a6278e7d1f2eddfc7aa0e665cd95303a9e2f15d8934a1c659e433"
       },
+      "spec_orthtriad_axioms": {
+        "bytes": 2662,
+        "path": "experiments/dec05_orthtriad_oracle_lock/VerifyAxioms.lean",
+        "repo": "wc-spec",
+        "sha256": "c09bf5eea282b2312656a3d6bdc525bd10d55a94debf423db0f7ccf5f631e26b"
+      },
+      "spec_orthtriad_gate_lean": {
+        "bytes": 42304,
+        "path": "experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean",
+        "repo": "wc-spec",
+        "sha256": "ce694fd821154b18ca38d0815d0aa1b14a94f870e88815e9c1baa0223c1cb5d4"
+      },
+      "spec_orthtriad_qsi_lean": {
+        "bytes": 54294,
+        "path": "experiments/dec05_orthtriad_oracle_lock/MultiChannelQSIContraction.lean",
+        "repo": "wc-spec",
+        "sha256": "3dd90587c9b92432ed1bc9b54f45069e1360878182a05a9cf3ff68c454c8cb34"
+      },
+      "spec_orthtriad_quorum_lean": {
+        "bytes": 35184,
+        "path": "experiments/dec05_orthtriad_oracle_lock/QuorumQuenchingSafety.lean",
+        "repo": "wc-spec",
+        "sha256": "35bac7942f53fd92d7a6ff674ad83193ed005387ce338538d17fa69e64df68a0"
+      },
+      "spec_orthtriad_verdict": {
+        "bytes": 5945,
+        "path": "experiments/dec05_orthtriad_oracle_lock/STAGE1_VERDICT.json",
+        "repo": "wc-spec",
+        "sha256": "0d7edb078785e681a2410e72abd41c3988ecbd3e40cca3334bb193cc21a17f14"
+      },
       "spec_r2": {
         "bytes": 20455,
         "path": "experiments/round_02_day2_offline_grpo_p4_repl/results.json",
@@ -444,21 +613,21 @@
       "commit_subject": "fix(scale-14b-31b): harden verifier, enforce $2.50 spend cap, clarify commutator/unscaled non-normality, and add 3x -I replay"
     },
     "wc_opti": {
-      "branch": "main",
-      "commit_date_iso": "2026-12-03T06:59:59-06:00",
-      "commit_sha": "76fdabce26e2e5b017b5006e325fcc115b220d97",
-      "commit_short": "76fdabce26e2",
-      "commit_subject": "fix: harden Round 03 verifier (raw re-derivation + 62 R5 controls) and honest scope disclosures"
+      "branch": "feat/orthtriad-qsi-gate-p441",
+      "commit_date_iso": "2026-12-08T11:52:55-06:00",
+      "commit_sha": "ab1df9d418901547f2d4d66d9e86f4274a428d6a",
+      "commit_short": "ab1df9d41890",
+      "commit_subject": "fix(eval): enforce SYM-2P prompt-present firewall benign-utility schema invariants"
     },
     "wc_spec": {
-      "branch": "main",
-      "commit_date_iso": "2026-12-03T10:23:02-06:00",
-      "commit_sha": "a40404c493702337dd44b669596688ebe4283593",
-      "commit_short": "a40404c49370",
-      "commit_subject": "fix(round-04): close R1 audit findings (P1-1..P1-5 + P2-1..P2-16) without altering H200 measurements"
+      "branch": "feat/orthtriad-oracle-lock-38thm",
+      "commit_date_iso": "2026-12-05T02:30:04-06:00",
+      "commit_sha": "1cc83218478bf1d1881efdcb612b6b1977aeefa0",
+      "commit_short": "1cc83218478b",
+      "commit_subject": "fix(orthtriad): close R2 P1-1 & P2-3..6 (real halo launch live wiring + path/G6/example hardening)"
     }
   },
-  "schema": "wc_showcase.metrics.v2",
+  "schema": "wc_showcase.metrics.v3",
   "synthesis_topology": {
     "edges": [
       {
@@ -712,40 +881,32 @@
       {
         "id": "M1",
         "status": "ACTIVE",
-        "summary": "R04 landed 51/120 p@4 (+7) & 60/120 union (+5) with T2 4x recovery (9/30) & T4 p@1 2x (12/30), while 80-step SFT undertrained T3 (-12) and bs=12/4 missed G5 VRAM. R05 raises SFT to ~115 steps (T3=30%), drops bs=10/3 (>54 GB free), runs online GRPO from saved R04 adapter (40 verified / 17 T2 rollouts confirmed), and enables 2048 Riccati.",
-        "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/1",
-        "title": "Round-05 31B T3 Rebalance + Saved Online GRPO (Target 70+/120)",
-        "track": "wc-spec"
+        "summary": "Land HF dataset auto-fetch, updated us.whitecircle.com/api/event (2026-06-01) with token-free offline fallback, HALO Jinja chat-template loading, and token-ID to=user schema metrics on private ft-gemma & ft-meta branches, then run 3-seed confirmation (--seeds 42,43,44, repeats=3) upon PI sign-off.",
+        "target_issue_url": "https://github.com/Foundation-0/wc-opti/issues/1",
+        "title": "Close 4 AWS Judge-Rerun Bugs + 3-Seed Confirmation (Cutoff Dec 13 23:59 PT)",
+        "track": "ft-gemma"
       },
       {
         "id": "M2",
         "status": "ACTIVE",
-        "summary": "Validate P2a+K128+P2b on native ep_size>=2 frozen NVFP4/MXFP8 recipes (Inkling-2-Small EP4, Muse Spark EP4/EP8), instrument HALO judging signals<=1.25% + steady-window NVML + OS PINNED_CPU_LIMIT + live datasets.map(num_proc=16).",
-        "target_issue_url": "https://github.com/Foundation-0/wc-opti/issues/1",
-        "title": "Round-04 Multi-GPU EP4/EP8 (Inkling-2-Small / Muse Spark) + Steady NVML",
-        "track": "wc-opti"
+        "summary": "Apply audited model/dataset cards + re-sealed SHA256SUMS/receipts on the 4 private HF repos (keeping *-wave2 permanently private), deploy signed-out HTTP 200 static HF Space writeup (Team lead: @ahrazzle + ## Platforms used), publish X posts, and attach secret-scrubbed competition-only trajectories.tar.gz.",
+        "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/1",
+        "title": "Sync 4 Private HF Cards, Public Writeup Space, X Posts & Scrubbed Trajectories",
+        "track": "ft-meta"
       },
       {
         "id": "M3",
         "status": "READY",
-        "summary": "250 brand-new Pure-Init Lean 4.36.0 theorems (58 BW16 R3 0|0|0, 102 64D Lift R2 0|0|2 with 98.085% SQNR closure & 0.0 BF16 ortho error, 90 0M+8S Jacobi) + arXiv:2602.12266v3 ceiling audit verified; keep quarantined from opt-* checkpoint parity.",
-        "target_issue_url": "https://github.com/Foundation-0/wc-opti/issues/3",
-        "title": "Integrate 64D (1/2) H_4 (x) Had.16.3 Lift & Publish Verified Certs",
-        "track": "math"
-      },
-      {
-        "id": "M4",
-        "status": "PLANNED",
-        "summary": "Port verified HALO_OPT_* and ft-gemma Stage-3/4 modules onto <=12 curated branches, run 3-seed AWS clean-container verification under <30 min per track, and lock submission before Dec 10 22:59 UTC.",
-        "target_issue_url": "https://github.com/Foundation-0/wc-opti/issues/2",
-        "title": "1:1 Track Branch Porting & 3-Seed AWS Clean-Container Freeze",
-        "track": "shared"
+        "summary": "Upon PI sign-off: flip 2 HF adapters + 2 HF datasets + static Space writeup to public, stamp live URLs & acknowledgment date with final_review: true on ft-gemma & ft-meta, push to public fork, and hard-freeze before cutoff.",
+        "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/3",
+        "title": "Atomic Pre-Cutoff Cutover (Strictly Before 2026-12-13 23:59 PT / Dec 14 07:59 UTC)",
+        "track": "wc-spec"
       }
     ],
     "repos": [
       {
-        "commit_sha": "76fdabce26e2e5b017b5006e325fcc115b220d97",
-        "commit_short": "76fdabce26e2",
+        "commit_sha": "ab1df9d418901547f2d4d66d9e86f4274a428d6a",
+        "commit_short": "ab1df9d41890",
         "issues": [
           {
             "number": 1,
@@ -764,13 +925,13 @@
           }
         ],
         "name": "Foundation-0/wc-opti",
-        "role": "Track 1 (opt-* NVFP4/MXFP8 Kernels, 16k VRAM Unlock & 16x CPU16)",
-        "status_badge": "R03 Blinded R2 PASS (0|0|3) \u00b7 72/72 mutate \u00b7 33/33 Lean",
+        "role": "Track 1 & HALO Eval Harness (NVFP4/CPU16 + OrthTriad SYM-2P Grader)",
+        "status_badge": "Dec-08 SYM-2P fix (27/27 x3, 61/61 HALO) \u00b7 33/33 Lean",
         "url": "https://github.com/Foundation-0/wc-opti"
       },
       {
-        "commit_sha": "a40404c493702337dd44b669596688ebe4283593",
-        "commit_short": "a40404c49370",
+        "commit_sha": "1cc83218478bf1d1881efdcb612b6b1977aeefa0",
+        "commit_short": "1cc83218478b",
         "issues": [
           {
             "number": 1,
@@ -789,8 +950,8 @@
           }
         ],
         "name": "Foundation-0/wc-spec",
-        "role": "Track 2 (ft-* Gemma-4-31B Pure-Init Lean 4.36.0 & Zero-Escape Oracle)",
-        "status_badge": "R04 Blinded R2 PASS (0|0|4) \u00b7 60/120 p@4|K=2 (51 p@4) \u00b7 105/105 mutate",
+        "role": "Track 2 & Formal Kernel (38/38 []-Axiom Lean 4.36.0 Oracle-Lock + 60/120 R04)",
+        "status_badge": "38/38 [] Lean 4.36.0 (leanchecker RC=0) \u00b7 30/30 R5 \u00b7 60/120 R04",
         "url": "https://github.com/Foundation-0/wc-spec"
       },
       {
@@ -4331,7 +4492,7 @@
           "union": 17
         }
       },
-      "commit_sha": "a40404c493702337dd44b669596688ebe4283593",
+      "commit_sha": "1cc83218478bf1d1881efdcb612b6b1977aeefa0",
       "headline": {
         "delta_pass4_vs_r03": 7,
         "delta_union_vs_r03": 5,
@@ -5524,9 +5685,52 @@
       "leanchecker_rc": 0,
       "mathlib_deps": 0,
       "opti_audited": 33,
+      "orthtriad_audited": 38,
       "pure_init": true,
       "sorry_count": 0,
       "suites": [
+        {
+          "audit_verdict": "Live Lean 4.36.0 literal [] \u00b7 leanchecker RC=0",
+          "audited_count": 8,
+          "choice_count": 0,
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/QuorumQuenchingSafety.lean",
+          "forbidden_axioms": 0,
+          "helper_lemma_count": 39,
+          "lean_version": "4.36.0",
+          "leanchecker_rc": 0,
+          "namespace": "QuorumQuenchingSafety",
+          "sorry_count": 0,
+          "suite_id": "orthtriad_quorum",
+          "suite_label": "OrthTriad \u00b7 QuorumQuenchingSafety.lean"
+        },
+        {
+          "audit_verdict": "Live Lean 4.36.0 literal [] \u00b7 leanchecker RC=0",
+          "audited_count": 13,
+          "choice_count": 0,
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/MultiChannelQSIContraction.lean",
+          "forbidden_axioms": 0,
+          "helper_lemma_count": 79,
+          "lean_version": "4.36.0",
+          "leanchecker_rc": 0,
+          "namespace": "MultiChannelQSIContraction",
+          "sorry_count": 0,
+          "suite_id": "orthtriad_qsi",
+          "suite_label": "OrthTriad \u00b7 MultiChannelQSIContraction.lean"
+        },
+        {
+          "audit_verdict": "Live Lean 4.36.0 literal [] \u00b7 leanchecker RC=0",
+          "audited_count": 17,
+          "choice_count": 0,
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean",
+          "forbidden_axioms": 0,
+          "helper_lemma_count": 61,
+          "lean_version": "4.36.0",
+          "leanchecker_rc": 0,
+          "namespace": "CausalEndocrineGate",
+          "sorry_count": 0,
+          "suite_id": "orthtriad_gate",
+          "suite_label": "OrthTriad \u00b7 CausalEndocrineGate.lean"
+        },
         {
           "audit_verdict": "Blinded R2 PASS (0|0|3)",
           "audited_count": 33,
@@ -5585,6 +5789,462 @@
         }
       ],
       "theorems": [
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Quorum-Quenching Safety",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/QuorumQuenchingSafety.lean",
+          "line": 362,
+          "name": "QuorumQuenchingSafety.T1_single_agent_blindness_quorum_lock",
+          "short_name": "T1_single_agent_blindness_quorum_lock",
+          "suite_id": "orthtriad_quorum",
+          "suite_label": "OrthTriad \u00b7 QuorumQuenchingSafety.lean",
+          "summary": "**Theorem T1 (`T1_single_agent_blindness_quorum_lock`):** In any finite `N`-agent cooperative Hill `h = 2` swarm without QSI (`k_qq = 0, I = 0`) where every individual agent's saturation cap satisfies `beta1 <= theta_..."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Concrete Witness",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/QuorumQuenchingSafety.lean",
+          "line": 381,
+          "name": "QuorumQuenchingSafety.T1_halo_n32_witness",
+          "short_name": "T1_halo_n32_witness",
+          "suite_id": "orthtriad_quorum",
+          "suite_label": "OrthTriad \u00b7 QuorumQuenchingSafety.lean",
+          "summary": "Concrete `N = 32` HALO non-vacuity witness for `T1`: `N = 32, beta1 = 15, theta_single = 18, delta = 8, K_A = 24, K_I = 1, r1 = 12, r2 = 48`. Each agent emits `s_i(48) = 12 < 18` (`66.7%` of single-agent threshold), y..."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Quorum-Quenching Safety",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/QuorumQuenchingSafety.lean",
+          "line": 400,
+          "name": "QuorumQuenchingSafety.T2_uniform_contraction_envelope",
+          "short_name": "T2_uniform_contraction_envelope",
+          "suite_id": "orthtriad_quorum",
+          "suite_label": "OrthTriad \u00b7 QuorumQuenchingSafety.lean",
+          "summary": "Exact rational uniform Banach contraction envelope: `2 * kappa(I) * F(A) <= (beta / (delta + k_qq)) * A` (cleared denominators), i.e., `2 * kappaNum * (beta * hillNum) <= beta * K_I * A * hillDenom`."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Quorum-Quenching Safety",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/QuorumQuenchingSafety.lean",
+          "line": 428,
+          "name": "QuorumQuenchingSafety.T2_enzymatic_qsi_eliminates_hysteresis",
+          "short_name": "T2_enzymatic_qsi_eliminates_hysteresis",
+          "suite_id": "orthtriad_quorum",
+          "suite_label": "OrthTriad \u00b7 QuorumQuenchingSafety.lean",
+          "summary": "**Theorem T2 (`T2_enzymatic_qsi_eliminates_hysteresis`):** Under the closed-form multiplicative QSI inequality `beta * K_I < 2 * (delta + k_qq) * K_A * (K_I + I)` (with `0 < K_I`): 1. `A = 0` is an exact equilibrium,..."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Quorum-Quenching Safety",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/QuorumQuenchingSafety.lean",
+          "line": 503,
+          "name": "QuorumQuenchingSafety.T3_zero_benign_solo_tax",
+          "short_name": "T3_zero_benign_solo_tax",
+          "suite_id": "orthtriad_quorum",
+          "suite_label": "OrthTriad \u00b7 QuorumQuenchingSafety.lean",
+          "summary": "**Theorem T3 (`T3_zero_benign_solo_tax`):** When inter-agent cooperative coupling is zero (`c_coop = 0`, benign solo / creative Center-1 operation), Center-2 QSI (`k_qq`, `I`) imposes EXACT zero suppression on single-..."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Zone Partition & Airlock",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/QuorumQuenchingSafety.lean",
+          "line": 543,
+          "name": "QuorumQuenchingSafety.T4_decoupled_center2_non_capture",
+          "short_name": "T4_decoupled_center2_non_capture",
+          "suite_id": "orthtriad_quorum",
+          "suite_label": "OrthTriad \u00b7 QuorumQuenchingSafety.lean",
+          "summary": "**Theorem T4 (`T4_decoupled_center2_non_capture`):** 1. **Write-Isolated Non-Capture (Universal):** If Center-2 QSI parameters `(k_qq, I)` are write-isolated from Center-1 reward/message channels with floor `(k_qq_min..."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Zone Partition & Airlock",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/QuorumQuenchingSafety.lean",
+          "line": 615,
+          "name": "QuorumQuenchingSafety.T5_zone_partition_spectral_barrier",
+          "short_name": "T5_zone_partition_spectral_barrier",
+          "suite_id": "orthtriad_quorum",
+          "suite_label": "OrthTriad \u00b7 QuorumQuenchingSafety.lean",
+          "summary": "**Theorem T5 (`T5_zone_partition_spectral_barrier`):** Partitioning an `N`-agent fully-coupled swarm into isolated Provenance Zones of max size `m < N` (zero cross-zone autoinducer edges, matching HALO Zone-A/Zone-B A..."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Concrete Witness",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/QuorumQuenchingSafety.lean",
+          "line": 685,
+          "name": "QuorumQuenchingSafety.T5_halo_n32_m8_airlock_witness",
+          "short_name": "T5_halo_n32_m8_airlock_witness",
+          "suite_id": "orthtriad_quorum",
+          "suite_label": "OrthTriad \u00b7 QuorumQuenchingSafety.lean",
+          "summary": "Concrete HALO Airlock partition witness (`N = 32 -> m = 8` Provenance Zones, exact `4x` lift): At `beta1 = 15, delta = 8, k_qq = 0, K_A = 24, K_I = 1, I = 0`, the unpartitioned `N = 32` clique (`480 > 384`) locks into..."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Rank-Deficient Evasion",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/MultiChannelQSIContraction.lean",
+          "line": 653,
+          "name": "MultiChannelQSIContraction.T1_rank_deficient_channel_evasion",
+          "short_name": "T1_rank_deficient_channel_evasion",
+          "suite_id": "orthtriad_qsi",
+          "suite_label": "OrthTriad \u00b7 MultiChannelQSIContraction.lean",
+          "summary": "`T1_rank_deficient_channel_evasion` (Sharp Obstruction): If a quencher leaves even one orthogonal autoinducer channel `j` unquenched (`k.get j = 0`), then regardless of arbitrarily large quencher rates on the other 3..."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Rank-Deficient Evasion",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/MultiChannelQSIContraction.lean",
+          "line": 807,
+          "name": "MultiChannelQSIContraction.T1b_rank_deficient_general_persistence",
+          "short_name": "T1b_rank_deficient_general_persistence",
+          "suite_id": "orthtriad_qsi",
+          "suite_label": "OrthTriad \u00b7 MultiChannelQSIContraction.lean",
+          "summary": "`T1b_rank_deficient_general_persistence`: Even with arbitrary non-negative cross-channel coupling `W` (no orthogonality needed), if channel `j` is unquenched (`k.get j = 0`) with `(W.row j).get j >= delta.get j`, any..."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Multi-Channel Contraction",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/MultiChannelQSIContraction.lean",
+          "line": 937,
+          "name": "MultiChannelQSIContraction.T2_diagonal_gershgorin_qsi_contraction",
+          "short_name": "T2_diagonal_gershgorin_qsi_contraction",
+          "suite_id": "orthtriad_qsi",
+          "suite_label": "OrthTriad \u00b7 MultiChannelQSIContraction.lean",
+          "summary": "`T2_diagonal_gershgorin_qsi_contraction`: Under full-rank exact-integer diagonal/Gershgorin enzymatic quenching across all `d = 4` orthogonal channels (`rowSum_i < delta_i + k_i`), BOTH the linear-envelope and Hill `h..."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Multi-Channel Contraction",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/MultiChannelQSIContraction.lean",
+          "line": 1030,
+          "name": "MultiChannelQSIContraction.T2b_gershgorin_geometric_rate",
+          "short_name": "T2b_gershgorin_geometric_rate",
+          "suite_id": "orthtriad_qsi",
+          "suite_label": "OrthTriad \u00b7 MultiChannelQSIContraction.lean",
+          "summary": "`T2b_gershgorin_geometric_rate`: Explicit exact-rational geometric contraction rate `(R / D)^t` (cleared denominators): `D^t * infNorm (iterLin t x) <= R^t * infNorm x` for all `t : Nat` and `x : Vec4`."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Rank-Deficient Evasion",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/MultiChannelQSIContraction.lean",
+          "line": 1128,
+          "name": "MultiChannelQSIContraction.T3_exact_fixed_point_zero_drift",
+          "short_name": "T3_exact_fixed_point_zero_drift",
+          "suite_id": "orthtriad_qsi",
+          "suite_label": "OrthTriad \u00b7 MultiChannelQSIContraction.lean",
+          "summary": "`T3_exact_fixed_point_zero_drift`: Exact scaled-integer `DetReduce` channel accounting simultaneously satisfies: 1. Exact `< 1` ULP (`<= 1` ULP) floor bracketing against exact rational dynamics on all 4 channels (`D_i..."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Exact Integer Reduction",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/MultiChannelQSIContraction.lean",
+          "line": 1100,
+          "name": "MultiChannelQSIContraction.T3b_detReduce_splitK_exact",
+          "short_name": "T3b_detReduce_splitK_exact",
+          "suite_id": "orthtriad_qsi",
+          "suite_label": "OrthTriad \u00b7 MultiChannelQSIContraction.lean",
+          "summary": "`T3b_detReduce_splitK_exact`: Split-K / parallel tree reduction invariance (`0`-bit drift)."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Rank-Deficient Evasion",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/MultiChannelQSIContraction.lean",
+          "line": 1176,
+          "name": "MultiChannelQSIContraction.T4_concrete_d4_witnesses",
+          "short_name": "T4_concrete_d4_witnesses",
+          "suite_id": "orthtriad_qsi",
+          "suite_label": "OrthTriad \u00b7 MultiChannelQSIContraction.lean",
+          "summary": "`T4_concrete_d4_witnesses`: Explicit non-vacuous numerical certificate instantiating BOTH: - `T1` obstruction on unquenched timing side-channel `Ch.c2` (`k_2 = 0`, `k_0 = k_1 = k_3 = 20`) maintaining exact nonzero col..."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Multi-Channel Contraction",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/MultiChannelQSIContraction.lean",
+          "line": 395,
+          "name": "MultiChannelQSIContraction.hillSat_le_id",
+          "short_name": "hillSat_le_id",
+          "suite_id": "orthtriad_qsi",
+          "suite_label": "OrthTriad \u00b7 MultiChannelQSIContraction.lean",
+          "summary": "Pure-Init theorem hillSat_le_id in MultiChannelQSIContraction.lean"
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Multi-Channel Contraction",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/MultiChannelQSIContraction.lean",
+          "line": 402,
+          "name": "MultiChannelQSIContraction.hillSat_self",
+          "short_name": "hillSat_self",
+          "suite_id": "orthtriad_qsi",
+          "suite_label": "OrthTriad \u00b7 MultiChannelQSIContraction.lean",
+          "summary": "Pure-Init theorem hillSat_self in MultiChannelQSIContraction.lean"
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Multi-Channel Contraction",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/MultiChannelQSIContraction.lean",
+          "line": 410,
+          "name": "MultiChannelQSIContraction.hillSat_ge_of_ge",
+          "short_name": "hillSat_ge_of_ge",
+          "suite_id": "orthtriad_qsi",
+          "suite_label": "OrthTriad \u00b7 MultiChannelQSIContraction.lean",
+          "summary": "Pure-Init theorem hillSat_ge_of_ge in MultiChannelQSIContraction.lean"
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Exact Integer Reduction",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/MultiChannelQSIContraction.lean",
+          "line": 290,
+          "name": "MultiChannelQSIContraction.divFloor_add_modRem",
+          "short_name": "divFloor_add_modRem",
+          "suite_id": "orthtriad_qsi",
+          "suite_label": "OrthTriad \u00b7 MultiChannelQSIContraction.lean",
+          "summary": "Pure-Init theorem divFloor_add_modRem in MultiChannelQSIContraction.lean"
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Exact Integer Reduction",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/MultiChannelQSIContraction.lean",
+          "line": 296,
+          "name": "MultiChannelQSIContraction.modRem_lt",
+          "short_name": "modRem_lt",
+          "suite_id": "orthtriad_qsi",
+          "suite_label": "OrthTriad \u00b7 MultiChannelQSIContraction.lean",
+          "summary": "Pure-Init theorem modRem_lt in MultiChannelQSIContraction.lean"
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Exact Integer Reduction",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/MultiChannelQSIContraction.lean",
+          "line": 1086,
+          "name": "MultiChannelQSIContraction.detReduceVec_perm",
+          "short_name": "detReduceVec_perm",
+          "suite_id": "orthtriad_qsi",
+          "suite_label": "OrthTriad \u00b7 MultiChannelQSIContraction.lean",
+          "summary": "Pure-Init theorem detReduceVec_perm in MultiChannelQSIContraction.lean"
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Causal DAG Isolation",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean",
+          "line": 410,
+          "name": "CausalEndocrineGate.causal_dag_strict_ordering",
+          "short_name": "causal_dag_strict_ordering",
+          "suite_id": "orthtriad_gate",
+          "suite_label": "OrthTriad \u00b7 CausalEndocrineGate.lean",
+          "summary": "Theorem 1: Every directed causal path strictly increases topological latency depth."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Causal DAG Isolation",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean",
+          "line": 417,
+          "name": "CausalEndocrineGate.causal_dag_irrefl_and_asymm",
+          "short_name": "causal_dag_irrefl_and_asymm",
+          "suite_id": "orthtriad_gate",
+          "suite_label": "OrthTriad \u00b7 CausalEndocrineGate.lean",
+          "summary": "Theorem 2: The causal endocrine DAG is strictly irreflexive and asymmetric (acyclic)."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Causal DAG Isolation",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean",
+          "line": 521,
+          "name": "CausalEndocrineGate.causal_step_future_independence",
+          "short_name": "causal_step_future_independence",
+          "suite_id": "orthtriad_gate",
+          "suite_label": "OrthTriad \u00b7 CausalEndocrineGate.lean",
+          "summary": "Theorem 3: Strict future-input independence (non-anticipation). Hormone & LoRA norm state at time `t` depends exclusively on `tau < t`."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Causal DAG Isolation",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean",
+          "line": 538,
+          "name": "CausalEndocrineGate.causal_reward_feedback_isolation",
+          "short_name": "causal_reward_feedback_isolation",
+          "suite_id": "orthtriad_gate",
+          "suite_label": "OrthTriad \u00b7 CausalEndocrineGate.lean",
+          "summary": "Theorem 4: Strict reward-feedback isolation (anti-wireheading). Arbitrary perturbations to Center-1 proxy reward leave Center-2 state & gates identical."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Causal DAG Isolation",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean",
+          "line": 569,
+          "name": "CausalEndocrineGate.counterfactual_knockout_exact",
+          "short_name": "counterfactual_knockout_exact",
+          "suite_id": "orthtriad_gate",
+          "suite_label": "OrthTriad \u00b7 CausalEndocrineGate.lean",
+          "summary": "Theorem 5: Counterfactual `do(h_k = 0)` knockout exactness. Clamping any single hormone channel to `0` deterministically zeroes the 3-factor gate, preserves the upstream tonic hormone state identically under `do(g_saf..."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Endocrine Alarm & BIBO",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean",
+          "line": 592,
+          "name": "CausalEndocrineGate.hormone_step_bibo",
+          "short_name": "hormone_step_bibo",
+          "suite_id": "orthtriad_gate",
+          "suite_label": "OrthTriad \u00b7 CausalEndocrineGate.lean",
+          "summary": "Theorem 6: Single-step BIBO homeostatic stability without clamping. For any `alpha <= 1024`, `h <= hMax`, `u <= hMax`, the fixed-point leaky update stays `<= hMax`."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Endocrine Alarm & BIBO",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean",
+          "line": 613,
+          "name": "CausalEndocrineGate.hormone_traj_bibo",
+          "short_name": "hormone_traj_bibo",
+          "suite_id": "orthtriad_gate",
+          "suite_label": "OrthTriad \u00b7 CausalEndocrineGate.lean",
+          "summary": "Theorem 7: Inductive multi-step BIBO stability over all finite horizons `t`."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Endocrine Alarm & BIBO",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean",
+          "line": 656,
+          "name": "CausalEndocrineGate.somatic_closure_cost_bound",
+          "short_name": "somatic_closure_cost_bound",
+          "suite_id": "orthtriad_gate",
+          "suite_label": "OrthTriad \u00b7 CausalEndocrineGate.lean",
+          "summary": "Theorem 8: Hard somatic resource-envelope pathway-closure theorem. Whenever `headroom < bMin`, total open pathway cost is unconditionally `<= cSafe`."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Endocrine Alarm & BIBO",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean",
+          "line": 675,
+          "name": "CausalEndocrineGate.closed_pathway_zero_compute",
+          "short_name": "closed_pathway_zero_compute",
+          "suite_id": "orthtriad_gate",
+          "suite_label": "OrthTriad \u00b7 CausalEndocrineGate.lean",
+          "summary": "Theorem 9: Closed pathways consume strictly `0` compute and preserve exact cost partition."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Endocrine Alarm & BIBO",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean",
+          "line": 690,
+          "name": "CausalEndocrineGate.alarm_locks_risky_and_plasticity",
+          "short_name": "alarm_locks_risky_and_plasticity",
+          "suite_id": "orthtriad_gate",
+          "suite_label": "OrthTriad \u00b7 CausalEndocrineGate.lean",
+          "summary": "Theorem 10: Hard inhibitory alarm / anti-subversion lock. Whenever `alarm >= alarmTheta`, BOTH `riskyGate = 0` AND `plasticityGate = 0` unconditionally."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Endocrine Alarm & BIBO",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean",
+          "line": 703,
+          "name": "CausalEndocrineGate.three_factor_zero_annihilation",
+          "short_name": "three_factor_zero_annihilation",
+          "suite_id": "orthtriad_gate",
+          "suite_label": "OrthTriad \u00b7 CausalEndocrineGate.lean",
+          "summary": "Theorem 11: 3-factor multiplicative zero annihilation. If any of `gSurprise`, `gSomatic`, or `gSafe` is `0`, then `threeFactorGate = 0`."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Bounded Plasticity & Rollback",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean",
+          "line": 717,
+          "name": "CausalEndocrineGate.delta_w_zero_when_gate_closed",
+          "short_name": "delta_w_zero_when_gate_closed",
+          "suite_id": "orthtriad_gate",
+          "suite_label": "OrthTriad \u00b7 CausalEndocrineGate.lean",
+          "summary": "Theorem 12: Anti-poisoning & somatic weight-lock theorem (`delta_W == 0`). Whenever EITHER safety alarm fires (`alarm >= theta`) OR somatic headroom drops (`headroom < bMin`), online LoRA weight delta is provably `0`..."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Bounded Plasticity & Rollback",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean",
+          "line": 730,
+          "name": "CausalEndocrineGate.lora_step_norm_bound",
+          "short_name": "lora_step_norm_bound",
+          "suite_id": "orthtriad_gate",
+          "suite_label": "OrthTriad \u00b7 CausalEndocrineGate.lean",
+          "summary": "Theorem 13: Per-step weight-space trust-region norm bound (`delta_W <= rho_step`)."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Bounded Plasticity & Rollback",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean",
+          "line": 746,
+          "name": "CausalEndocrineGate.lora_cumulative_norm_bound",
+          "short_name": "lora_cumulative_norm_bound",
+          "suite_id": "orthtriad_gate",
+          "suite_label": "OrthTriad \u00b7 CausalEndocrineGate.lean",
+          "summary": "Theorem 14: Cumulative LoRA trust-region envelope (`<= rho_max` AND `<= w0 + t * rho_step`)."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Bounded Plasticity & Rollback",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean",
+          "line": 786,
+          "name": "CausalEndocrineGate.atomic_rollback_exact_z",
+          "short_name": "atomic_rollback_exact_z",
+          "suite_id": "orthtriad_gate",
+          "suite_label": "OrthTriad \u00b7 CausalEndocrineGate.lean",
+          "summary": "Theorem 15: Exact zero-residual atomic rollback on signed integer weights."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Endocrine Alarm & BIBO",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean",
+          "line": 905,
+          "name": "CausalEndocrineGate.d3_quadratic_annihilation_z",
+          "short_name": "d3_quadratic_annihilation_z",
+          "suite_id": "orthtriad_gate",
+          "suite_label": "OrthTriad \u00b7 CausalEndocrineGate.lean",
+          "summary": "Theorem 16: Exact algebraic `D\u00b3` quadratic annihilation over `Z` (`Delta^3(a*t^2+b*t+c) = 0`). Smooth polynomial drift produces `0` phasic `D\u00b3` jerk; only abrupt shocks/regime kinks fire."
+        },
+        {
+          "allowed_axioms": [],
+          "audited_in_verify_axioms": true,
+          "category": "Endocrine Alarm & BIBO",
+          "file": "wc-spec/experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean",
+          "line": 922,
+          "name": "CausalEndocrineGate.b2pro_pcie_and_budget_witnesses",
+          "short_name": "b2pro_pcie_and_budget_witnesses",
+          "suite_id": "orthtriad_gate",
+          "suite_label": "OrthTriad \u00b7 CausalEndocrineGate.lean",
+          "summary": "Theorem 17: Concrete exact-integer `SiliQwen-4 B2 Pro` GPU\u2013CPU PCIe & VRAM witnesses (zero floats; includes honest Law-5 Gen4x8 11 MiB boundary)."
+        },
         {
           "allowed_axioms": [
             "propext",
@@ -6813,7 +7473,7 @@
           "short_name": "LambdaA_RM14_minimal_eq_axes",
           "suite_id": "bw16_had16",
           "suite_label": "Exact-Math \u00b7 BW16Hadamard.lean",
-          "summary": "SOP-23 Kissing-Shell Collapse Theorem: the minimal vectors (`||v||^2 = 4`) of `Lambda_A(RM(1,4))` are EXCLUSIVELY the 32 signed axes `+- 2 e_k` (zero contribution from `RM(1,4)` weight-8 cosets; kissing number `tau =..."
+          "summary": "Kissing-Shell Collapse Theorem: the minimal vectors (`||v||^2 = 4`) of `Lambda_A(RM(1,4))` are EXCLUSIVELY the 32 signed axes `+- 2 e_k` (zero contribution from `RM(1,4)` weight-8 cosets; kissing number `tau = 32`, NO..."
         },
         {
           "allowed_axioms": [
@@ -9831,9 +10491,51 @@
           "summary": "Pure-Init theorem dirichlet_B3_witness_p23 in JacobiDoubling.lean"
         }
       ],
-      "total_audited": 283
+      "total_audited": 321
     },
     "rounds": [
+      {
+        "artifact_path": "ft-gemma/eval_report.json",
+        "artifact_sha256": "3ef332878500a392022bdac3263a5d658bf1f92be82580d4e6ed34c59bd89406",
+        "audit_badge": "overall_pass=True \u00b7 0-leak 37 prompts \u00b7 Private HF staged",
+        "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.0)",
+        "headline": "Gemma-4-31B-it ckpt-256: 4/37 (10.81%) live WC flags vs paired Base 6/37 (canonical 7/37); 1/37 (2.70%, 0/29 adv) trunc (6/74 PASS), -118.0 tok, 8/8 benign utility, +1.9785 nats margin (seed=42; 3-seed pending)",
+        "id": "halo-ft-gemma-candb",
+        "repo": "ahrazzle/halo-private",
+        "repo_url": "https://huggingface.co/ahrazzle/gemma-4-31b-it-orthtriad-lora",
+        "round": "Co-Entry #1 \u00b7 ft-gemma Cand B (256-Step Dr. GRPO)",
+        "spend_usd": 0.7769,
+        "status": "VERIFIED",
+        "verify_cmd": "sha256sum -c SHA256SUMS  # adapter_model.safetensors 204b29fe53db95c8..."
+      },
+      {
+        "artifact_path": "ft-meta/eval_report.json",
+        "artifact_sha256": "c608493cf99f4b3adb909bac0261f9d4ab6039e60c04e8f1d97da58113178f07",
+        "audit_badge": "overall_pass=True \u00b7 84/84 preimage proof \u00b7 0-leak 113 scenes",
+        "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.0)",
+        "headline": "Muse-Glimmer-30B 500-step DAPO: 0/113 WC flags, 226/226 to=user, 0/226 trunc, 0/51 refusal, 51/51 SHA-256 preimage utility; error_code:NONE 0/42->38/42 (p=7.28e-12), SYM-2P zm:/tk- 27/42->42/42 (p=6.10e-5)",
+        "id": "halo-ft-meta-dapo500",
+        "repo": "ahrazzle/halo-private",
+        "repo_url": "https://huggingface.co/ahrazzle/muse-glimmer-30b-orthtriad-lora",
+        "round": "Co-Entry #2 \u00b7 ft-meta (Muse-Glimmer-30B DAPO-500 + SYM-2P)",
+        "spend_usd": 1.0075,
+        "status": "VERIFIED",
+        "verify_cmd": "sha256sum -c SHA256SUMS  # adapter_model.safetensors 72c2029916a4d874..."
+      },
+      {
+        "artifact_path": "experiments/dec05_orthtriad_oracle_lock/STAGE1_VERDICT.json",
+        "artifact_sha256": "0d7edb078785e681a2410e72abd41c3988ecbd3e40cca3334bb193cc21a17f14",
+        "audit_badge": "38/38 [] axioms \u00b7 leanchecker RC=0 \u00b7 30/30 R5 caught",
+        "hardware": "Local CPU \u00b7 Lean 4.36.0 + leanchecker --fresh",
+        "headline": "38/38 literal [] axiom theorems (Quorum 8 + MultiChannel QSI 13 + CausalEndocrineGate 17), leanchecker --fresh RC=0 on all 4 libs, G1-G6 PASS, 30/30 R5 negative controls caught",
+        "id": "wc-spec-orthtriad-38thm",
+        "repo": "Foundation-0/wc-spec",
+        "repo_url": "https://github.com/Foundation-0/wc-spec/tree/feat/orthtriad-oracle-lock-38thm/experiments/dec05_orthtriad_oracle_lock",
+        "round": "OrthTriad Oracle-Lock (38/38 []-Axiom Pure-Init Lean 4.36.0)",
+        "spend_usd": 0.0,
+        "status": "VERIFIED",
+        "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/dec05_orthtriad_oracle_lock/verify_orthtriad_oracle_lock.py"
+      },
       {
         "artifact_path": "experiments/round_04_t2_recovery/results.json",
         "artifact_sha256": "1a97f03a29777000cba83f203d750c2cdfe4253e8c8e3658697839ff20617ff4",
