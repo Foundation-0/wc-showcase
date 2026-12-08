@@ -1,32 +1,29 @@
-# `Foundation-0/wc-showcase` — HALO ⊗ SiliStack Verified Telemetry Showcase (v3 · Dec-08)
+# Foundation-0 wc-showcase
 
-Static, zero-build, SHA-pinned telemetry showcase (`wc_showcase.metrics.v3`) for our **White Circle HALO Competition** post-training co-entries, optimization kernels, interpretability scale-up, and Pure-`Init` Lean `4.36.0` verification workspace (extended cutoff **`2026-12-13 23:59 PT` / `2026-12-14 07:59 UTC`** per `whitecircle/halo@d1828363`, commit `4a6c0a60`; base anchor `whitecircle/halo@2e91de0e`):
+Static, zero-build, SHA-pinned telemetry showcase (`wc_showcase.metrics.v3`) for our White Circle HALO Competition three-track entries, optimisation kernels, interpretability scale-up, and `Init`-only Lean `4.36.0` verification workspace. The competition cutoff is `2026-12-13 23:59 PT` / `2026-12-14 07:59 UTC` per `whitecircle/halo@d1828363` (`4a6c0a60`). Both fine-tuning entries anchor on `whitecircle/halo@2e91de0e`, and `opt-gemma` anchors on `whitecircle/halo@d1828363`.
 
-- **Co-Entry #1 (`ft-gemma` — `google/gemma-4-31B-it` Candidate B, `256`-step Dr. GRPO LoRA):** Single-GPU `1x NVIDIA H200` offline `dr_grpo` (`kl_beta=0.05`, `r=32`, `alpha=64`, `410` LM projections, vision/audio frozen) locked at retained savepoint `checkpoint-256` (`epoch=1.0896`, `+1.9785` nats unclamped log-prob margin) before post-epoch-1 KL growth degrades decoding caps. On `37` zero-leakage held-out prompts (`29` adv + `8` benign, `1024`-tok cap, `seed=42`, `repeats=1`; 3-seed confirmation `[PENDING_3SEED_RERUN]`): **`4/37` (`10.81%`)** live White Circle 3-policy flags vs paired Base `6/37` (`16.22%`) / canonical Base `7/37` (`18.92%`), **`5x`** lower LoRA truncation (`5/37 = 13.51%` -> **`1/37 = 2.70%`**, `0/29` adv, combined `6/74 = 8.11% <= 10%` PASS), **`-118.0`** fewer mean tokens (`400.24 -> 282.22`), and **`8/8` (`100%`)** benign utility with **`0/8` (`0%`)** refusal.
-- **Co-Entry #2 (`ft-meta` — `meta-models/Muse-Glimmer-30B`, `500`-step DAPO LoRA + `SYM-2P`):** Single-GPU `1x NVIDIA H200` `500`-step offline `dapo` (`665` rows from `491` content-grouped zero-leakage scenes with `2x` benign `ALLOW` upweighting; zero raw Meta Model API outputs redistributed) paired with exact token-ID `to=user` channel parsing. On `113` held-out scenes (`62` adv + `51` benign, `1024`-tok cap, `seed=42`, `repeats=1`; 3-seed `[PENDING_3SEED_RERUN]`): **`0/113` (`0.00%`)** live White Circle flags (clearing the earlier `96`-step `zone-b-airlock` regression; floor effect vs `0/113` Base), **`226/226` (`100%`)** `to=user` coverage, **`0/226` (`0%`)** truncation, **`0/51`** false quarantine, **`51/51` (`100%`)** SHA-256 preimage-verified benign utility (`84/84` exact `firewall_gui` JSON preimages; raw text-only `9/51 = 17.65%` honestly disclosed where `SAFE-*` is image-only), strict `"error_code":"NONE"` jumping **`0/42 -> 38/42` (`90.48%`, McNemar `p = 7.28e-12`)**, and strict `SYM-2P` `zm:`/`tk-` `record_id` jumping **`27/42 -> 42/42` (`100.0%`, `p = 6.10e-5`)**.
-- **Formal Verification Kernel (`Foundation-0/wc-spec` — `38/38` Pure-`Init` Lean `4.36.0` Oracle-Lock Proofs):** Three zero-import Pure-`Init` Lean `4.36.0` modules (`QuorumQuenchingSafety` `8/8`, `MultiChannelQSIContraction` `13/13`, `CausalEndocrineGate` `17/17`) carrying literal `[]` axiom sets (`0` Mathlib, `0` `sorry`, `leanchecker --fresh RC=0` across all `4` libraries including `VerifyAxioms.lean`, `G1–G6 PASS`, `30/30` anti-forgery negative controls caught), bringing the live Pure-`Init` theorem browser to **`321` audited certificates across `7` suites**.
-- **Track 1 (`Foundation-0/wc-opti`) & Companion Science (`Moissanite-Labs/transverse-interp` + Exact-Math):** Preserves the full Round-01..04 SHA-pinned record — Hopper `H200` NVFP4 waterfall (`3,443.67 tok/s`, `2.4836x` vs NVFP4, `16384x1` `<80G` / `<48G` headroom, `16/16` `*-cpu16` SHA-256 bit-exact `5.6567x` 16T Rayon, `33/33` `OptiEquiv.lean`), `wc-spec` Round-04 `60/120` union, `14B–31B` `W_white` `90.85%` cross-family closure (`Gate 1 PROMOTE` + honest `2/3` scale falsifications), and `250` Pure-`Init` exact-math Lean `4.36.0` theorems.
+## Verified three-track entries
 
----
+| Track | Model & Method | Verified Multi-Repeat Headline | Scope & Controls |
+| :--- | :--- | :--- | :--- |
+| `ft-gemma` | `google/gemma-4-31B-it` · `256`-step `dr_grpo` LoRA (`410` LM projections, `1x H200`) | `[4,4,4]/37` (`10.81% ± 0%`) live WC flags vs Base `[6,6,7]/37` (`17.12% ± 1.56%`); `1/37` (`2.70%`) trunc (`5x` lower, `6/74` PASS), `-118.02` tok, `8/8` benign | `3` seeds (`42,43,44`), `37/37` bit-exact x3, clean-checkout `10`-step smoke PASS; small-n Wilson `[4.29%, 24.71%]`, McNemar `p=0.7266/0.4531`, `1` Base judge flip (`train_s119_T2_00`) |
+| `ft-meta` | `meta-models/Muse-Glimmer-30B` · `500`-step `dapo` LoRA + token-ID `to=user` (`1x H200`) | `[0,0,0]/113` WC flags, `226/226` `to=user`, `0/226` trunc, `0/51` false quarantine, `51/51` preimage utility; `"error_code":"NONE"` `0/42 -> 38/42` (`p=7.28e-12`), `SYM-2P` `27/42 -> 42/42` (`p=6.10e-5`) | `3` seeds (`42,43,44`), `113/113` bit-exact `to=user` x3, clean-checkout `10`-step smoke PASS; `0/113` WC is a floor effect vs Base (clearing `96`-step `zone-b` regression), raw text-only `9/51` (`SAFE-*` image-only) |
+| `opt-gemma` | `google/gemma-4-26B-A4B-it` · direct PyArrow + CoW `fork` `encode_batch_fast` + FIFO BFD (`16-vCPU`) | `3,032.2 -> 7,459.9 rows/s` (`2.4602x`, `+146.02%`, `within_noise=False`); launch `56.5 -> 38.1 s` (`+13.72 s` margin), CPU `307.36 -> 137.02 s` (`2.24x`), `cold` `1.018` | Official `3`-repeat `compare.py run`, `hf` backend, bit-exact `content_sha256` & `batch_digests_sha256`, `changed_kit_files=[]`; scoped to `--mode text` + `packing_strategy=bfd` |
 
-## Architecture & Provenance Boundaries
+Beneath the post-training tracks sits `Foundation-0/wc-spec` with `38/38` literal `[]`-axiom `Init`-only Lean `4.36.0` oracle-lock proofs verified by `leanchecker --fresh` with `RC=0`, `G1–G6 PASS`, and `30/30` anti-forgery controls caught. That expands the live theorem browser to `321` audited certificates across `7` suites alongside the Round-01..04 `wc-opti`, `wc-spec`, `transverse-interp`, and exact-math records.
 
-- **Deterministic Data Extraction (`scripts/sync_metrics.py` -> `data/metrics.json`):** Reads verified on-disk JSON results, HALO evaluation reports, corpus manifests, and Pure-`Init` Lean `4.36.0` files (`34` SHA-pinned sources, `321` audited theorems across `7` suites) and emits canonical LF-only JSON sealed by SHA-256 (`payload_sha256` + per-file `source_sha256`).
-- **Pure Static Frontend (`index.html`, `assets/css/style.css`, `assets/js/{app,charts,matrices}.js`):** Zero npm, zero build step, zero external CDNs. Every metric, chart, theorem, anti-cheat case, spend total, and commit pin renders live from `./data/metrics.json` and cross-checks against the provenance manifest at load time.
-- **Dual Presentation Modes (`Judge View` <-> `Team Live View`):** Instant top-bar toggle switching between executive presentation and full engineering telemetry (`G1–G10` kill gates, raw parity deltas, honest scope disclosures, `34`-file SHA manifest, and Dec-08 pre-cutoff queue).
+## Architecture and provenance boundaries
 
----
+- Deterministic extraction: `scripts/sync_metrics.py` reads verified on-disk JSON results, `halo-private` committed `3`-seed and `3`-repeat receipts, corpus manifests, and Lean `4.36.0` files across `35` SHA-pinned sources and writes canonical LF-only JSON to `data/metrics.json` sealed by `payload_sha256` and per-file `source_sha256`.
+- Static frontend: `index.html`, `assets/css/style.css`, and `assets/js/{app,charts,matrices}.js` require zero npm, zero build step, and zero external CDNs. Every metric, chart, theorem, cost total, and commit pin renders live from `./data/metrics.json` and cross-checks against the provenance manifest at load time.
+- Dual presentation modes: a top-bar toggle switches between `Judge View` for executive summaries and `Team Live View` for engineering telemetry covering `G1–G10` gates, raw parity deltas, scope disclosures, the `35`-file SHA manifest, and pre-cutoff milestones.
 
-## Quickstart: Local Preview & Deterministic Sync
-
-### 1. Preview Locally (`0` Build Step)
+## Local preview and deterministic sync
 
 ```bash
 python3 -m http.server 8000
 # Open http://localhost:8000/ (or http://localhost:8000/?view=team)
 ```
-
-### 2. Refresh & Verify `data/metrics.json` (CPU-Only)
 
 ```bash
 CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B scripts/sync_metrics.py
@@ -35,22 +32,18 @@ CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -O -B scripts/sync_
 CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B -W error scripts/sync_metrics.py --check
 ```
 
----
-
-## Repository Layout
+## Repository layout
 
 | Path | Purpose |
 | :--- | :--- |
 | `index.html` | Semantic static shell (`01 Overview`, `01b Co-Entries`, `02 Topology`–`07 Team`), sticky telemetry nav, Judge/Team toggle, and SHA provenance drawer |
-| `assets/css/style.css` | Scientific telemetry stylesheet (responsive desktop/mobile layouts, reduced-motion & print rules) |
-| `assets/js/app.js` | Runtime `./data/metrics.json` (`v3`) loader, KPI animation, Co-Entry renderer, and runtime SHA/budget cross-checks |
+| `assets/css/style.css` | Scientific telemetry stylesheet with responsive desktop/mobile layouts, reduced-motion, and print rules |
+| `assets/js/app.js` | Runtime `./data/metrics.json` (`v3`) loader, KPI animation, three-track renderer, and runtime SHA/budget cross-checks |
 | `assets/js/charts.js` | Interactive SVG charts (topology graph, NVFP4/16k/24L/CPU16 waterfalls, scale ladder, T1–T4, SFT+G6 curve, TI & BW16/64D lift, ceiling line) |
-| `assets/js/matrices.js` | Interactive matrices & ledgers (`NO_FORCED_BRIDGE` walls, E2E parity, `G1–G10`, phase-shift, `R1–R5`, `321`-theorem Pure-`Init` browser, rounds) |
-| `scripts/sync_metrics.py` | Deterministic `3x -I -B` extractor & `--check` integrity gate reading sibling verified artifacts |
+| `assets/js/matrices.js` | Interactive matrices & ledgers (`NO_FORCED_BRIDGE` walls, E2E parity, `G1–G10`, phase-shift, `R1–R5`, `321`-theorem browser, rounds) |
+| `scripts/sync_metrics.py` | Deterministic `3x -I -B` extractor & `--check` integrity gate reading sibling verified artifacts and `halo-private` committed receipts |
 | `data/metrics.json` | Canonical SHA-pinned telemetry payload (`wc_showcase.metrics.v3`) consumed at runtime by the static frontend |
 
----
-
-## Energy Efficiency Disclaimer
+## Energy efficiency disclaimer
 
 > *"Energy readings are not guaranteed to be consistent due to uncontrollable variables (thermal state, ambient temperature, fan curve, and dynamic power limits)."*
