@@ -751,6 +751,15 @@ function renderCoEntries(d) {
     metaChip('reconciled cloud', fmtUsd(hc.budget?.total_reconciled_cloud_usd ?? hc.budget?.eval_total_usd), {
       title: 'Reconciled verified receipts across all rounds ($0 WC billed / $500 remaining, $300 Daytona untouched)',
     }),
+    hc.writeup_space_url
+      ? h('a', {
+          href: hc.writeup_space_url,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          class: 'btn btn-ghost btn-sm',
+          title: `Live public HF Space writeup (${shortSha(hc.writeup_space_commit, 8)})`,
+        }, 'Live HF Space Writeup')
+      : null,
   );
 
   const openEntryProv = (entry, kicker) => openDrawer({
@@ -763,9 +772,10 @@ function renderCoEntries(d) {
       entry.branch_commit_sha ? ['Private branch commit', entry.branch_commit_sha, { mono: true, copy: true }] : null,
       entry.head_commit ? ['Benchmarked head commit', entry.head_commit, { mono: true, copy: true }] : null,
       entry.base_commit ? ['Benchmarked base commit', entry.base_commit, { mono: true, copy: true }] : null,
-      entry.adapter_repo ? ['Adapter repo (private)', entry.adapter_repo, { mono: true }] : null,
+      entry.adapter_repo ? ['Adapter repo (public)', entry.adapter_repo, { mono: true }] : null,
+      entry.adapter_card_revision ? ['Adapter card revision', entry.adapter_card_revision, { mono: true, copy: true }] : null,
       entry.adapter_sha256 ? ['adapter_model.safetensors SHA-256', entry.adapter_sha256, { mono: true, sha: true, copy: true }] : null,
-      entry.dataset_repo ? ['Dataset repo (private)', entry.dataset_repo, { mono: true }] : null,
+      entry.dataset_repo ? ['Dataset repo (public)', entry.dataset_repo, { mono: true }] : null,
       entry.batch_digests_sha256 ? ['batch_digests_sha256', entry.batch_digests_sha256, { mono: true, sha: true, copy: true }] : null,
       entry.content_sha256 ? ['content_sha256', entry.content_sha256, { mono: true, sha: true, copy: true }] : null,
       entry.source_file ? ['Source artifact', entry.source_file, { mono: true }] : null,
@@ -858,7 +868,7 @@ function renderCoEntries(d) {
   setKids($('#coentries-oracle'),
     h('div', { class: 'panel-head' },
       h('div', null,
-        h('h3', null, ol.title ?? 'wc-spec Oracle-Lock'),
+        h('h3', null, ol.title ?? 'Formal Verification Anchor · OrthTriad Oracle-Lock (Pure-Init Lean 4.36.0)'),
         h('p', { class: 'panel-sub mono' }, `${ol.toolchain ?? 'leanprover/lean4:v4.36.0'} · 0 Mathlib · literal [] axioms`)),
       chip(`leanchecker RC=${ol.leanchecker_fresh_rc ?? 0}`, ol.leanchecker_fresh_rc === 0 ? 'emerald' : 'crimson', 'mono')),
     h('div', { class: 'stat-grid' },
@@ -873,7 +883,7 @@ function renderCoEntries(d) {
       })),
     h('footer', { class: 'kpi-foot' },
       h('span', { class: 'kpi-sha mono', title: ol.source_sha256 }, `sha256 ${shortSha(ol.source_sha256, 12)}`),
-      traceBtn('Trace SHA', () => openEntryProv(ol, 'Formal Kernel · wc-spec'), 'Trace SHA for wc-spec oracle-lock')),
+      traceBtn('Trace SHA', () => openEntryProv(ol, 'Formal Kernel · Lean 4.36.0'), 'Trace SHA for Lean 4.36.0 oracle-lock')),
   );
 
   renderDisclosures($('#coentries-disclosures'), [va.summary, fg.disclosure, fm.disclosure, og.disclosure, om.disclosure, oi.disclosure].filter(Boolean), {

@@ -1,6 +1,6 @@
 # Foundation-0 wc-showcase
 
-Static, zero-build, SHA-pinned telemetry showcase (`wc_showcase.metrics.v3`) for five verified White Circle HALO Competition entries, optimisation kernels, interpretability scale-up, and our `Init`-only Lean `4.36.0` verification workspace. The competition cutoff is `2026-12-13 23:59 PT` / `2026-12-14 07:59 UTC` per `whitecircle/halo@4a6c0a60`. All three CPU16 optimisation branches anchor on `whitecircle/halo@f46dfdbb` (`v1.3.1`), while both fine-tuning branches stay anchored on `whitecircle/halo@2e91de0e` (`v1.3.0`) following full `v1.3.1` H200 ablations.
+Static, zero-build, SHA-pinned telemetry showcase (`wc_showcase.metrics.v3`) for five verified White Circle HALO Competition entries, optimisation kernels, interpretability scale-up, and our `Init`-only Lean `4.36.0` verification workspace. The public five-track technical writeup is live at [ahrazzle/halo-orthtriad-writeup](https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup) (`c9e7b5db`), paired with all four public Hugging Face adapter and dataset repos. The competition cutoff is `2026-12-13 23:59 PT` / `2026-12-14 07:59 UTC` per `whitecircle/halo@4a6c0a60`. All three CPU16 optimisation branches anchor on `whitecircle/halo@f46dfdbb` (`v1.3.1`), while both fine-tuning branches stay anchored on `whitecircle/halo@2e91de0e` (`v1.3.0`) following full `v1.3.1` H200 ablations.
 
 ## Verified five-track entries
 

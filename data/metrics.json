@@ -247,6 +247,7 @@
       "wilson95_lora": "[0.00%, 9.41%]"
     },
     "ft_meta": {
+      "adapter_card_revision": "fbf79f42e916e61b469cbe014a8d58501e0198a1",
       "adapter_repo": "ahrazzle/muse-glimmer-30b-orthtriad-lora",
       "adapter_revision": "9e64b502f55fc1bde18a63c9278a460a4d1c3c45",
       "adapter_sha256": "72c2029916a4d8740226628f0a94826e6580121881bfaee5dce0d7d420028333",
@@ -564,7 +565,9 @@
       "toolchain": "leanprover/lean4:v4.36.0",
       "total_theorems": 38,
       "verdict_payload_sha256": "8ac3ce4f51d680530f8295a553ed0cf865821cdacdb7b63d24849fedf33d4d96"
-    }
+    },
+    "writeup_space_commit": "c9e7b5db48a5cc1c127e56fd15a1b469e3d37104",
+    "writeup_space_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup"
   },
   "hero_kpis": [
     {
@@ -728,7 +731,7 @@
       "verification_scope": "Modal H100/H200/CPU16 + Nebius TF across Rounds 01-04, Scale-Up & Co-Entry Evals"
     }
   ],
-  "payload_sha256": "d3f3b8c7a3344ab17c66d99bd14b20413aab557ae68d2f561136f60215769086",
+  "payload_sha256": "5e9c65a31652f8be6efe892607e41e2110cc13c181cc96a12c1df69f43c4fb41",
   "provenance": {
     "halo_anchor": {
       "branch": "competition",
@@ -1272,17 +1275,17 @@
       {
         "id": "M2",
         "status": "DONE",
-        "summary": "Synchronized private wc-showcase PR #4, staged 5-track static HF Space writeup (index.html + README.md, Team lead: @ahrazzle + ## Platforms used + honest v1.3.1 ablation), and <=280-char X drafts; all private repos and 5/5 HF assets stay private with final_review: false.",
+        "summary": "Fixed muse-glimmer card (3-seed eval + H200 NVML spot snapshots, resealed SHA256SUMS, rev fbf79f42), scrubbed private repo slugs from the public Space writeup, flipped the 4 submitted HF repos public (wave2 stays private: true), deployed https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup (rev c9e7b5db, signed-out HTTP 200 across all 5 public HF URLs), and stamped <=280-char X drafts; public fork ahrazzle/halo stays untouched with final_review: false pending PI browser gates.",
         "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/1",
-        "title": "Sync 5-Track Private Showcase, Local Space Writeup & <=280-Char X Drafts",
+        "title": "Live Public HF Space Writeup & 4 Public Submitted HF Repos",
         "track": "opt-meta"
       },
       {
         "id": "M3",
         "status": "READY",
-        "summary": "Upon PI sign-off: flip 2 HF adapters + 2 HF datasets + static Space writeup to public, stamp live URLs & acknowledgment date with final_review: true on opt-gemma, opt-meta, opt-inkling, ft-gemma, and ft-meta, push to public fork, and hard-freeze before cutoff.",
+        "summary": "Remaining PI browser gates: install halo-competition App on ahrazzle/halo & halo-private + confirm acceptance date, publish X post(s) linking https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup, and confirm Terms s5.1(f) collaborator status; then stamp writeup, finetune.post, acknowledgment date, and final_review: true across all 5 branches and push to ahrazzle/halo.",
         "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/3",
-        "title": "Atomic Pre-Cutoff Cutover (Strictly Before 2026-12-13 23:59 PT / Dec 14 07:59 UTC)",
+        "title": "Final Public Fork Cutover (Strictly Before 2026-12-13 23:59 PT / Dec 14 07:59 UTC)",
         "track": "wc-spec"
       }
     ],

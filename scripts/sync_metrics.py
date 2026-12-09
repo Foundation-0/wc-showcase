@@ -1521,6 +1521,8 @@ def build_metrics(
         "cutoff_utc": COMPETITION_CUTOFF_UTC,
         "upstream_cutoff_commit": "4a6c0a60",
         "upstream_tip_commit": "f46dfdbb",
+        "writeup_space_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
+        "writeup_space_commit": "c9e7b5db48a5cc1c127e56fd15a1b469e3d37104",
         "budget": {
             "ft_gemma_eval_usd": ft_gemma_eval_usd,
             "ft_meta_eval_usd": ft_meta_eval_usd,
@@ -1618,6 +1620,7 @@ def build_metrics(
             "branch_commit_sha": halo_ft_meta_sha,
             "adapter_repo": str(ft_meta_eval["plan"]["adapter"]),
             "adapter_revision": str(ft_meta_eval["plan"]["adapter_revision"]),
+            "adapter_card_revision": "fbf79f42e916e61b469cbe014a8d58501e0198a1",
             "adapter_sha256": "72c2029916a4d8740226628f0a94826e6580121881bfaee5dce0d7d420028333",
             "dataset_repo": str(ft_meta_eval["plan"]["eval_dataset"]),
             "dataset_revision": str(ft_meta_eval["plan"]["eval_dataset_revision"]),
@@ -3336,23 +3339,27 @@ def build_metrics(
             {
                 "id": "M2",
                 "track": "opt-meta",
-                "title": "Sync 5-Track Private Showcase, Local Space Writeup & <=280-Char X Drafts",
+                "title": "Live Public HF Space Writeup & 4 Public Submitted HF Repos",
                 "status": "DONE",
                 "summary": (
-                    "Synchronized private wc-showcase PR #4, staged 5-track static HF Space writeup (index.html + README.md, "
-                    "Team lead: @ahrazzle + ## Platforms used + honest v1.3.1 ablation), and <=280-char X drafts; all private repos "
-                    "and 5/5 HF assets stay private with final_review: false."
+                    "Fixed muse-glimmer card (3-seed eval + H200 NVML spot snapshots, resealed SHA256SUMS, rev fbf79f42), "
+                    "scrubbed private repo slugs from the public Space writeup, flipped the 4 submitted HF repos public "
+                    "(wave2 stays private: true), deployed https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup "
+                    "(rev c9e7b5db, signed-out HTTP 200 across all 5 public HF URLs), and stamped <=280-char X drafts; "
+                    "public fork ahrazzle/halo stays untouched with final_review: false pending PI browser gates."
                 ),
                 "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/1",
             },
             {
                 "id": "M3",
                 "track": "wc-spec",
-                "title": "Atomic Pre-Cutoff Cutover (Strictly Before 2026-12-13 23:59 PT / Dec 14 07:59 UTC)",
+                "title": "Final Public Fork Cutover (Strictly Before 2026-12-13 23:59 PT / Dec 14 07:59 UTC)",
                 "status": "READY",
                 "summary": (
-                    "Upon PI sign-off: flip 2 HF adapters + 2 HF datasets + static Space writeup to public, stamp live URLs & acknowledgment date "
-                    "with final_review: true on opt-gemma, opt-meta, opt-inkling, ft-gemma, and ft-meta, push to public fork, and hard-freeze before cutoff."
+                    "Remaining PI browser gates: install halo-competition App on ahrazzle/halo & halo-private + confirm "
+                    "acceptance date, publish X post(s) linking https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup, "
+                    "and confirm Terms s5.1(f) collaborator status; then stamp writeup, finetune.post, acknowledgment date, "
+                    "and final_review: true across all 5 branches and push to ahrazzle/halo."
                 ),
                 "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/3",
             },
