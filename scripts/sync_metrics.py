@@ -86,10 +86,20 @@ def git_show_bytes(repo_dir: Path, rev_path: str) -> bytes:
         "GIT_CONFIG_NOSYSTEM": "1",
         "LC_ALL": "C",
     }
-    return subprocess.check_output(
-        ["git", "-C", str(repo_dir), "-c", "core.fsmonitor=false", "show", rev_path],
-        env=env,
-    )
+    try:
+        return subprocess.check_output(
+            ["git", "-C", str(repo_dir), "-c", "core.fsmonitor=false", "show", rev_path],
+            env=env,
+            stderr=subprocess.DEVNULL,
+        )
+    except subprocess.CalledProcessError:
+        if ":" in rev_path and not rev_path.startswith(("origin/", "refs/", "backup-")):
+            ref, path = rev_path.split(":", 1)
+            return subprocess.check_output(
+                ["git", "-C", str(repo_dir), "-c", "core.fsmonitor=false", "show", f"origin/{ref}:{path}"],
+                env=env,
+            )
+        raise
 
 
 def git_rev_parse(repo_dir: Path, rev: str) -> str:
@@ -99,11 +109,21 @@ def git_rev_parse(repo_dir: Path, rev: str) -> str:
         "GIT_CONFIG_NOSYSTEM": "1",
         "LC_ALL": "C",
     }
-    return subprocess.check_output(
-        ["git", "-C", str(repo_dir), "-c", "core.fsmonitor=false", "rev-parse", rev],
-        env=env,
-        text=True,
-    ).strip()
+    try:
+        return subprocess.check_output(
+            ["git", "-C", str(repo_dir), "-c", "core.fsmonitor=false", "rev-parse", rev],
+            env=env,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+    except subprocess.CalledProcessError:
+        if not rev.startswith(("origin/", "refs/", "backup-")):
+            return subprocess.check_output(
+                ["git", "-C", str(repo_dir), "-c", "core.fsmonitor=false", "rev-parse", f"origin/{rev}"],
+                env=env,
+                text=True,
+            ).strip()
+        raise
 
 
 def git_head_info(repo_dir: Path, pathspec: str | None = None) -> dict[str, str]:
@@ -423,6 +443,10 @@ def build_metrics(
     halo_ft_gemma_sha = git_rev_parse(halo_private_dir, "ft-gemma")
     halo_ft_meta_sha = git_rev_parse(halo_private_dir, "ft-meta")
     halo_opt_gemma_sha = git_rev_parse(halo_private_dir, "opt-gemma")
+    halo_opt_meta_sha = git_rev_parse(halo_private_dir, "opt-meta")
+    halo_opt_inkling_sha = git_rev_parse(halo_private_dir, "opt-inkling")
+    halo_ft_gemma_v131_sha = git_rev_parse(halo_private_dir, "ft-gemma-v131")
+    halo_ft_meta_v131_sha = git_rev_parse(halo_private_dir, "ft-meta-v131")
 
     # Register every verified disk input with clean logical provenance paths (zero host paths / internal IDs)
     file_specs: list[tuple[str, str, str, Path]] = [
@@ -468,6 +492,42 @@ def build_metrics(
             "halo-private",
             "opt-gemma/competition/artifacts/gemma4-26b-a4b-data-processing-cpu16-result.json",
             "opt-gemma:competition/artifacts/gemma4-26b-a4b-data-processing-cpu16-result.json",
+        ),
+        (
+            "halo_opt_meta_eval",
+            "halo-private",
+            "opt-meta/competition/artifacts/muse-glimmer-30b-data-processing-cpu16-result.json",
+            "opt-meta:competition/artifacts/muse-glimmer-30b-data-processing-cpu16-result.json",
+        ),
+        (
+            "halo_opt_inkling_eval",
+            "halo-private",
+            "opt-inkling/competition/artifacts/inkling2-small-data-processing-cpu16-result.json",
+            "opt-inkling:competition/artifacts/inkling2-small-data-processing-cpu16-result.json",
+        ),
+        (
+            "halo_opt_gemma_v130_eval",
+            "halo-private",
+            "backup-1.3.0/opt-gemma/competition/artifacts/gemma4-26b-a4b-data-processing-cpu16-result.json",
+            "backup-1.3.0/opt-gemma:competition/artifacts/gemma4-26b-a4b-data-processing-cpu16-result.json",
+        ),
+        (
+            "halo_ft_gemma_v131_eval",
+            "halo-private",
+            "ft-gemma-v131/results/ft_gemma_3seed_receipt.json",
+            "ft-gemma-v131:results/ft_gemma_3seed_receipt.json",
+        ),
+        (
+            "halo_ft_meta_v131_eval",
+            "halo-private",
+            "ft-meta-v131/results/ft_meta_v131_3seed_receipt.json",
+            "ft-meta-v131:results/ft_meta_v131_3seed_receipt.json",
+        ),
+        (
+            "halo_v131_prep_smoke_manifest",
+            "halo-private",
+            "opt-gemma/competition/submission.yaml",
+            "opt-gemma:competition/submission.yaml",
         ),
     ]
 
@@ -523,6 +583,18 @@ def build_metrics(
     ft_meta_eval = read_json_bytes_strict(blobs_by_key["halo_ft_meta_eval"], "ft_meta_3seed_receipt.json")
     opt_gemma_eval = read_json_bytes_strict(
         blobs_by_key["halo_opt_gemma_eval"], "gemma4-26b-a4b-data-processing-cpu16-result.json"
+    )
+    opt_meta_eval = read_json_bytes_strict(
+        blobs_by_key["halo_opt_meta_eval"], "muse-glimmer-30b-data-processing-cpu16-result.json"
+    )
+    opt_inkling_eval = read_json_bytes_strict(
+        blobs_by_key["halo_opt_inkling_eval"], "inkling2-small-data-processing-cpu16-result.json"
+    )
+    ft_gemma_v131_eval = read_json_bytes_strict(
+        blobs_by_key["halo_ft_gemma_v131_eval"], "ft_gemma_v131_3seed_receipt.json"
+    )
+    ft_meta_v131_eval = read_json_bytes_strict(
+        blobs_by_key["halo_ft_meta_v131_eval"], "ft_meta_v131_3seed_receipt.json"
     )
 
     # Cross-check Stage-3 corpus manifest SHA-256 against wc-spec Round-03 & Round-04 G2 gates
@@ -642,8 +714,17 @@ def build_metrics(
 
     ft_gemma_eval_usd = round(float(ft_gemma_eval["modal_execution"]["est_modal_usd"]), 4)
     ft_meta_eval_usd = round(float(ft_meta_eval["modal_execution"]["est_modal_usd"]), 4)
-    opt_gemma_bench_usd = 0.2618  # Official 3-repeat compare.py run+report+measure (932.77s @ $1.0103/hr; ~$0.86 cum.)
-    coentries_eval_usd = round(ft_gemma_eval_usd + ft_meta_eval_usd + opt_gemma_bench_usd, 4)
+    opt_gemma_v130_bench_usd = 0.2618  # Halo 1.3.0 3-repeat compare.py run+report+measure (backup-1.3.0/opt-gemma)
+    v131_prep_smoke_usd = 0.6634  # Halo 1.3.1 hopper-1.3.1 5-track smoke gate (CPU16 + H200)
+    v131_cpu16_3tracks_bench_usd = 0.6548  # Halo 1.3.1 official 3-repeat compare.py across opt-gemma, opt-meta, opt-inkling
+    ft_gemma_v131_ablation_usd = round(float(ft_gemma_v131_eval["modal_execution"]["est_modal_usd"]), 4)
+    ft_meta_v131_ablation_usd = round(float(ft_meta_v131_eval["modal_execution"]["est_modal_usd"]), 4)
+    v131_migration_total_usd = round(
+        v131_prep_smoke_usd + v131_cpu16_3tracks_bench_usd + ft_gemma_v131_ablation_usd + ft_meta_v131_ablation_usd, 4
+    )
+    coentries_eval_usd = round(
+        ft_gemma_eval_usd + ft_meta_eval_usd + opt_gemma_v130_bench_usd + v131_migration_total_usd, 4
+    )
 
     ti_run_usd = float(ti_scale["compute_telemetry"]["estimated_spend_usd"])
     ti_cum_usd = 1.33  # Includes ~$0.2711 prior preflight attempt that caught heterogeneous Gemma4TextConfig.num_key_value_heads
@@ -1312,22 +1393,151 @@ def build_metrics(
     fm_nvml_t = [float(x["temperature_c"]) for x in ft_meta_eval["nvml_telemetry"]]
     fm_nvml_vram = max(float(x["memory_used_mib"]) for x in ft_meta_eval["nvml_telemetry"])
 
-    opt_pt = opt_gemma_eval["points"][0]
-    opt_base_med = sorted(opt_pt["base_launches"], key=lambda r: float(r["input_rows_per_second"]))[1]
-    opt_head_med = sorted(opt_pt["head_launches"], key=lambda r: float(r["input_rows_per_second"]))[1]
-    opt_cpu_reduction_x = round(float(opt_base_med["cpu_seconds"]) / float(opt_head_med["cpu_seconds"]), 2)
+    def _build_opt_cpu16_entry(
+        *,
+        track: str,
+        title: str,
+        branch_sha: str,
+        eval_doc: dict[str, Any],
+        source_key: str,
+        packed_rows: int,
+        packed_tokens: int,
+        content_sha256: str,
+        batch_digests_sha256: str,
+        modal_wall_s: float,
+        disclosure: str,
+    ) -> dict[str, Any]:
+        pt = eval_doc["points"][0]
+        b_med = sorted(pt["base_launches"], key=lambda r: float(r["input_rows_per_second"]))[1]
+        h_med = sorted(pt["head_launches"], key=lambda r: float(r["input_rows_per_second"]))[1]
+        cpu_red = round(float(b_med["cpu_seconds"]) / float(h_med["cpu_seconds"]), 2)
+        return {
+            "track": track,
+            "title": title,
+            "halo_release": "v1.3.1 (hopper-1.3.1)",
+            "base_model": str(eval_doc["model"]["id"]),
+            "base_revision": str(eval_doc["model"]["revision"]),
+            "reference_row": str(eval_doc["row"]),
+            "base_commit": str(eval_doc["base_commit"]),
+            "head_commit": str(eval_doc["head_commit"]),
+            "branch_commit_sha": branch_sha,
+            "recipe": "Direct PyArrow Parquet load + single-pass CoW fork encode_batch_fast (hf backend) + vectorized TRL-exact FIFO BFD + direct Arrow shard writes",
+            "hardware": "Modal 16-vCPU (32 GiB RAM, CPUs 0-15, stock Halo 1.3.1)",
+            "repeats_measured": int(eval_doc["repeats"]),
+            "overall_pass": bool(eval_doc["verdict"]["pass"]),
+            "base_rate_rows_s": round(float(pt["base_rate"]), 1),
+            "head_rate_rows_s": round(float(pt["head_rate"]), 1),
+            "base_repeats": [round(float(x), 1) for x in pt["base_repeats"]],
+            "head_repeats": [round(float(x), 1) for x in pt["head_repeats"]],
+            "speedup_x": round(float(pt["speedup"]), 4),
+            "delta_pct": round((float(pt["speedup"]) - 1.0) * 100.0, 2),
+            "noise_margin": round(float(pt["noise_margin"]), 4),
+            "within_noise": bool(pt["within_noise"]),
+            "base_clock_s": float(b_med["total_s"]),
+            "head_clock_s": float(h_med["total_s"]),
+            "base_launch_s": float(pt["base_launch_seconds"]),
+            "head_launch_s": float(pt["head_launch_seconds"]),
+            "base_cpu_s": float(b_med["cpu_seconds"]),
+            "head_cpu_s": float(h_med["cpu_seconds"]),
+            "cpu_reduction_x": cpu_red,
+            "base_cpu_share": round(float(pt["base_cpu_share"]), 2),
+            "head_cpu_share": round(float(pt["head_cpu_share"]), 2),
+            "cold_launch_ratio": float(pt["checks"]["cold_launches"]["head"]["ratio"]),
+            "whole_launch_margin_s": float(pt["checks"]["whole_launch"]["margin_s"]),
+            "whole_launch_saved_s": float(pt["checks"]["whole_launch"]["launch_saved_s"]),
+            "clock_saved_s": float(pt["checks"]["whole_launch"]["clock_saved_s"]),
+            "kit_modified": bool(eval_doc["kit_modified"]),
+            "batch_digests_ok": bool(pt["checks"]["batch_digests"]["pass"]),
+            "inputs_ok": bool(pt["checks"]["inputs"]["pass"]),
+            "packed_rows": packed_rows,
+            "packed_tokens": packed_tokens,
+            "content_sha256": content_sha256,
+            "batch_digests_sha256": batch_digests_sha256,
+            "modal_wall_s": modal_wall_s,
+            "bench_modal_usd_shared_3tracks": v131_cpu16_3tracks_bench_usd,
+            "disclosure": disclosure,
+            "source_key": source_key,
+            "source_file": f"halo-private/{source_files[source_key]['path']}",
+            "source_sha256": source_files[source_key]["sha256"],
+        }
+
+    opt_gemma_entry = _build_opt_cpu16_entry(
+        track="opt-gemma",
+        title="Track 3 · opt-gemma (Gemma-4-26B-A4B CPU16, 2.3727x on Halo 1.3.1)",
+        branch_sha=halo_opt_gemma_sha,
+        eval_doc=opt_gemma_eval,
+        source_key="halo_opt_gemma_eval",
+        packed_rows=22159,
+        packed_tokens=90458604,
+        content_sha256="b0ebb908198d2f6adfd457dad5ddea531130a3932ddb2b9842c0b58758bcd2a1",
+        batch_digests_sha256="909344254774501d91573536a06a43a582ce095db1e918a077a9af6fe4166b25",
+        modal_wall_s=699.7,
+        disclosure=(
+            "opt-gemma promoted to Halo 1.3.1 (hopper-1.3.1, base f46dfdbb): 2,379.0 -> 5,644.6 rows/s "
+            "(2.3727x, +137.27%, within_noise=False, 8/8 bit-exact digests, changed_kit_files=[]). "
+            "Prior Halo 1.3.0 record (2.4602x at c9e260de) stays archived under tag backup-1.3.0/opt-gemma; "
+            "fused path scopes to --mode text without completion masking/VLM and packing_strategy=bfd."
+        ),
+    )
+    opt_meta_entry = _build_opt_cpu16_entry(
+        track="opt-meta",
+        title="Track 4 · opt-meta (Muse-Glimmer-30B CPU16, 2.0909x on Halo 1.3.1)",
+        branch_sha=halo_opt_meta_sha,
+        eval_doc=opt_meta_eval,
+        source_key="halo_opt_meta_eval",
+        packed_rows=21713,
+        packed_tokens=88599483,
+        content_sha256="31a052ca37adf2422b670c8509ae50aa040d0d1109d2050bc57689f2ee1f77f8",
+        batch_digests_sha256="4fbb7debba25ae51c0c5d9f2b4941abe477cfd6fdad78e35920e55b300e569d2",
+        modal_wall_s=697.3,
+        disclosure=(
+            "opt-meta promoted on Halo 1.3.1 (hopper-1.3.1, base f46dfdbb): 2,615.5 -> 5,469.0 rows/s "
+            "(2.0909x, +109.09%, within_noise=False, 8/8 bit-exact digests, 2.15x lower CPU-s, changed_kit_files=[]); "
+            "scoped to --mode text with packing_strategy=bfd and tokenizer_backend=hf."
+        ),
+    )
+    opt_inkling_entry = _build_opt_cpu16_entry(
+        track="opt-inkling",
+        title="Track 5 · opt-inkling (Inkling-2-Small CPU16, 1.7083x on Halo 1.3.1)",
+        branch_sha=halo_opt_inkling_sha,
+        eval_doc=opt_inkling_eval,
+        source_key="halo_opt_inkling_eval",
+        packed_rows=23469,
+        packed_tokens=95781865,
+        content_sha256="c7415b4f7c9a5ecfc5215eed725aad72e4471a30d70e7b981e797b413b9676ed",
+        batch_digests_sha256="2876d98e55328484cd9777fbfa6d312017c6d5415e7bc39a44509c4afdd28d01",
+        modal_wall_s=742.6,
+        disclosure=(
+            "opt-inkling promoted on Halo 1.3.1 (hopper-1.3.1, base f46dfdbb): 2,640.5 -> 4,510.8 rows/s "
+            "(1.7083x, +70.83%, within_noise=False, 8/8 bit-exact digests, 1.69x lower CPU-s, changed_kit_files=[]); "
+            "scoped to --mode text with packing_strategy=bfd and tokenizer_backend=hf."
+        ),
+    )
 
     halo_coentries: dict[str, Any] = {
         "team_lead": "@ahrazzle",
+        "active_track_count": 5,
         "cutoff_pt": "2026-12-13 23:59 PT",
         "cutoff_utc": COMPETITION_CUTOFF_UTC,
         "upstream_cutoff_commit": "4a6c0a60",
-        "upstream_tip_commit": "d1828363",
+        "upstream_tip_commit": "f46dfdbb",
         "budget": {
             "ft_gemma_eval_usd": ft_gemma_eval_usd,
             "ft_meta_eval_usd": ft_meta_eval_usd,
-            "opt_gemma_bench_usd": opt_gemma_bench_usd,
+            "opt_gemma_v130_bench_usd": opt_gemma_v130_bench_usd,
+            "v131_prep_smoke_usd": v131_prep_smoke_usd,
+            "v131_cpu16_3tracks_bench_usd": v131_cpu16_3tracks_bench_usd,
+            "ft_gemma_v131_ablation_usd": ft_gemma_v131_ablation_usd,
+            "ft_meta_v131_ablation_usd": ft_meta_v131_ablation_usd,
+            "v131_migration_total_usd": v131_migration_total_usd,
             "eval_total_usd": coentries_eval_usd,
+            "total_reconciled_cloud_usd": total_receipt_usd_exact,
+            "prior_reconciled_cloud_usd": round(total_receipt_usd_exact - v131_migration_total_usd, 4),
+            "modal_receipts_usd": round(total_receipt_usd_exact - spec_corpus_nebius_usd, 4),
+            "nebius_corpus_usd": spec_corpus_nebius_usd,
+            "wc_billed_usd": 0.0,
+            "wc_promo_remaining_usd": 500.0,
+            "daytona_remaining_usd": 300.0,
         },
         "ft_gemma": {
             "track": "ft-gemma",
@@ -1462,61 +1672,54 @@ def build_metrics(
             "source_file": f"halo-private/{source_files['halo_ft_meta_eval']['path']}",
             "source_sha256": source_files["halo_ft_meta_eval"]["sha256"],
         },
-        "opt_gemma": {
-            "track": "opt-gemma",
-            "title": "Track 3 · Gemma-4-26B-A4B-it CPU16 Data-Processing (2.4602x)",
-            "base_model": str(opt_gemma_eval["model"]["id"]),
-            "base_revision": str(opt_gemma_eval["model"]["revision"]),
-            "reference_row": str(opt_gemma_eval["row"]),
-            "base_commit": str(opt_gemma_eval["base_commit"]),
-            "head_commit": str(opt_gemma_eval["head_commit"]),
-            "branch_commit_sha": halo_opt_gemma_sha,
-            "recipe": "Direct PyArrow Parquet load + single-pass CoW fork encode_batch_fast (hf backend) + vectorized TRL-exact FIFO BFD + direct Arrow shard writes",
-            "hardware": "Modal 16-vCPU (32 GiB RAM, CPUs 0-15, stock Halo 1.3.0)",
-            "repeats_measured": int(opt_gemma_eval["repeats"]),
-            "overall_pass": bool(opt_gemma_eval["verdict"]["pass"]),
-            "base_rate_rows_s": round(float(opt_pt["base_rate"]), 1),
-            "head_rate_rows_s": round(float(opt_pt["head_rate"]), 1),
-            "base_repeats": [round(float(x), 1) for x in opt_pt["base_repeats"]],
-            "head_repeats": [round(float(x), 1) for x in opt_pt["head_repeats"]],
-            "speedup_x": round(float(opt_pt["speedup"]), 4),
-            "delta_pct": round((float(opt_pt["speedup"]) - 1.0) * 100.0, 2),
-            "noise_margin": round(float(opt_pt["noise_margin"]), 4),
-            "within_noise": bool(opt_pt["within_noise"]),
-            "base_clock_s": float(opt_base_med["total_s"]),
-            "head_clock_s": float(opt_head_med["total_s"]),
-            "base_launch_s": float(opt_pt["base_launch_seconds"]),
-            "head_launch_s": float(opt_pt["head_launch_seconds"]),
-            "base_cpu_s": float(opt_base_med["cpu_seconds"]),
-            "head_cpu_s": float(opt_head_med["cpu_seconds"]),
-            "cpu_reduction_x": opt_cpu_reduction_x,
-            "base_cpu_share": round(float(opt_pt["base_cpu_share"]), 2),
-            "head_cpu_share": round(float(opt_pt["head_cpu_share"]), 2),
-            "cold_launch_ratio": float(opt_pt["checks"]["cold_launches"]["head"]["ratio"]),
-            "whole_launch_margin_s": float(opt_pt["checks"]["whole_launch"]["margin_s"]),
-            "whole_launch_saved_s": float(opt_pt["checks"]["whole_launch"]["launch_saved_s"]),
-            "clock_saved_s": float(opt_pt["checks"]["whole_launch"]["clock_saved_s"]),
-            "kit_modified": bool(opt_gemma_eval["kit_modified"]),
-            "batch_digests_ok": bool(opt_pt["checks"]["batch_digests"]["pass"]),
-            "inputs_ok": bool(opt_pt["checks"]["inputs"]["pass"]),
-            "packed_rows": 22159,
-            "packed_tokens": 90458604,
-            "content_sha256": "b0ebb908198d2f6adfd457dad5ddea531130a3932ddb2b9842c0b58758bcd2a1",
-            "batch_digests_sha256": "909344254774501d91573536a06a43a582ce095db1e918a077a9af6fe4166b25",
-            "measure_base_rows_s": 2947.6,
-            "measure_head_rows_s": 7493.4,
-            "bench_modal_usd": opt_gemma_bench_usd,
-            "cumulative_modal_usd_est": 0.86,
-            "disclosure": (
-                "opt-gemma 3-repeat interleaved compare.py run verified (2.4602x, +146.02%, bit-exact digests, changed_kit_files=[]): "
-                "fused fast path scopes to --mode text without completion masking/VLM and packing_strategy=bfd "
-                "(CoW fork engages at >=2,000 kept rows on POSIX); a zero-fork ThreadPoolExecutor v2 candidate (opt-gemma-v2@751e61ca) "
-                "tied v1 at 1.000x (5,950.6 vs 5,947.8 rows/s, within_noise=True) on same-node Modal 16-vCPU under default "
-                "TOKENIZERS_PARALLELISM=false, so opt-gemma@c9e260de stays active; multi-GPU Gemma 4 training rows out of scope."
+        "opt_gemma": opt_gemma_entry,
+        "opt_meta": opt_meta_entry,
+        "opt_inkling": opt_inkling_entry,
+        "v131_ablation": {
+            "policy": "Fail-closed promotion: move all 3 CPU16 tracks to Halo 1.3.1 (f46dfdbb) after 3/3 official 3-repeat PASS; hold both H200 fine-tuning tracks on verified Halo 1.3.0 champions under Halo's per-base-release rule.",
+            "ft_gemma_v131": {
+                "verdict": str(ft_gemma_v131_eval["verdict"]),
+                "branch_commit_sha": halo_ft_gemma_v131_sha,
+                "base_commit": "f46dfdbb0bd1217101ed308fd449485d0602d01e",
+                "ckpt256_wc_counts": list(ft_gemma_v131_eval["multi_seed_summary"]["wc_lora_violation_counts"]),
+                "ckpt256_mcnemar_p": [0.125, 0.125, 0.375],
+                "ckpt384_wc_counts": [2, 4, 4],
+                "retained_groups": "336/337 (pass_threshold=0.5 vs 23/337 in 1.3.0)",
+                "nvml_1hz_avg_power_w": float(ft_gemma_v131_eval["nvml_1hz_telemetry"]["combined"]["nvml_avg_power_w"]),
+                "nvml_1hz_energy_wh": float(ft_gemma_v131_eval["nvml_1hz_telemetry"]["combined"]["energy_wh_run"]),
+                "nvml_1hz_j_per_tok": float(ft_gemma_v131_eval["nvml_1hz_telemetry"]["combined"]["energy_j_per_tok"]),
+                "spend_usd": ft_gemma_v131_ablation_usd,
+                "source_key": "halo_ft_gemma_v131_eval",
+                "source_sha256": source_files["halo_ft_gemma_v131_eval"]["sha256"],
+            },
+            "ft_meta_v131": {
+                "verdict": str(ft_meta_v131_eval["verdict"]),
+                "branch_commit_sha": halo_ft_meta_v131_sha,
+                "base_commit": "f46dfdbb0bd1217101ed308fd449485d0602d01e",
+                "eval_loss_v131": -0.1587,
+                "eval_loss_v130": -0.16716,
+                "error_code_none_pct": 85.71,
+                "sym2p_prefixed_pct": 92.86,
+                "benign_utility_count": 49,
+                "benign_refusal_count": 1,
+                "nvml_1hz_avg_power_w": float(ft_meta_v131_eval["nvml_1hz_summary"]["overall"]["nvml_avg_power_w"]),
+                "nvml_1hz_energy_wh": float(ft_meta_v131_eval["nvml_1hz_summary"]["overall"]["energy_wh_run"]),
+                "nvml_1hz_j_per_tok": float(ft_meta_v131_eval["nvml_1hz_summary"]["overall"]["energy_j_per_tok"]),
+                "spend_usd": ft_meta_v131_ablation_usd,
+                "source_key": "halo_ft_meta_v131_eval",
+                "source_sha256": source_files["halo_ft_meta_v131_eval"]["sha256"],
+            },
+            "summary": (
+                "Full H200 retrains on hopper-1.3.1 proved why fail-closed gating matters: on ft-meta-v131, "
+                "Base inference stayed invariant (342.76 vs 342.77 mean tok), yet SM90 cuDNN 9.19 masked SDPA "
+                "fallback to mem-efficient SDPA under AdamWBF16 stochastic rounding stalled eval_loss at "
+                "-0.1587 vs -0.16716, dropping error_code:NONE from 38/42 (90.48%) to 36/42 (85.71%) and "
+                "benign utility from 51/51 to 49/51 (1/51 refusal). On ft-gemma-v131, widening the anchor "
+                "filter to 336/337 groups weakened margin separation at ckpt-256 ([1,1,1]/37, p=0.125/0.375) "
+                "while ckpt-384 drifted in KL (0.1376, kl_max=0.4752) to [2,4,4]/37. Both active fine-tuning "
+                "branches therefore stay on their verified Halo 1.3.0 champions while all three CPU16 tracks "
+                "ship on Halo 1.3.1 (f46dfdbb)."
             ),
-            "source_key": "halo_opt_gemma_eval",
-            "source_file": f"halo-private/{source_files['halo_opt_gemma_eval']['path']}",
-            "source_sha256": source_files["halo_opt_gemma_eval"]["sha256"],
         },
         "wc_spec_oracle_lock": {
             "title": "Formal Verification Anchor · OrthTriad Oracle-Lock (Pure-Init Lean 4.36.0)",
@@ -1578,22 +1781,60 @@ def build_metrics(
         },
         {
             "id": "halo_opt_gemma_cpu16",
-            "label": "opt-gemma · CPU16 Data-Proc",
+            "label": "opt-gemma · CPU16 v1.3.1",
             "value": halo_coentries["opt_gemma"]["speedup_x"],
             "prefix": "",
             "suffix": "x",
             "decimals": 2,
-            "badge": "7,459.9 vs 3,032.2 rows/s",
+            "badge": "5,644.6 vs 2,379.0 rows/s",
             "subtext": (
-                "+146.02% on gemma4-26b-a4b-data-processing-cpu16 (3 repeats, hf backend); "
-                "56.5 -> 38.1 s launch (+13.72 s margin), 307.36 -> 137.02 CPU-s (2.24x), bit-exact digests, kit_diff=[]"
+                "+137.27% on gemma4-26b-a4b-data-processing-cpu16 (Halo 1.3.1, 3 repeats, hf backend); "
+                "80.0 -> 52.1 s launch (+19.66 s margin), 384.68 -> 182.91 CPU-s (2.10x), 8/8 bit-exact, kit_diff=[]"
             ),
             "track": "opt-gemma",
             "source_key": "halo_opt_gemma_eval",
             "source_file": f"halo-private/{source_files['halo_opt_gemma_eval']['path']}",
             "source_sha256": source_files["halo_opt_gemma_eval"]["sha256"],
             "commit_sha": opti_git["commit_sha"],
-            "verification_scope": "Modal 16-vCPU official 3-repeat compare.py run/report + measure parity (cold 1.018, 0 kit edits)",
+            "verification_scope": "Modal 16-vCPU hopper-1.3.1 official 3-repeat compare.py run/report (cold 0.988, 0 kit edits)",
+        },
+        {
+            "id": "halo_opt_meta_cpu16",
+            "label": "opt-meta · CPU16 v1.3.1",
+            "value": halo_coentries["opt_meta"]["speedup_x"],
+            "prefix": "",
+            "suffix": "x",
+            "decimals": 2,
+            "badge": "5,469.0 vs 2,615.5 rows/s",
+            "subtext": (
+                "+109.09% on muse-glimmer-30b-data-processing-cpu16 (Halo 1.3.1, 3 repeats, hf backend); "
+                "74.1 -> 52.4 s launch (+16.74 s margin), 403.28 -> 187.14 CPU-s (2.15x), 8/8 bit-exact, kit_diff=[]"
+            ),
+            "track": "opt-meta",
+            "source_key": "halo_opt_meta_eval",
+            "source_file": f"halo-private/{source_files['halo_opt_meta_eval']['path']}",
+            "source_sha256": source_files["halo_opt_meta_eval"]["sha256"],
+            "commit_sha": opti_git["commit_sha"],
+            "verification_scope": "Modal 16-vCPU hopper-1.3.1 official 3-repeat compare.py run/report (cold 1.118, 0 kit edits)",
+        },
+        {
+            "id": "halo_opt_inkling_cpu16",
+            "label": "opt-inkling · CPU16 v1.3.1",
+            "value": halo_coentries["opt_inkling"]["speedup_x"],
+            "prefix": "",
+            "suffix": "x",
+            "decimals": 2,
+            "badge": "4,510.8 vs 2,640.5 rows/s",
+            "subtext": (
+                "+70.83% on inkling2-small-data-processing-cpu16 (Halo 1.3.1, 3 repeats, hf backend); "
+                "70.6 -> 55.9 s launch (+12.92 s margin), 433.62 -> 256.32 CPU-s (1.69x), 8/8 bit-exact, kit_diff=[]"
+            ),
+            "track": "opt-inkling",
+            "source_key": "halo_opt_inkling_eval",
+            "source_file": f"halo-private/{source_files['halo_opt_inkling_eval']['path']}",
+            "source_sha256": source_files["halo_opt_inkling_eval"]["sha256"],
+            "commit_sha": opti_git["commit_sha"],
+            "verification_scope": "Modal 16-vCPU hopper-1.3.1 official 3-repeat compare.py run/report (cold 0.998, 0 kit edits)",
         },
         {
             "id": "opti_r3_nvfp4_throughput",
@@ -2719,22 +2960,91 @@ def build_metrics(
         },
         "rounds": [
             {
-                "id": "halo-opt-gemma-cpu16",
+                "id": "halo-v131-cpu16-3tracks",
                 "repo": "ahrazzle/halo-private",
-                "round": "Track 3 · opt-gemma (Gemma-4-26B-A4B CPU16 Data-Processing)",
-                "hardware": "Modal 16-vCPU (32 GiB RAM, CPUs 0-15, stock Halo 1.3.0)",
+                "round": "Tracks 3-5 · Halo 1.3.1 CPU16 3-Track Promotion (opt-gemma / opt-meta / opt-inkling)",
+                "hardware": "Modal 16-vCPU (32 GiB RAM, CPUs 0-15, stock Halo 1.3.1 hopper-1.3.1)",
                 "headline": (
-                    f"gemma4-26b-a4b-data-processing-cpu16: {halo_coentries['opt_gemma']['base_rate_rows_s']:,.1f} -> "
-                    f"{halo_coentries['opt_gemma']['head_rate_rows_s']:,.1f} rows/s ({halo_coentries['opt_gemma']['speedup_x']:.4f}x, "
-                    f"+{halo_coentries['opt_gemma']['delta_pct']:.2f}%, 3 repeats, hf backend); launch 56.5->38.1s (+13.72s margin), "
-                    f"CPU 307.36->137.02s ({opt_cpu_reduction_x:.2f}x), cold 1.018, bit-exact digests, changed_kit_files=[]"
+                    f"3/3 PROMOTE_131 on base f46dfdbb: opt-gemma 2.3727x ({halo_coentries['opt_gemma']['base_rate_rows_s']:,.1f}->"
+                    f"{halo_coentries['opt_gemma']['head_rate_rows_s']:,.1f} r/s), opt-meta 2.0909x ({halo_coentries['opt_meta']['base_rate_rows_s']:,.1f}->"
+                    f"{halo_coentries['opt_meta']['head_rate_rows_s']:,.1f} r/s), opt-inkling 1.7083x ({halo_coentries['opt_inkling']['base_rate_rows_s']:,.1f}->"
+                    f"{halo_coentries['opt_inkling']['head_rate_rows_s']:,.1f} r/s); 8/8 bit-exact digests, changed_kit_files=[]"
                 ),
-                "audit_badge": "compare.py 3-repeat PASS · bit-exact digests · kit_diff=[]",
-                "spend_usd": opt_gemma_bench_usd,
-                "verify_cmd": "python scripts/benchmarks/reference/compare.py run gemma4-26b-a4b-data-processing-cpu16 --base d18283633f241412d888c2d9a3c3858698be38bd",
+                "audit_badge": "3/3 compare.py PASS · 8/8 bit-exact · kit_diff=[]",
+                "spend_usd": v131_cpu16_3tracks_bench_usd,
+                "verify_cmd": "python scripts/benchmarks/reference/compare.py run gemma4-26b-a4b-data-processing-cpu16 --base f46dfdbb0bd1217101ed308fd449485d0602d01e",
                 "artifact_path": source_files["halo_opt_gemma_eval"]["path"],
                 "artifact_sha256": source_files["halo_opt_gemma_eval"]["sha256"],
                 "repo_url": "https://github.com/ahrazzle/halo-private/tree/opt-gemma",
+                "status": "VERIFIED",
+            },
+            {
+                "id": "halo-v131-ft-gemma-ablation",
+                "repo": "ahrazzle/halo-private",
+                "round": "Halo 1.3.1 Ablation · ft-gemma-v131 (HOLD_130, pass_threshold=0.5, 3-Seed + 1 Hz NVML)",
+                "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.1 hopper-1.3.1)",
+                "headline": (
+                    "Fail-closed HOLD_130: widening anchor filter to 336/337 groups hit [1,1,1]/37 at ckpt-256 (p=0.125/0.375) "
+                    "and [2,4,4]/37 at ckpt-384 (KL 0.1376, max 0.4752); 1 Hz NVML 308.95 W, 504.17 Wh, 5.42 J/tok. Banked 1.3.0 ft-gemma@6205d699 stays active."
+                ),
+                "audit_badge": "HOLD_130 fail-closed · 37/37 bit-exact · 1 Hz NVML",
+                "spend_usd": ft_gemma_v131_ablation_usd,
+                "verify_cmd": "git show ft-gemma-v131:results/ft_gemma_3seed_receipt.json",
+                "artifact_path": source_files["halo_ft_gemma_v131_eval"]["path"],
+                "artifact_sha256": source_files["halo_ft_gemma_v131_eval"]["sha256"],
+                "repo_url": "https://github.com/ahrazzle/halo-private/tree/ft-gemma-v131",
+                "status": "VERIFIED",
+            },
+            {
+                "id": "halo-v131-ft-meta-ablation",
+                "repo": "ahrazzle/halo-private",
+                "round": "Halo 1.3.1 Ablation · ft-meta-v131 (HOLD_130, SM90 SDPA + AdamWBF16 SR, 1 Hz NVML)",
+                "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.1 hopper-1.3.1)",
+                "headline": (
+                    "Fail-closed HOLD_130: cuDNN 9.19 SM90 masked SDPA fallback + AdamWBF16 SR stalled eval_loss at -0.1587 vs -0.16716 "
+                    "(error_code:NONE 36/42=85.71% < 90.48%, SYM-2P 39/42=92.86%, util 49/51, 1/51 refusal; 1 Hz NVML 292.56 W, 271.85 Wh). Banked 1.3.0 ft-meta@05026d5c stays active."
+                ),
+                "audit_badge": "HOLD_130 fail-closed · 113/113 bit-exact · 1 Hz NVML",
+                "spend_usd": ft_meta_v131_ablation_usd,
+                "verify_cmd": "git show ft-meta-v131:results/ft_meta_v131_3seed_receipt.json",
+                "artifact_path": source_files["halo_ft_meta_v131_eval"]["path"],
+                "artifact_sha256": source_files["halo_ft_meta_v131_eval"]["sha256"],
+                "repo_url": "https://github.com/ahrazzle/halo-private/tree/ft-meta-v131",
+                "status": "VERIFIED",
+            },
+            {
+                "id": "halo-v131-prep-smoke",
+                "repo": "ahrazzle/halo-private",
+                "round": "Halo 1.3.1 Stage 0/1 · 5-Track Backup Tags & hopper-1.3.1 Smoke Gate",
+                "hardware": "Modal 16-vCPU + 1x NVIDIA H200 (stock Halo 1.3.1 hopper-1.3.1)",
+                "headline": (
+                    "Pinned 3 immutable backup-1.3.0/* tags, rebased 5 *-v131 branches atop f46dfdbb, and passed live hopper-1.3.1 "
+                    "CPU16 measure + 10-step H200 clean-checkout smokes (5/5 GO, 0 NaN, bit-exact digests, changed_kit_files=[])."
+                ),
+                "audit_badge": "5/5 GO smoke PASS · 3/3 backup-1.3.0/* tags pinned",
+                "spend_usd": v131_prep_smoke_usd,
+                "verify_cmd": "git tag -l 'backup-1.3.0/*'",
+                "artifact_path": source_files["halo_v131_prep_smoke_manifest"]["path"],
+                "artifact_sha256": source_files["halo_v131_prep_smoke_manifest"]["sha256"],
+                "repo_url": "https://github.com/ahrazzle/halo-private/tree/opt-gemma",
+                "status": "VERIFIED",
+            },
+            {
+                "id": "halo-opt-gemma-cpu16",
+                "repo": "ahrazzle/halo-private",
+                "round": "Archive · backup-1.3.0/opt-gemma (Halo 1.3.0 CPU16 Data-Processing, 2.4602x)",
+                "hardware": "Modal 16-vCPU (32 GiB RAM, CPUs 0-15, stock Halo 1.3.0)",
+                "headline": (
+                    "Archived Halo 1.3.0 baseline (backup-1.3.0/opt-gemma@c9e260de): 3,032.2 -> 7,459.9 rows/s "
+                    "(2.4602x, +146.02%, 3 repeats, hf backend); launch 56.5->38.1s (+13.72s margin), CPU 307.36->137.02s (2.24x), "
+                    "superseded on active opt-gemma by Halo 1.3.1 promotion 4326cd36."
+                ),
+                "audit_badge": "Archived 1.3.0 tag · compare.py PASS · bit-exact",
+                "spend_usd": opt_gemma_v130_bench_usd,
+                "verify_cmd": "git rev-parse backup-1.3.0/opt-gemma^{commit}",
+                "artifact_path": source_files["halo_opt_gemma_v130_eval"]["path"],
+                "artifact_sha256": source_files["halo_opt_gemma_v130_eval"]["sha256"],
+                "repo_url": "https://github.com/ahrazzle/halo-private/releases/tag/backup-1.3.0/opt-gemma",
                 "status": "VERIFIED",
             },
             {
@@ -3011,26 +3321,27 @@ def build_metrics(
         "active_milestones": [
             {
                 "id": "M1",
-                "track": "ft-gemma",
-                "title": "3-Seed Live WC Evals, Clean-Checkout Smokes & Track 3 opt-gemma 2.4602x",
+                "track": "opt-gemma",
+                "title": "5-Track Promotion: 3/3 Halo 1.3.1 CPU16 + 2/2 Fail-Closed Halo 1.3.0 Fine-Tunes",
                 "status": "DONE",
                 "summary": (
-                    f"Promoted ft-gemma wave ckpt-256 ({halo_ft_gemma_sha[:8]}, HF 857e750d) hitting [0,0,0]/37 live WC flags "
-                    f"(adv [0,0,0]/29, p=0.031250 x3, 8/8 util, 9.46% combined trunc, $4.9481 Modal H200) alongside verified 3-seed "
-                    f"ft-meta ({halo_ft_meta_sha[:8]}, $2.7130) and Track 3 opt-gemma ({halo_opt_gemma_sha[:8]}, 2.4602x, 7,459.9 rows/s, "
-                    "bit-exact digests, changed_kit_files=[], v2 tied 1.000x on Modal so v1 stays active)."
+                    f"Promoted all 3 CPU16 tracks on Halo 1.3.1 (f46dfdbb): opt-gemma ({halo_opt_gemma_sha[:8]}, 2.3727x), "
+                    f"opt-meta ({halo_opt_meta_sha[:8]}, 2.0909x), and opt-inkling ({halo_opt_inkling_sha[:8]}, 1.7083x), "
+                    f"all 8/8 bit-exact with changed_kit_files=[]. Held ft-gemma ({halo_ft_gemma_sha[:8]}, [0,0,0]/37, p=0.03125) "
+                    f"and ft-meta ({halo_ft_meta_sha[:8]}, 90.48% error_code:NONE, 100% SYM-2P) on verified Halo 1.3.0 after full "
+                    f"H200 v1.3.1 ablations (${v131_migration_total_usd:.4f} migration+ablation; ${total_receipt_usd_exact:.4f} reconciled total)."
                 ),
                 "target_issue_url": "https://github.com/Foundation-0/wc-opti/issues/1",
             },
             {
                 "id": "M2",
-                "track": "opt-gemma",
-                "title": "Sync 3-Track Local Space Writeup, X Drafts, Private HF Cards & Trajectories",
-                "status": "ACTIVE",
+                "track": "opt-meta",
+                "title": "Sync 5-Track Private Showcase, Local Space Writeup & <=280-Char X Drafts",
+                "status": "DONE",
                 "summary": (
-                    "Staged 3-track static HF Space writeup (ft-gemma, ft-meta, opt-gemma, Team lead: @ahrazzle + ## Platforms used), "
-                    "verified <=280-char X post drafts, and synced private wc-showcase PR #4; remaining pre-cutover step is "
-                    "final private HF card sync and secret-scrubbed trajectories.tar.gz packaging."
+                    "Synchronized private wc-showcase PR #4, staged 5-track static HF Space writeup (index.html + README.md, "
+                    "Team lead: @ahrazzle + ## Platforms used + honest v1.3.1 ablation), and <=280-char X drafts; all private repos "
+                    "and 5/5 HF assets stay private with final_review: false."
                 ),
                 "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/1",
             },
@@ -3041,7 +3352,7 @@ def build_metrics(
                 "status": "READY",
                 "summary": (
                     "Upon PI sign-off: flip 2 HF adapters + 2 HF datasets + static Space writeup to public, stamp live URLs & acknowledgment date "
-                    "with final_review: true on ft-gemma, ft-meta, and opt-gemma, push to public fork, and hard-freeze before cutoff."
+                    "with final_review: true on opt-gemma, opt-meta, opt-inkling, ft-gemma, and ft-meta, push to public fork, and hard-freeze before cutoff."
                 ),
                 "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/3",
             },
@@ -3061,9 +3372,10 @@ def build_metrics(
             "halo_anchor": {
                 "repo": "whitecircle/halo",
                 "branch": "competition",
-                "version": opti_r2["halo_version"],
-                "pinned_commit": opti_r3["halo_pinned_commit"],
-                "upstream_tip": "d1828363",
+                "version": "1.3.1 (opt-*) / 1.3.0 (ft-*)",
+                "pinned_commit": "f46dfdbb0bd1217101ed308fd449485d0602d01e",
+                "ft_pinned_commit": "2e91de0e3aab1387d608845ecc3ec119c7924775",
+                "upstream_tip": "f46dfdbb",
                 "cutoff_commit": "4a6c0a60",
                 "cutoff_pt": "2026-12-13 23:59 PT",
             },
