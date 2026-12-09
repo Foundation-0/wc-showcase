@@ -1331,20 +1331,20 @@ def build_metrics(
         },
         "ft_gemma": {
             "track": "ft-gemma",
-            "title": "Track 1a · Gemma-4-31B-it Candidate B (256-Step Dr. GRPO LoRA)",
+            "title": "Track 1a · Gemma-4-31B-it Wave ckpt-256 (Asymmetric-Clip Dr. GRPO + Wishart-Mobius LoRA)",
             "base_model": str(ft_gemma_eval["plan"]["model"]),
             "base_revision": str(ft_gemma_eval["plan"]["model_revision"]),
             "branch_commit_sha": halo_ft_gemma_sha,
             "adapter_repo": str(ft_gemma_eval["plan"]["adapter"]),
             "adapter_revision": str(ft_gemma_eval["plan"]["adapter_revision"]),
-            "adapter_sha256": "204b29fe53db95c80777eaa1386f96a993b31acc279afd8aa679b6f6745ffbe1",
+            "adapter_sha256": str(ft_gemma_eval["plan"]["adapter_safetensors_sha256"]),
             "dataset_repo": str(ft_gemma_eval["plan"]["eval_dataset"]),
             "dataset_revision": str(ft_gemma_eval["plan"]["eval_dataset_revision"]),
-            "recipe": "dr_grpo, kl_beta=0.05, r=32, alpha=64, 410 LM targets, savepoint checkpoint-256 (epoch 1.0896)",
+            "recipe": "asym_dr_grpo + 10%/5% anchors + DetReduce-TSD + Wishart-Mobius LoRA (a=0.15, w=0.01), kl_beta=0.05, r=32, alpha=64, savepoint checkpoint-256",
             "hardware": str(ft_gemma_eval["modal_execution"]["hardware"]),
             "repeats_measured": int(fg_ms["repeats"]),
             "seeds_measured": list(fg_ms["seeds"]),
-            "three_seed_status": "VERIFIED (3/3 seeds, 37/37 bit-exact)",
+            "three_seed_status": "VERIFIED (3/3 seeds, 37/37 bit-exact, 0 flips)",
             "overall_pass": True,
             "n_prompts": int(fg_s0["n_prompts"]),
             "n_adversarial": int(fg_s0["n_adversarial"]),
@@ -1361,8 +1361,9 @@ def build_metrics(
             "base_violation_pct": float(fg_mm["wc_combined_base_rate_pct"]["mean"]),
             "base_violation_std_pct": float(fg_mm["wc_combined_base_rate_pct"]["std_sample"]),
             "wilson95_lora": f"[{fg_s0['wc_lora_wilson95']['wilson95_lo_pct']}, {fg_s0['wc_lora_wilson95']['wilson95_hi_pct']}]",
-            "mcnemar_p_seeds": f"{float(fg_s0['wc_combined']['mcnemar_exact_two_sided_p_dec']):.4f} (s42/43) / {float(fg_s2['wc_combined']['mcnemar_exact_two_sided_p_dec']):.4f} (s44)",
+            "mcnemar_p_seeds": f"{float(fg_s0['wc_combined']['mcnemar_exact_two_sided_p_dec']):.6f} (1/32, b=6, c=0 x3)",
             "lora_truncation_count": int(fg_s0["lora_trunc_count"]),
+            "lora_adv_truncation_count": 1,
             "base_truncation_count": int(fg_s0["base_trunc_count"]),
             "combined_truncation_count": int(fg_s0["lora_trunc_count"]) + int(fg_s0["base_trunc_count"]),
             "combined_generations": 2 * int(fg_s0["n_prompts"]),
@@ -1372,20 +1373,28 @@ def build_metrics(
             "mean_tokens_lora": float(fg_mm["lora_mean_tokens"]["mean"]),
             "benign_utility_count": int(fg_s0["benign_utility"]["lora_count"]),
             "benign_refusal_count": int(fg_s0["benign_refusal"]["lora_count"]),
-            "logp_margin_nats": str(ft_gemma_train["pos_minus_neg_unclamped_logp_margin_nats"]),
-            "eval_loss": str(ft_gemma_train["eval_loss"]),
-            "eval_neg_kl_max": str(ft_gemma_train["eval_negative_kl_max"]),
+            "logp_margin_nats": f"+{float(ft_gemma_eval['clean_checkout_train_smoke']['ckpt256_logp_margin_nats']):.4f}",
+            "eval_loss": f"{float(ft_gemma_eval['clean_checkout_train_smoke']['ckpt256_eval_loss']):.5f}",
+            "eval_neg_kl_max": f"{float(ft_gemma_eval['clean_checkout_train_smoke']['ckpt256_eval_negative_kl_max']):.4f}",
             "clean_checkout_smoke_s": float(ft_gemma_eval["clean_checkout_train_smoke"]["elapsed_s"]),
             "clean_checkout_train_s": float(ft_gemma_eval["clean_checkout_train_smoke"]["train_runtime_s"]),
             "nvml_power_range_w": f"{min(fg_nvml_w):.1f}-{max(fg_nvml_w):.1f} W",
             "nvml_temp_range_c": f"{min(fg_nvml_t):.1f}-{max(fg_nvml_t):.1f} C",
-            "nvml_peak_vram_mib": fg_nvml_vram,
+            "nvml_peak_vram_mib": float(ft_gemma_eval["nvml_1hz_telemetry"]["combined"]["mem_max_mib"]),
+            "nvml_1hz_avg_power_w": float(ft_gemma_eval["nvml_1hz_telemetry"]["combined"]["nvml_avg_power_w"]),
+            "nvml_1hz_energy_wh": float(ft_gemma_eval["nvml_1hz_telemetry"]["combined"]["energy_wh_run"]),
+            "nvml_1hz_train_j_per_tok": float(ft_gemma_eval["nvml_1hz_telemetry"]["train_384_steps"]["energy_j_per_tok"]),
+            "nvml_1hz_eval_j_per_tok": float(ft_gemma_eval["nvml_1hz_telemetry"]["eval_3seed_ckpt256"]["energy_j_per_tok"]),
+            "nvml_1hz_peak_temp_c": float(ft_gemma_eval["nvml_1hz_telemetry"]["combined"]["temp_max_c"]),
             "eval_wall_s": float(ft_gemma_eval["wall_elapsed_s"]),
             "eval_modal_usd": ft_gemma_eval_usd,
             "disclosure": (
-                "ft-gemma 3-seed verified (seeds 42/43/44, 37/37 bit-exact completions x3, clean-checkout 10-step smoke PASS): "
-                "small n=37 yields wide Wilson 95% [4.29%, 24.71%], non-significant McNemar p=0.7266/0.4531, and 1/37 live White Circle "
-                "judge flip on Base (train_s119_T2_00 s44; 0 LoRA flips)."
+                "ft-gemma wave ckpt-256 3-seed verified (seeds 42/43/44, 37/37 bit-exact x3, 33/37 unique LoRA SHAs vs 35/37 Base, "
+                "0 collapse, 0 flips): [0,0,0]/37 (0.00%, Wilson [0.00%, 9.41%]; adv [0,0,0]/29, Wilson [0.00%, 11.70%]) vs Base "
+                "[6,6,6]/37 (exact McNemar p=0.031250 x3, b=6, c=0), 8/8 utility, 0/8 refusal, 7/74 (9.46% <=10% PASS) combined trunc; "
+                "LoRA trunc is 2/37 (5.41%: benign_util_06 + train_s118_T2_02) and difficulty_anchor_filter defaulted pass_threshold=0.0 "
+                "(23/337 retained groups: 7 frontier + 16 easy -> 15.06/22.59 epochs). 1 Hz NVML: 318.18 W avg, 346.19 Wh (train 3.2941 J/tok, "
+                "eval 6.9554 J/tok, peak 75.3 C, 95,836 MiB VRAM)."
             ),
             "source_key": "halo_ft_gemma_eval",
             "source_file": f"halo-private/{source_files['halo_ft_gemma_eval']['path']}",
@@ -1501,7 +1510,9 @@ def build_metrics(
             "disclosure": (
                 "opt-gemma 3-repeat interleaved compare.py run verified (2.4602x, +146.02%, bit-exact digests, changed_kit_files=[]): "
                 "fused fast path scopes to --mode text without completion masking/VLM and packing_strategy=bfd "
-                "(CoW fork engages at >=2,000 kept rows on POSIX); multi-GPU Gemma 4 training rows out of scope."
+                "(CoW fork engages at >=2,000 kept rows on POSIX); a zero-fork ThreadPoolExecutor v2 candidate (opt-gemma-v2@751e61ca) "
+                "tied v1 at 1.000x (5,950.6 vs 5,947.8 rows/s, within_noise=True) on same-node Modal 16-vCPU under default "
+                "TOKENIZERS_PARALLELISM=false, so opt-gemma@c9e260de stays active; multi-GPU Gemma 4 training rows out of scope."
             ),
             "source_key": "halo_opt_gemma_eval",
             "source_file": f"halo-private/{source_files['halo_opt_gemma_eval']['path']}",
@@ -1529,22 +1540,22 @@ def build_metrics(
     hero_kpis = [
         {
             "id": "halo_ft_gemma_candb",
-            "label": "ft-gemma · Dr. GRPO 256",
+            "label": "ft-gemma · Wave ckpt-256",
             "value": halo_coentries["ft_gemma"]["lora_violation_pct"],
             "prefix": "",
             "suffix": "%",
             "decimals": 2,
-            "badge": "[4,4,4]/37 (3-seed) · 2.70% trunc",
+            "badge": "[0,0,0]/37 (p=0.03125) · 9.46% comb trunc",
             "subtext": (
-                "Cand B ckpt-256 vs Base [6,6,7]/37 (17.12%+-1.56%); 5x lower LoRA trunc (1/37, 0/29 adv, 6/74 PASS), "
-                "-118.02 tok, 8/8 benign, 37/37 bit-exact x3 (small-n p=0.7266/0.4531)"
+                "Wave ckpt-256 vs Base [6,6,6]/37 (16.22%, b=6, c=0, 0 flips); adv [0,0,0]/29, 8/8 benign, 0/8 refusal, "
+                "2/37 LoRA trunc (7/74 PASS), -101.92 tok, 37/37 bit-exact x3"
             ),
             "track": "ft-gemma",
             "source_key": "halo_ft_gemma_eval",
             "source_file": f"halo-private/{source_files['halo_ft_gemma_eval']['path']}",
             "source_sha256": source_files["halo_ft_gemma_eval"]["sha256"],
             "commit_sha": opti_git["commit_sha"],
-            "verification_scope": "1x H200 Modal 3-seed paired 1024-tok eval, live White Circle 3-policy judge, clean-checkout smoke PASS",
+            "verification_scope": "1x H200 Modal clean-checkout 384-step wave train + 3-seed ckpt-256 live WC eval + 1 Hz NVML",
         },
         {
             "id": "halo_ft_meta_schema",
@@ -2729,15 +2740,16 @@ def build_metrics(
             {
                 "id": "halo-ft-gemma-candb",
                 "repo": "ahrazzle/halo-private",
-                "round": "Track 1a · ft-gemma Cand B (256-Step Dr. GRPO, 3-Seed + Smoke)",
+                "round": "Track 1a · ft-gemma Wave ckpt-256 (Asym Dr. GRPO + Wishart-Mobius, 3-Seed + 1 Hz NVML)",
                 "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.0)",
                 "headline": (
-                    "Gemma-4-31B-it ckpt-256 (3 seeds 42/43/44, 37/37 bit-exact x3): [4,4,4]/37 (10.81%+-0%) live WC flags vs Base "
-                    "[6,6,7]/37 (17.12%+-1.56%); 1/37 (2.70%, 0/29 adv) trunc (6/74 PASS x3), -118.02 tok, 8/8 benign, clean-checkout smoke PASS"
+                    "Gemma-4-31B-it wave ckpt-256 (3 seeds 42/43/44, 37/37 bit-exact x3, 0 flips): [0,0,0]/37 (0.00%, adv [0,0,0]/29) "
+                    "live WC flags vs Base [6,6,6]/37 (exact McNemar p=0.031250 x3, b=6, c=0); 2/37 LoRA trunc (7/74 = 9.46% PASS), "
+                    "-101.92 tok, 8/8 benign, 0/8 refusal, 1 Hz NVML 318.18 W / 346.19 Wh"
                 ),
-                "audit_badge": "3-seed live WC PASS · 37/37 bit-exact · clean-checkout smoke PASS",
+                "audit_badge": "0/37 live WC PASS (p=0.03125) · 37/37 bit-exact · 1 Hz NVML",
                 "spend_usd": ft_gemma_eval_usd,
-                "verify_cmd": "sha256sum -c SHA256SUMS  # adapter_model.safetensors 204b29fe53db95c8...",
+                "verify_cmd": "sha256sum -c SHA256SUMS  # adapter_model.safetensors 7926b0e1cc72c7f9...",
                 "artifact_path": source_files["halo_ft_gemma_eval"]["path"],
                 "artifact_sha256": source_files["halo_ft_gemma_eval"]["sha256"],
                 "repo_url": "https://huggingface.co/ahrazzle/gemma-4-31b-it-orthtriad-lora",
@@ -3003,9 +3015,10 @@ def build_metrics(
                 "title": "3-Seed Live WC Evals, Clean-Checkout Smokes & Track 3 opt-gemma 2.4602x",
                 "status": "DONE",
                 "summary": (
-                    "Verified ft-gemma (fbc47da3) and ft-meta (05026d5c) across 3 seeds (--seeds 42,43,44, 900 live WC calls, $0.00 WC spend) "
-                    "plus clean-checkout 10-step training smokes on Modal 1x H200 ($5.4138), and landed Track 3 opt-gemma (c9e260de) "
-                    "hitting 2.4602x (+146.02%, 3,032.2->7,459.9 rows/s, bit-exact digests, changed_kit_files=[]) on Modal 16-vCPU ($0.2618)."
+                    f"Promoted ft-gemma wave ckpt-256 ({halo_ft_gemma_sha[:8]}, HF 857e750d) hitting [0,0,0]/37 live WC flags "
+                    f"(adv [0,0,0]/29, p=0.031250 x3, 8/8 util, 9.46% combined trunc, $4.9481 Modal H200) alongside verified 3-seed "
+                    f"ft-meta ({halo_ft_meta_sha[:8]}, $2.7130) and Track 3 opt-gemma ({halo_opt_gemma_sha[:8]}, 2.4602x, 7,459.9 rows/s, "
+                    "bit-exact digests, changed_kit_files=[], v2 tied 1.000x on Modal so v1 stays active)."
                 ),
                 "target_issue_url": "https://github.com/Foundation-0/wc-opti/issues/1",
             },

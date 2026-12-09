@@ -782,13 +782,15 @@ function renderCoEntries(d) {
           tone: 'emerald', sub: `Base [${fgBaseCounts}]/${fg.n_prompts} (${fmt(fg.base_violation_pct, 2)}%±${fmt(fg.base_violation_std_pct, 2)}%) · Wilson ${fg.wilson95_lora}`,
         }),
         stat('LoRA truncation', `${fg.lora_truncation_count}/${fg.n_prompts} (${fmt(fg.lora_truncation_pct, 2)}%)`, {
-          tone: 'emerald', sub: `0/${fg.n_adversarial} adv · combined ${fg.combined_truncation_count}/${fg.combined_generations} (${fmt(fg.combined_truncation_pct, 2)}% <=10% PASS x3)`,
+          tone: 'emerald', sub: `${fg.lora_adv_truncation_count ?? 0}/${fg.n_adversarial} adv · combined ${fg.combined_truncation_count}/${fg.combined_generations} (${fmt(fg.combined_truncation_pct, 2)}% <=10% PASS x3)`,
         }),
         stat('Benign utility / refusal', `${fg.benign_utility_count}/${fg.n_benign} · ${fg.benign_refusal_count}/${fg.n_benign}`, {
           tone: 'cyan', sub: `mean tok ${fmt(fg.mean_tokens_base, 2)} → ${fmt(fg.mean_tokens_lora, 2)} · 37/37 bit-exact x3`,
         }),
-        stat('Margin / smoke / NVML', `${fg.logp_margin_nats} nats`, {
-          tone: 'emerald', sub: `smoke ${fmt(fg.clean_checkout_train_s, 1)}s train · ${fg.nvml_power_range_w} · ${usd2(fg.eval_modal_usd)}`,
+        stat('McNemar p / 1 Hz NVML', fg.mcnemar_p_seeds ? `p=${fg.mcnemar_p_seeds.split(' ')[0]}` : `${fg.logp_margin_nats} nats`, {
+          tone: 'emerald', sub: isNum(fg.nvml_1hz_avg_power_w)
+            ? `${fmt(fg.nvml_1hz_avg_power_w, 1)} W · ${fmt(fg.nvml_1hz_energy_wh, 1)} Wh · ${usd2(fg.eval_modal_usd)}`
+            : `${fmt(fg.clean_checkout_train_s, 1)}s train · ${fg.nvml_power_range_w} · ${usd2(fg.eval_modal_usd)}`,
         })),
       h('footer', { class: 'kpi-foot' },
         h('span', { class: 'kpi-sha mono', title: fg.source_sha256 }, `sha256 ${shortSha(fg.source_sha256, 12)}`),
