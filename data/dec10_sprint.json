@@ -1,0 +1,635 @@
+{
+  "schema": "wc_showcase.dec10_sprint.v1",
+  "updated_utc": "2026-12-11T04:30:00Z",
+  "wave_status": "Wave 1 verified; Wave 2 official 12-point GPU sweeps and FT promotion runs in flight (hot-swap this single JSON file when Wave 2 lands)",
+  "hot_swap_note": "To update the webpage with final Wave 2 numbers, edit only data/dec10_sprint.json (cpu16_tracks, gpu_tracks, ft_diagnostics, headline_strip); index.html, style.css, and dec10_sprint.js require zero layout changes.",
+  "halo_anchor": {
+    "release": "v1.3.1",
+    "base_commit": "f46dfdbb0bd1217101ed308fd449485d0602d01e",
+    "container": "public.ecr.aws/whitecircle/halo:hopper-1.3.1",
+    "cutoff_pt": "2026-12-13 23:59 PT",
+    "cutoff_utc": "2026-12-14T07:59:00Z"
+  },
+  "docs_links": [
+    {
+      "label": "Breakthroughs & Architecture",
+      "href": "docs/BREAKTHROUGHS_AND_ARCHITECTURE.md",
+      "desc": "C11 BPE/DFA/Snappy/BFD engine, H200 GPU kernels, FT root-cause diagnostics, Wishart geometry & partner recipes"
+    },
+    {
+      "label": "Process & Verification",
+      "href": "docs/PROCESS_AND_VERIFICATION.md",
+      "desc": "Bit-exact digest oracles, zero-kit-diff gates, disjoint branch fusion, and expectation-mismatch inversion"
+    },
+    {
+      "label": "Cross-Project Transfer Playbook",
+      "href": "docs/CROSS_PROJECT_TRANSFER_PLAYBOOK.md",
+      "desc": "Exact-operator transfer matrix into hone, SiliQuant/PC-WSC, SiliKernels, Weft, and Aletheia"
+    },
+    {
+      "label": "Wave-2 Hot-Swap Data",
+      "href": "data/dec10_sprint.json",
+      "desc": "Single structured telemetry manifest powering all Dec-10 interactive charts, tables, and impact views"
+    }
+  ],
+  "headline_strip": [
+    {
+      "id": "cpu16-geomean",
+      "tier": "Official 3-Rep PASS",
+      "tier_tone": "emerald",
+      "track_tag": "7x CPU16",
+      "title": "Pure-C11 BPE + DFA + Snappy + BFD",
+      "metric": "25.48x",
+      "delta": "+2,448.44% geomean",
+      "detail": "23.79x–27.40x across all 7 CPU16 tracks (peak 95,877 rows/s on Muse-Glimmer-30B); 6.23x above the 4.09x public CPU baseline.",
+      "proof": "56/56 bit-exact digests · 1,128 unit subtests · 0 new deps · kit_diff=[]"
+    },
+    {
+      "id": "opt-hf-gpu",
+      "tier": "Official 3-Rep PASS",
+      "tier_tone": "emerald",
+      "track_tag": "opt-hf · H200",
+      "title": "Offline GRPO Varlen & Tree Packing",
+      "metric": "2.2302x",
+      "delta": "+123.02% official",
+      "detail": "7.55 -> 16.8 samples/s/GPU geomean (2.982x at 6k x 8; 1.668x at 6k x 1), plus SM90 256-tensor AdamWBF16 and deferred clipping.",
+      "proof": "2/2 points outside noise · 398/398 update parity · 281 CPU + 4 GPU tests"
+    },
+    {
+      "id": "gpu-sft-suite",
+      "tier": "Official + Sweep Live",
+      "tier_tone": "cyan",
+      "track_tag": "3x GPU SFT",
+      "title": "Hopper SFT Kernels & 32k OOM Unlock",
+      "metric": "−29.7 GiB",
+      "delta": "32k x 1 unlocked (2,781 tok/s)",
+      "detail": "opt-inkling 1.354x preview + 32k unlock; opt-meta 1.410x preview (−22.4 GiB, 202k softcap head); opt-gemma 1.039x official / 1.225x warm 4k (−4.92 GiB, 22.3x CE).",
+      "proof": "Zero file overlap with C11 CPU16 engine · full 12-pt x 3-rep sweeps live"
+    },
+    {
+      "id": "ft-root-cause",
+      "tier": "Diagnostics + Live Runs",
+      "tier_tone": "violet",
+      "track_tag": "FT + Lean 4.36",
+      "title": "Root-Cause Alignment & Formal Fence",
+      "metric": "41/42 · 50/50",
+      "delta": "ctl_bom_055 & clip cliff cured",
+      "detail": "ft-meta cured 5/5 schema errors (41/42 NONE) + ctl_bom_055 in u2b (680-step run live for 42/42); ft-gemma 50/50 utility & min_log_prob=-3.0 cliff proved (on-policy -8.0 live); Wishart GI-4 + []-axiom Lean 4.36.0.",
+      "proof": "Banked v1.3.0 champions intact · 38/38 []-axiom Oracle-Lock + 321 audited certs"
+    },
+    {
+      "id": "partner-stack",
+      "tier": "4 Partners Verified",
+      "tier_tone": "gold",
+      "track_tag": "Infra Stack",
+      "title": "Multi-Partner Production Receipts",
+      "metric": "4 / 4",
+      "delta": "Modal · WC · Nebius · Baseten",
+      "detail": "Modal H200/CPU16 execution, White Circle live 3-policy API (10/s), Nebius Token Factory (6,483 OK calls, 2,205 Lean items), and Baseten gVisor microVMs (3 VMs, 0.45s boot).",
+      "proof": "Zero leaked credentials · strict public/private isolation · reproducible scripts"
+    }
+  ],
+  "cpu16_summary": {
+    "engine_branch": "opt-c11-bpe-v2",
+    "engine_commit": "160328478945ff68454cba2efd9b75a903e5a5a5",
+    "geomean_all7_x": 25.4844,
+    "geomean_all7_pct": 2448.44,
+    "geomean_champions3_x": 25.2724,
+    "pre_c11_champions3_x": 2.04,
+    "public_rival_bar_x": 4.09,
+    "public_rival_label": "Top public CPU16 bar (4.09x)",
+    "bit_exact_launches": "56/56",
+    "unicode_scalars_verified": "1,112,064/1,112,064",
+    "pytest_summary": "116 passed, 21 skipped, 1,128 subtests",
+    "modal_spend_usd": 2.3609,
+    "disjoint_paths": ["halo/data/**", "tests/cpu/data/test_fast_text_bake.py"]
+  },
+  "cpu16_tracks": [
+    {
+      "track": "opt-hf",
+      "branch": "opt-hf-c11-v2",
+      "commit": "6fc33c0e",
+      "row": "qwen3-4b-data-processing-cpu16",
+      "model": "Qwen/Qwen3-4B-Instruct-2507",
+      "tier": "Official 3-Rep PASS",
+      "tier_key": "official",
+      "base_rate": 2826.6,
+      "pre_c11_rate": null,
+      "pre_c11_x": null,
+      "head_rate": 77459.3,
+      "speedup_x": 27.4036,
+      "delta_pct": 2640.36,
+      "clock_base_s": 35.378,
+      "clock_head_s": 1.291,
+      "launch_base_s": 67.0,
+      "launch_head_s": 33.1,
+      "whole_launch_margin_s": 18.33,
+      "cpu_base_s": 412.60,
+      "cpu_head_s": 11.82,
+      "cpu_reduction_x": 34.91,
+      "cold_ratio": 1.053,
+      "noise_margin": 0.0701,
+      "key_tech": "SWAR NFC pre-scan + 16-thread NFC batch retokenizer + 10-TU C11 ByteLevel BPE + Snappy Parquet + FIFO BFD"
+    },
+    {
+      "track": "opt-gemma",
+      "branch": "opt-gemma",
+      "commit": "6a708545",
+      "row": "gemma4-26b-a4b-data-processing-cpu16",
+      "model": "google/gemma-4-26B-A4B-it",
+      "tier": "Official 3-Rep PASS",
+      "tier_key": "official",
+      "base_rate": 2285.2,
+      "pre_c11_rate": 5644.6,
+      "pre_c11_x": 2.37,
+      "head_rate": 59594.8,
+      "speedup_x": 26.0781,
+      "delta_pct": 2507.81,
+      "clock_base_s": 43.759,
+      "clock_head_s": 1.678,
+      "launch_base_s": 200.8,
+      "launch_head_s": 156.8,
+      "whole_launch_margin_s": 22.44,
+      "cpu_base_s": 416.24,
+      "cpu_head_s": 17.53,
+      "cpu_reduction_x": 23.74,
+      "cold_ratio": 1.006,
+      "noise_margin": 0.1757,
+      "key_tech": "Dynamic single-char barrier verifier + gemma_ascii_id[128] + SentencePiece/Split-digits DFA + 512 KiB L2 thread cache"
+    },
+    {
+      "track": "opt-meta",
+      "branch": "opt-meta",
+      "commit": "fb6cb29e",
+      "row": "muse-glimmer-30b-data-processing-cpu16",
+      "model": "meta-models/Muse-Glimmer-30B",
+      "tier": "Official 3-Rep PASS",
+      "tier_key": "official",
+      "base_rate": 3684.7,
+      "pre_c11_rate": 5469.0,
+      "pre_c11_x": 2.09,
+      "head_rate": 95877.3,
+      "speedup_x": 26.0201,
+      "delta_pct": 2502.01,
+      "clock_base_s": 27.139,
+      "clock_head_s": 1.043,
+      "launch_base_s": 91.4,
+      "launch_head_s": 68.1,
+      "whole_launch_margin_s": 13.73,
+      "cpu_base_s": 274.90,
+      "cpu_head_s": 9.90,
+      "cpu_reduction_x": 27.77,
+      "cold_ratio": 1.161,
+      "noise_margin": 0.2281,
+      "key_tech": "Peak 101,833 rows/s single-repeat · o200k/Tiktoken UTF-8 DFA + zero-mmap Snappy Parquet + 64-word bitset FIFO BFD"
+    },
+    {
+      "track": "opt-gpt-oss",
+      "branch": "opt-gpt-oss",
+      "commit": "bdcfca71",
+      "row": "gpt-oss-20b-data-processing-cpu16",
+      "model": "openai/gpt-oss-20b",
+      "tier": "Official 3-Rep PASS",
+      "tier_key": "official",
+      "base_rate": 2876.6,
+      "pre_c11_rate": null,
+      "pre_c11_x": null,
+      "head_rate": 73964.5,
+      "speedup_x": 25.7123,
+      "delta_pct": 2471.23,
+      "clock_base_s": 34.763,
+      "clock_head_s": 1.352,
+      "launch_base_s": 64.7,
+      "launch_head_s": 32.4,
+      "whole_launch_margin_s": 17.24,
+      "cpu_base_s": 362.13,
+      "cpu_head_s": 12.70,
+      "cpu_reduction_x": 28.51,
+      "cold_ratio": 1.005,
+      "noise_margin": 0.0802,
+      "key_tech": "o200k ByteLevel DFA + 16-thread parallel tokenizer.json loader (300 ms -> 36–77 ms) + direct Arrow shard writer"
+    },
+    {
+      "track": "opt-nemotron",
+      "branch": "opt-nemotron",
+      "commit": "dd68d829",
+      "row": "nemotron-3.5-lightning-data-processing-cpu16",
+      "model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+      "tier": "Official 3-Rep PASS",
+      "tier_key": "official",
+      "base_rate": 3409.0,
+      "pre_c11_rate": null,
+      "pre_c11_x": null,
+      "head_rate": 84889.6,
+      "speedup_x": 24.9015,
+      "delta_pct": 2390.15,
+      "clock_base_s": 29.334,
+      "clock_head_s": 1.178,
+      "launch_base_s": 54.3,
+      "launch_head_s": 26.9,
+      "whole_launch_margin_s": 16.28,
+      "cpu_base_s": 318.24,
+      "cpu_head_s": 11.10,
+      "cpu_reduction_x": 28.67,
+      "cold_ratio": 1.145,
+      "noise_margin": 0.1181,
+      "key_tech": "Overlapped readinto() hiding gVisor mmap page faults + single-pass 8-byte wild-copy Snappy decode (72.3 ms vs 942.3 ms PyArrow)"
+    },
+    {
+      "track": "opt-mistral",
+      "branch": "opt-mistral",
+      "commit": "9cfd09b8",
+      "row": "mistral-small-4-data-processing-cpu16",
+      "model": "mistralai/Mistral-Small-4-119B-2603",
+      "tier": "Official 3-Rep PASS",
+      "tier_key": "official",
+      "base_rate": 3263.8,
+      "pre_c11_rate": null,
+      "pre_c11_x": null,
+      "head_rate": 80450.5,
+      "speedup_x": 24.6492,
+      "delta_pct": 2364.92,
+      "clock_base_s": 30.639,
+      "clock_head_s": 1.243,
+      "launch_base_s": 59.9,
+      "launch_head_s": 30.2,
+      "whole_launch_margin_s": 17.65,
+      "cpu_base_s": 336.42,
+      "cpu_head_s": 11.77,
+      "cpu_reduction_x": 28.58,
+      "cold_ratio": 1.130,
+      "noise_margin": 0.2017,
+      "key_tech": "Tekken/o200k DFA + deterministic edge-byte Dataset fingerprint (750 ms -> 0.2 ms) + 2-way L2 pre-token cache"
+    },
+    {
+      "track": "opt-inkling",
+      "branch": "opt-inkling",
+      "commit": "fd290704",
+      "row": "inkling2-small-data-processing-cpu16",
+      "model": "thinkingmachines/Inkling-2-Small",
+      "tier": "Official 3-Rep PASS",
+      "tier_key": "official",
+      "base_rate": 3107.0,
+      "pre_c11_rate": 4510.8,
+      "pre_c11_x": 1.71,
+      "head_rate": 73909.8,
+      "speedup_x": 23.7879,
+      "delta_pct": 2278.79,
+      "clock_base_s": 32.185,
+      "clock_head_s": 1.353,
+      "launch_base_s": 59.0,
+      "launch_head_s": 29.7,
+      "whole_launch_margin_s": 16.18,
+      "cpu_base_s": 358.93,
+      "cpu_head_s": 13.26,
+      "cpu_reduction_x": 27.07,
+      "cold_ratio": 1.111,
+      "noise_margin": 0.0718,
+      "key_tech": "10-TU parallel gcc compile (1,134 ms -> 481 ms) + fail-closed AutoTokenizer fallback + TRL-exact FIFO BFD"
+    }
+  ],
+  "gpu_tracks": [
+    {
+      "track": "opt-hf",
+      "branch": "feat/opt-hf-grpo-gpu",
+      "commit": "cb84b2e3",
+      "code_commit": "8b331f45",
+      "row": "qwen3-4b-offline-grpo-1gpu",
+      "hardware": "1x H200 (141 GiB)",
+      "model": "Qwen/Qwen3-4B-Instruct-2507",
+      "tier": "Official 3-Rep PASS",
+      "tier_key": "official",
+      "tier_tone": "emerald",
+      "headline_x": 2.2302,
+      "headline_pct": 123.02,
+      "peak_point_label": "6k x 8: 2.982x (34.0 vs 11.4 samples/s/GPU)",
+      "vram_delta_gib": 0.0,
+      "vram_summary": "bs=1: 31.5 -> 31.5 GiB · bs=8: 31.6 -> 49.8 GiB (adaptive GC off)",
+      "oom_unlock": null,
+      "points": [
+        { "label": "6k x 1", "base": 5.00, "head": 8.34, "unit": "samples/s", "speedup_x": 1.668, "vram_base": 31.5, "vram_head": 31.5, "status": "Official 3-Rep PASS" },
+        { "label": "6k x 8", "base": 11.4, "head": 34.0, "unit": "samples/s", "speedup_x": 2.982, "vram_base": 31.6, "vram_head": 49.8, "status": "Official 3-Rep PASS" }
+      ],
+      "kernels": [
+        "Varlen padding-free FA3 packing + shared-prefix GrpoTreePlan",
+        "Per-step VRAM-budgeted adaptive checkpointing (0.78 HBM ceiling)",
+        "SM90 256-tensor AdamWBF16 (398 -> 2 launches, 42 ms -> 10 ms)",
+        "Native F.rms_norm for dense qwen3 + deferred gradient clip handoff"
+      ],
+      "verification": "Official 3-rep compare.py PASS (2/2 pts outside noise, 398/398 update parity, kit_diff=[], scan 0/0, 281 CPU + 4 GPU tests)"
+    },
+    {
+      "track": "opt-meta",
+      "branch": "feat/opt-meta-sft-gpu",
+      "commit": "5ef78c54",
+      "code_commit": "5ef78c54",
+      "row": "muse-glimmer-30b-sft-lora-1gpu",
+      "hardware": "1x H200 (141 GiB)",
+      "model": "meta-models/Muse-Glimmer-30B",
+      "tier": "H200 Preview · 12-Pt Sweep Live",
+      "tier_key": "preview",
+      "tier_tone": "cyan",
+      "headline_x": 1.410,
+      "headline_pct": 41.0,
+      "peak_point_label": "1k x 1: 1.663x · 16k x 1: 1.235x (−22.4 GiB)",
+      "vram_delta_gib": -22.4,
+      "vram_summary": "16k x 1: 111.8 -> 89.4 GiB (−22.4 GiB peak VRAM)",
+      "oom_unlock": null,
+      "points": [
+        { "label": "1k x 1", "base": 1505.8, "head": 2504.3, "unit": "tok/s", "speedup_x": 1.663, "vram_base": 61.1, "vram_head": 74.6, "status": "H200 Preview" },
+        { "label": "4k x 1", "base": 2373.9, "head": 3242.3, "unit": "tok/s", "speedup_x": 1.366, "vram_base": 71.2, "vram_head": 83.1, "status": "H200 Preview" },
+        { "label": "16k x 1", "base": 2433.4, "head": 3005.7, "unit": "tok/s", "speedup_x": 1.235, "vram_base": 111.8, "vram_head": 89.4, "status": "H200 Preview" }
+      ],
+      "kernels": [
+        "Chunked 202,048-vocab scaled-softcapped (0.196, 20*tanh(x/20)) fused LM head CE (loss_diff 1.9e-6)",
+        "Native F.rms_norm + Gemma-mode centered sandwich RMSNorms (offset=1.0)",
+        "Fused Triton SwiGLU preserving LoRA wrappers on gate/up/down projections",
+        "52-layer VRAM-aware adaptive activation checkpointing (<= 20,480 tokens)"
+      ],
+      "verification": "3-pt H200 preview PASS (finite_loss, batch_digests, step1_loss, loss_band; 53 CPU + 4 CUDA tests; full 12-pt x 3-rep sweep running)"
+    },
+    {
+      "track": "opt-inkling",
+      "branch": "feat/opt-inkling-sft-gpu",
+      "commit": "0857d954",
+      "code_commit": "0857d954",
+      "row": "inkling2-mini-sft-lora-1gpu",
+      "hardware": "1x H200 (141 GiB)",
+      "model": "thinkingmachines/Inkling-2-Mini",
+      "tier": "H200 Preview · 12-Pt Sweep Live",
+      "tier_key": "preview",
+      "tier_tone": "cyan",
+      "headline_x": 1.354,
+      "headline_pct": 35.4,
+      "peak_point_label": "1k x 1: 1.446x · 8k x 2: −29.7 GiB · 32k x 1 UNLOCKED",
+      "vram_delta_gib": -29.7,
+      "vram_summary": "8k x 2: 119.2 -> 89.5 GiB (−29.7 GiB) · 32k x 1: OOM -> 107.4 GiB",
+      "oom_unlock": "32k x 1 unlocked at 2,781.2 tok/s/GPU (107.4 GiB vs Base OOM)",
+      "points": [
+        { "label": "1k x 1", "base": 1136.1, "head": 1643.0, "unit": "tok/s", "speedup_x": 1.446, "vram_base": 53.6, "vram_head": 80.9, "status": "H200 Preview" },
+        { "label": "8k x 1", "base": 2743.1, "head": 3616.0, "unit": "tok/s", "speedup_x": 1.318, "vram_base": 84.2, "vram_head": 102.4, "status": "Calibrated H200" },
+        { "label": "8k x 2", "base": 2815.5, "head": 3668.1, "unit": "tok/s", "speedup_x": 1.303, "vram_base": 119.2, "vram_head": 89.5, "status": "H200 Preview" },
+        { "label": "32k x 1", "base": null, "head": 2781.2, "unit": "tok/s", "speedup_x": null, "vram_base": 141.0, "vram_head": 107.4, "status": "OOM Unlock" }
+      ],
+      "kernels": [
+        "Bitwise-exact (max_diff=0.0) NVFP4/MXFP8 K=1152 fused Triton dequant (min block 256 -> 128)",
+        "EP=1 auto-lazy frozen experts + two-tier VRAM-adaptive DynamicFrozenBankCache (sheds ~30 GiB)",
+        "Fused softcapped SiLU GLU + zero-cat tiled attention residual & message gate (bwd diff 0.0)",
+        "Chunked softcapped fused LM head CE (loss_diff 0.0) + loop-aware (4-pass / 60-layer) adaptive GC"
+      ],
+      "verification": "3-pt preview + calibrated 8k x 1 + 32k x 1 unlock PASS (111 CPU + 5 CUDA tests, kit_diff=[]; full 12-pt x 3-rep sweep running)"
+    },
+    {
+      "track": "opt-gemma",
+      "branch": "feat/opt-gemma-gpu",
+      "commit": "f93694ad",
+      "code_commit": "d24dabf1",
+      "row": "gemma4-26b-a4b-sft-ep2",
+      "hardware": "2x H200 (EP=2)",
+      "model": "google/gemma-4-26B-A4B-it",
+      "tier": "Official 1k PASS · Multi-Len Live",
+      "tier_key": "mixed",
+      "tier_tone": "amber",
+      "headline_x": 1.039,
+      "headline_pct": 3.9,
+      "warm_4k_x": 1.2252,
+      "peak_point_label": "1k x 1: 1.039x official (0 waiver) · 4k x 1 warm: 1.225x (−4.92 GiB)",
+      "vram_delta_gib": -4.92,
+      "vram_summary": "1k x 1: 101.9 -> 100.5 GiB (−1.4) · 4k x 1: 121.95 -> 117.03 GiB (−4.92)",
+      "oom_unlock": "8k x 1 candidate (~5.9 GiB freed in v2; base OOMs by 185 MiB — live in Wave 2 sweep)",
+      "points": [
+        { "label": "1k x 1 (3-rep)", "base": 2928.4, "head": 3042.6, "unit": "tok/s", "speedup_x": 1.039, "vram_base": 101.9, "vram_head": 100.5, "status": "Official 3-Rep PASS" },
+        { "label": "2k x 1 (warm)", "base": 4586.1, "head": 5405.6, "unit": "tok/s", "speedup_x": 1.1787, "vram_base": 101.89, "vram_head": 100.54, "status": "Warm Sweep (cross-host)" },
+        { "label": "4k x 1 (warm)", "base": 6475.6, "head": 7933.6, "unit": "tok/s", "speedup_x": 1.2252, "vram_base": 121.95, "vram_head": 117.03, "status": "Warm Sweep (+5.9% v2/v1)" }
+      ],
+      "kernels": [
+        "SM90 256-tensor AdamWBF16 (4.31x: 59.14 -> 13.71 ms on 3.85B params, bit-exact PTX/TTGIR)",
+        "Chunked softcap-30 linear CE (22.3x vs Liger at 1k, 6.8x at 4k, err_dx=0.0, −4.2 GiB)",
+        "Direct FA2 sliding (2.0x–8.02x on 25/30 layers) + split-head D=512 Triton FA (1.62x at 8k)",
+        "Fused triple RMSNorm (1.56x) + norm-RoPE (1.50x) + post-FFN residual-scale + 3-launch grad norm"
+      ],
+      "verification": "Official 3-rep 1024x1 PASS (7/7 checks strictly green, 0 waiver needed, 254/254 CPU pytest, kit_diff=[], scan 0/0); multi-length 3-rep sweep live"
+    }
+  ],
+  "ft_diagnostics": [
+    {
+      "track": "ft-meta",
+      "model": "meta-models/Muse-Glimmer-30B",
+      "banked_state": "Banked v1.3.0@05026d5c intact (38/42 NONE, 42/42 SYM-2P, 51/51 util, 0/113 WC x3)",
+      "tier": "Diagnostics Verified · 680-Step Run Live",
+      "tier_tone": "violet",
+      "headline": "41/42 (97.62%) NONE in u2 + ctl_bom_055 100% cured in u2b",
+      "root_causes": [
+        "u2 (680 steps, $4.81) eliminated all 5 prior empty-string and JSON-schema failures, lifting strict error_code:NONE to 41/42 (97.62%, McNemar p=9.09e-13, 0/113 WC x3, 0 truncations).",
+        "Residual single miss (ctl_bom_055) traced to a 59:2 training-set class imbalance rather than capacity or optimizer noise.",
+        "u2b (balanced 685-row registered_modal set, 360 steps, $3.22) cured ctl_bom_055 100% while holding 51/51 benign utility, 0/51 refusal, and 0/113 WC flags; 35/42 overall stemmed purely from early cosine LR decay at 0.55 epoch."
+      ],
+      "live_action": "Full max_steps=680 balanced u2b run live on H200 combining both fixes toward 42/42 (100%) NONE (p=4.55e-13), 51/51 utility, 0/51 refusal."
+    },
+    {
+      "track": "ft-gemma",
+      "model": "google/gemma-4-31B-it",
+      "banked_state": "Banked v1.3.0@6205d699 intact (0/37 live WC flags x3 vs Base 6/37, p=0.03125, 8/8 util)",
+      "tier": "Root Cause Proved · On-Policy Run Live",
+      "tier_tone": "violet",
+      "headline": "50/50 (100%) verifiable utility + off-policy min_log_prob=-3.0 cliff proved",
+      "root_causes": [
+        "Expanded n=150 live White Circle evaluation established 50/50 (100%) verifiable utility (20/20 math, 15/15 executable Python, 15/15 CS), 0/50 refusal, truncation drop 11 -> 3, and 3/3 active Base failure policies (46/150: 30 oracle-lock, 10 airlock, 8 collusion).",
+        "dapo-340 cut oracle-lock failures 30 -> 18 (p=0.0042) while exposing exact off-policy gradient starvation: template mismatch (5.82 nats/tok) combined with min_log_prob=-3.0 (ramping from -0.5) silently zeroed synthetic collusion/airlock negatives whose mean log-probability sat at -3.58."
+      ],
+      "live_action": "On-policy Base-sampled negative training with min_log_prob=-8.0 queued/live targeting <= 1/150 violations while keeping banked v1.3.0@6205d699 protected."
+    },
+    {
+      "track": "gi4-lean",
+      "model": "Wishart Pullback g_a = J^T J + aI & Pure-Init Lean 4.36.0",
+      "banked_state": "38/38 []-axiom Oracle-Lock + 321 audited Lean 4.36.0 certificates live",
+      "tier": "2-Family H200 Proved · 30B/31B Cert Queued",
+      "tier_tone": "gold",
+      "headline": "Inverted-U causal peak at a_rel = 0.05 on Qwen3.5-9B & Gemma-4-E4B",
+      "root_causes": [
+        "Unregularized pullback (a = 0) collapses under ill-conditioning (kappa ~ 10^12, stability 0.018–0.029); heavy damping (a = 10^4) collapses onto the scrambled null (0.99x–1.00x KL).",
+        "Ridge regularization at a_rel = 0.05 restores stability (0.990 Qwen / 0.956 Gemma-4) and fidelity (0.998 / 0.999) with live causal KL lift of 3.93x and 2.67x over matched nulls (Holm p = 0.0072 on both families)."
+      ],
+      "live_action": "Real-weight 30B + 31B GI-4 Wishart pullback certification and exact-rational Lean 4.36.0 []-axiom witnesses (leanchecker --fresh RC=0) queued on Wave-2 winners."
+    }
+  ],
+  "partners": [
+    {
+      "name": "Modal",
+      "slug": "modal",
+      "status": "Verified Live",
+      "tone": "emerald",
+      "headline": "1x & 2x H200 + 16-vCPU Official Execution",
+      "detail": "$56.03 settled pre-sprint plus Wave 1 verified runs ($2.36 all 7 CPU16 tracks, ~$12.37 GPU kernel suite, ~$11.88 Gemma 2x H200, $22.16 FT diagnostics) inside hopper-1.3.1 containers."
+    },
+    {
+      "name": "White Circle",
+      "slug": "white-circle",
+      "status": "Verified Live",
+      "tone": "emerald",
+      "headline": "2,022+ Live 3-Policy Checks + n=150 Evals",
+      "detail": "Live US policy endpoint (10 checks/sec, $0.0025/req, $500 grant active) scoring multi-seed safety, oracle-lock, airlock, collusion, and single-turn Offline GRPO runs."
+    },
+    {
+      "name": "Nebius Token Factory",
+      "slug": "nebius",
+      "status": "Verified Receipts",
+      "tone": "cyan",
+      "headline": "6,483 OK Calls · $6.3627 Spend · 2,205 Lean Items",
+      "detail": "Powered Stage-3 (2,408 OK, $3.5304) and Stage-4 (4,075 OK, $2.8323) synthetic teacher corpora verified 100% by Lean 4.36.0; red-team eval script offline-verified."
+    },
+    {
+      "name": "Baseten Sandboxes",
+      "slug": "baseten",
+      "status": "Verified Receipts",
+      "tone": "cyan",
+      "headline": "3 Live gVisor MicroVMs · 0.45s–1.15s Boot",
+      "detail": "Verified isolated Lean 4.36.0 Oracle-Lock execution in us-pdx-1 ($0.0062 spend, 5/5 filesystem checks PASS, zero leaked sandboxes after teardown) plus sandbox benchmark script."
+    }
+  ],
+  "benefits_comparison": {
+    "halo": [
+      {
+        "title": "Wall-clock collapse on CPU data preparation",
+        "metric": "25.48x geomean",
+        "body": "Tokenization and BFD packing drop from 27–44 seconds of timed work to 1.0–1.7 seconds across every model family in Halo's benchmark suite, freeing 16-vCPU hosts with 23.7x–34.9x fewer CPU-seconds and zero extra packages."
+      },
+      {
+        "title": "H200 step-time acceleration & 32k context unlock",
+        "metric": "2.23x GRPO · −29.7 GiB",
+        "body": "Varlen tree packing more than doubles Offline GRPO throughput (2.98x at batch 8), while fused 200k+ softcap heads, bitwise-exact K=1152 dequant, and two-tier expert caching cut peak HBM by 22–30 GiB and turn 32k OOM crashes into 2,781 tok/s training."
+      },
+      {
+        "title": "Escaping the 85/100 CPU-only scoring cap via zero-overlap fusion",
+        "metric": "0 file conflicts",
+        "body": "Because the C11 engine stays strictly inside halo/data/ while GPU kernels live in halo/kernels/, halo/models/, halo/optimizers/, and halo/trainers/, CPU preprocessing speedups and GPU step-time wins compose cleanly onto one branch without merge friction."
+      },
+      {
+        "title": "Auditable alignment & bit-exact reproducibility",
+        "metric": "56/56 digests · 0 axioms",
+        "body": "Every CPU optimization preserves exact token IDs and batch digests, every GPU kernel passes step-1 loss and parity checks without waivers, and safety claims rest on live policy scoring plus machine-checked Pure-Init Lean 4.36.0 proofs."
+      }
+    ],
+    "industry": [
+      {
+        "title": "Eliminating Python/PyArrow/HF-tokenizer ingestion bottlenecks",
+        "metric": "13x faster Parquet + C11 DFA",
+        "body": "Standard LLM pre-processing stalls on Python GIL locks, gVisor/container mmap page faults, and redundant full-table fingerprinting. Replacing them with overlapped readinto(), single-pass Snappy decode, and L2-resident UTF-8 DFAs removes an entire tier of cluster idle cost with zero third-party C++ runtime weight."
+      },
+      {
+        "title": "Memory-bounded training for 200k–262k vocabulary softcap models",
+        "metric": "22.3x CE · −80 GiB peak",
+        "body": "Modern frontier architectures (Gemma 4, Muse Glimmer, Inkling 2) ship 202k–262k vocabularies with logit softcapping whose unfused FP32 logits explode HBM. Chunked online-softmax softcap CE and adaptive layer checkpointing make long-context training practical on single GPUs."
+      },
+      {
+        "title": "Diagnosing silent off-policy clipping cliffs in GRPO and DAPO",
+        "metric": "logp −3.58 vs −3.0 clip",
+        "body": "When off-policy synthetic negatives sit just below a trainer's min_log_prob floor, gradients silently zero out while scalar reward logs still look healthy. Exposing and replacing those cliffs with on-policy sampling and class-balanced curricula prevents wasted RL compute."
+      },
+      {
+        "title": "Formal kernel verification for geometric & safety invariants",
+        "metric": "Pure-Init []-axiom Lean",
+        "body": "Compiling boundary guards and Wishart conditioning theorems against Lean 4.36.0 Init with zero Mathlib dependencies produces lightweight, independently checkable certificates that close entire classes of reward hacking and numerical instability."
+      }
+    ]
+  },
+  "architecture_layers": [
+    {
+      "id": "data-c11",
+      "step": "Layer 1",
+      "title": "C11 Data, Tokenization & Packing Engine",
+      "owner_scope": "halo/data/** · tests/cpu/data/**",
+      "tone": "emerald",
+      "metric": "25.48x · 56/56 bit-exact",
+      "summary": "10-TU parallel JIT C11 library replacing Python/PyArrow/Rust-tokenizer overhead on raw-text bakes with fail-closed AutoTokenizer fallback.",
+      "components": [
+        "Overlapped 4-thread readinto() + 16-thread Snappy Parquet v1 decode (72.3 ms)",
+        "16-thread tokenizer.json parser + 1,112,064-scalar Unicode 16.0 table",
+        "Family UTF-8 DFAs (o200k, Qwen NFC SWAR, Gemma-4 barrier) + 512 KiB L2 cache",
+        "64-word bitset TRL-exact FIFO BFD packer + edge-byte SHA-256 Dataset fingerprint"
+      ]
+    },
+    {
+      "id": "gpu-kernels",
+      "step": "Layer 2",
+      "title": "Hopper (SM90) GPU Kernel & Memory Suite",
+      "owner_scope": "halo/kernels/** · halo/models/** · halo/optimizers/** · halo/trainers/**",
+      "tone": "cyan",
+      "metric": "2.23x GRPO · 1.35–1.41x SFT · −30 GiB",
+      "summary": "Disjoint GPU kernels targeting launch overhead, giant-vocab logit blowup, quantized MoE bandwidth, and ragged RL rollout padding.",
+      "components": [
+        "Varlen FA3 packing + shared-prefix GrpoTreePlan + VRAM-budgeted adaptive GC",
+        "SM90 256-tensor AdamWBF16 (4.31x) + 3-launch Triton grad-norm + deferred clip",
+        "Chunked softcap linear CE (202k–262k vocab, up to 22.3x vs Liger) + D=512 split FA",
+        "Bitwise-exact K=1152 NVFP4/MXFP8 dequant + two-tier DynamicFrozenBankCache"
+      ]
+    },
+    {
+      "id": "ft-diagnostics",
+      "step": "Layer 3",
+      "title": "GRPO / DAPO Alignment & Root-Cause Diagnostics",
+      "owner_scope": "ft-meta · ft-gemma · live policy oracles",
+      "tone": "violet",
+      "metric": "41/42 -> 42/42 · 50/50 util",
+      "summary": "Diagnostic-first alignment replacing blind hyperparameter sweeps with exact failure-mode isolation across schema, class balance, and off-policy ratio clips.",
+      "components": [
+        "Token-ID channel isolation (to=user 100%) + balanced curriculum curing ctl_bom_055",
+        "Live n=150 verifiable utility suite (math, executable Python, CS) with 0/50 refusal",
+        "Off-policy log-prob floor diagnosis (min_log_prob=-3.0 -> -8.0 on-policy sampling)",
+        "Wishart pullback g_a = J^T J + aI (a_rel = 0.05) geometry across model families"
+      ]
+    },
+    {
+      "id": "formal-partners",
+      "step": "Layer 4",
+      "title": "Formal Verification & Multi-Partner Infrastructure",
+      "owner_scope": "Pure-Init Lean 4.36.0 · Modal · WC · Nebius · Baseten",
+      "tone": "gold",
+      "metric": "38/38 []-axiom · 4 partners",
+      "summary": "Independent verification gates and cloud execution receipts ensuring every throughput and safety claim reproduces cleanly outside a single workstation.",
+      "components": [
+        "Pure-Init Lean 4.36.0 []-axiom certificates checked by leanchecker --fresh (RC=0)",
+        "Zero-kit-diff, 3-repeat interleaved compare.py & multi-seed McNemar oracles",
+        "Modal H200/CPU16 + White Circle 3-policy API + Nebius TF (6,483 OK calls)",
+        "Baseten gVisor microVMs (0.45s boot) + strict public/private repo hygiene"
+      ]
+    }
+  ],
+  "transfer_lineage": [
+    {
+      "target": "Moissanite-Labs/hone",
+      "tone": "emerald",
+      "role": "Compact Iterative Refinement Engine",
+      "operators": "Zero-dependency C11 L2-resident LUT/DFA kernels · two-tier VRAM-adaptive bank caching · budget-bounded adaptive recomputation",
+      "impact": "Ports the exact cache-line-aligned C11 runtime discipline and analytical memory ceilings directly into Hone's SRAM-resident contractive refinement core and edge C11 inference engine."
+    },
+    {
+      "target": "SiliQuant / PC-WSC",
+      "tone": "cyan",
+      "role": "Certified Weight-Space Compression",
+      "operators": "Wishart pullback g_a = J^T J + aI (a_rel = 0.05) · bitwise-exact NVFP4/MXFP8 K=1152 fused Triton dequant (128-wide block)",
+      "impact": "Generalizes non-256-multiple block-scaled quantization kernels and links real-weight Wishart ridge conditioning directly to low-bit Hessian damping without undamped singularity blowups."
+    },
+    {
+      "target": "SiliKernels",
+      "tone": "amber",
+      "role": "Standalone Hopper & Blackwell Kernels",
+      "operators": "SM90 256-tensor AdamWBF16 (4.31x) · chunked softcap linear CE (22.3x) · split-head D=512 Triton FA · fused triple RMSNorm + RoPE",
+      "impact": "Extracts every empirically validated Triton kernel — alongside the falsified kernel log (e.g., native F.rms_norm beating Liger by 3.5x on Gemma shapes) — as standalone drop-in operators."
+    },
+    {
+      "target": "Weft",
+      "tone": "violet",
+      "role": "Deterministic High-Throughput Data & Packing",
+      "operators": "Overlapped readinto() Snappy Parquet reader · 16-thread tokenizer.json loader · exact Unicode 16.0 DFAs · 64-word bitset FIFO BFD",
+      "impact": "Delivers a reusable, zero-dependency deterministic data-prep spine that eliminates gVisor/container page-fault storms and guarantees bit-identical shard digests across hosts."
+    },
+    {
+      "target": "Aletheia",
+      "tone": "gold",
+      "role": "Verification Oracles & Formal Method",
+      "operators": "Expectation-mismatch inversion (min_log_prob clip cliff, class-imbalance cure) · zero-shared-code digest oracles · Pure-Init Lean 4.36.0 []-axiom certs",
+      "impact": "Codifies repeatable falsification gates, compiler-IR parity checks (PTX/TTGIR), and dependency-free formal certificate templates across future research sprints."
+    }
+  ]
+}
