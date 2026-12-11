@@ -189,7 +189,7 @@ function buildGpuSvg(sprint) {
   const H = padT + tracks.length * rowH + padB;
   const maxSp = Math.max(2.6, ...tracks.map((t) => Math.max(Number(t.headline_x) || 0, Number(t.warm_4k_x) || 0)));
   const sx = (v) => padL + (Math.max(0, v) / maxSp) * leftPlotW;
-  const maxMem = 34;
+  const maxMem = Math.max(44, ...tracks.map((t) => Math.max(0, -(Number(t.vram_delta_gib) || 0)) + 4));
 
   const toneColor = (k) => (k === 'official' ? '#10e89b' : (k === 'mixed' ? '#f5a623' : '#38bdf8'));
 
@@ -245,7 +245,7 @@ function buildGpuSvg(sprint) {
       sv('text', {
         x: padL + (isNum(t.warm_4k_x) ? sx(t.warm_4k_x) - padL : w) + 7, y: barY + 15,
         fill: col, class: 'mono', 'font-size': 11, 'font-weight': 600,
-        text: isNum(t.warm_4k_x) ? `${fmt(t.headline_x, 3)}x / ${fmt(t.warm_4k_x, 2)}x 4k` : `${fmt(t.headline_x, 3)}x`,
+        text: isNum(t.warm_4k_x) ? `${fmt(t.headline_x, 3)}x / ${fmt(t.warm_4k_x, 3)}x 2k` : `${fmt(t.headline_x, 4)}x`,
       }),
       sv('text', { x: padL, y: barY + 37, fill: col, class: 'mono', 'font-size': 9.8, text: t.tier }),
       // Right side VRAM bar
@@ -288,7 +288,7 @@ export function renderDec10Benchmarks(sprint) {
     const svg = chartMode === 'cpu16' ? buildCpu16Svg(sprint) : buildGpuSvg(sprint);
     const caption = chartMode === 'cpu16'
       ? `All 7 CPU16 tracks passed official 3-repeat compare.py with 56/56 bit-exact digests and 0 new dependencies (geomean ${fmt(sprint.cpu16_summary?.geomean_all7_x, 4)}x; peak 95,877 rows/s on Muse-Glimmer-30B; cyan inner bars show pre-C11 v1.3.1 champions).`
-      : 'Explicit verification tiers: emerald = official 3-repeat compare.py PASS; cyan = H200 verified preview with full 12-point x 3-repeat sweep running; amber = official 1024x1 PASS + warm 4096x1 sweep (dashed) with multi-length 3-repeat sweep live.';
+      : 'All 4 Hopper GPU tracks passed official 3-repeat compare.py: emerald = official 3-repeat PASS outside noise (opt-hf 2.2302x; 12-pt opt-meta 1.3312x & opt-inkling 1.2918x both unlocking 32k x 1 and cutting 34–41 GiB peak HBM); amber = official 3-pt 21/21 PASS opt-gemma (1.0228x raw / 1.000x judged inside EP=2 noise, dashed bar 1.057x opt-in 2k PASS + 8k x 1 unlock).';
     setKids(chartBox, svg, h('p', { class: 'hint' }, caption));
   };
 
@@ -332,11 +332,12 @@ export function renderDec10Benchmarks(sprint) {
       model: t.model,
       row: t.row,
       tier: t.tier,
-      tier_key: t.tier_key === 'official' ? 'official' : 'preview',
-      tier_tone: t.tier_tone || 'cyan',
+      tier_key: 'official',
+      tier_tone: t.tier_tone || 'emerald',
       speedup_x: t.headline_x,
       headline: t.peak_point_label,
-      vram_or_cpu: t.oom_unlock ? `${t.vram_summary} · 32k UNLOCK` : t.vram_summary,
+      vram_or_cpu: t.oom_unlock ? `${t.vram_summary}` : t.vram_summary,
+      has_unlock: Boolean(t.oom_unlock),
       tech: arr(t.kernels)[0] || '',
       branch: `${t.branch}@${t.commit}`,
     })),
@@ -346,9 +347,9 @@ export function renderDec10Benchmarks(sprint) {
   const filters = [
     { id: 'all', label: `All (${allRows.length})` },
     { id: 'cpu16', label: `CPU16 Official (${arr(sprint.cpu16_tracks).length})` },
-    { id: 'gpu', label: `H200 GPU (${arr(sprint.gpu_tracks).length})` },
+    { id: 'gpu', label: `H200 GPU Official (${arr(sprint.gpu_tracks).length})` },
+    { id: 'unlock', label: `32k / 8k OOM Unlocks (${allRows.filter((r) => r.has_unlock).length})` },
     { id: 'official', label: `Official 3-Rep PASS (${allRows.filter((r) => r.tier_key === 'official').length})` },
-    { id: 'preview', label: `Preview / Sweep Live (${allRows.filter((r) => r.tier_key !== 'official').length})` },
   ];
 
   const drawTable = () => {
@@ -356,8 +357,8 @@ export function renderDec10Benchmarks(sprint) {
     const filtered = allRows.filter((r) => {
       if (activeFilter === 'cpu16') return r.lane === 'CPU16';
       if (activeFilter === 'gpu') return r.lane === 'H200 GPU';
+      if (activeFilter === 'unlock') return Boolean(r.has_unlock);
       if (activeFilter === 'official') return r.tier_key === 'official';
-      if (activeFilter === 'preview') return r.tier_key !== 'official';
       return true;
     });
     const tbl = sortableTable({

@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#06090e">
   <title>HALO ⊗ SiliStack — Verified Telemetry Showcase · Foundation-0</title>
-  <meta name="description" content="Interactive scientific telemetry for Foundation-0 HALO sprint breakthroughs: 25.48x 7-track CPU16 pure-C11 BPE/DFA/Snappy/BFD engine (56/56 bit-exact), 2.2302x official H200 opt-hf GRPO, Hopper SFT kernels with 32k OOM unlock (−29.7 GiB), root-cause FT alignment diagnostics, Wishart pullback geometry, 38/38 []-axiom Pure-Init Lean 4.36.0 proofs, and 4 verified partner integrations. Every figure renders live from data/dec10_sprint.json and data/metrics.json.">
+  <meta name="description" content="Interactive scientific telemetry for Foundation-0 HALO sprint results: 25.48x 7-track CPU16 pure-C11 BPE/DFA/Snappy/BFD engine (56/56 bit-exact), 4/4 official 3-repeat H200 GPU PASS (opt-hf 2.2302x GRPO, 12-pt opt-meta 1.3312x & opt-inkling 1.2918x with dual 32k unlocks and −34 to −41 GiB VRAM, opt-gemma 21/21 PASS + opt-in 8k unlock), promoted ft-meta v1.3.1 (41/42 NONE), ft-gemma 3-run RL phase map, real-weight 30B/31B GI-4 Wishart spectra + 21/21 []-axiom Lean 4.36.0 proofs, and 4 verified partners.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2306090e'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2310e89b' stroke-width='2'/%3E%3Cpath d='M10 10l12 12M22 10L10 22' stroke='%2310e89b' stroke-width='2'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/style.css">
   <script type="module" src="assets/js/app.js"></script>
@@ -68,7 +68,7 @@
           <p class="eyebrow"><span class="eyebrow-n">01</span>Overview · Dec-10 HALO Sprint Breakthroughs &amp; Verified Telemetry</p>
           <h1 class="display" id="h-overview">Kernel-level speed,<br><em>formally</em> fenced.</h1>
           <p class="lede" id="hero-sub">Loading model and hardware context…</p>
-          <p class="lede lede-2">Every sprint figure renders live from <code>data/dec10_sprint.json</code> (single-file Wave-2 hot-swap manifest) alongside the SHA-pinned provenance archive in <code>data/metrics.json</code>, with explicit separation between official 3-repeat passes, H200 previews, and live runs.</p>
+          <p class="lede lede-2">Every sprint figure renders live from <code>data/dec10_sprint.json</code> alongside the SHA-pinned provenance archive in <code>data/metrics.json</code>, with exact verification scope tagged on every track, alignment verdict, and formal certificate.</p>
           <div class="hero-meta" id="hero-meta"></div>
         </div>
         <div class="panel sprint-impact-panel" id="dec10-impact-strip" aria-label="Dec-10 executive impact strip"></div>
@@ -83,15 +83,15 @@
       <div class="wrap">
         <header class="section-head">
           <p class="eyebrow"><span class="eyebrow-n">01a</span>Dec-10 Sprint · Track-by-Track Benchmark Explorer</p>
-          <h2 id="h-dec10-bench"><code>25.48x</code> CPU16 geomean, Hopper GPU kernels, FT root-cause cures &amp; 4 verified partners</h2>
-          <p class="lede">Every speedup, memory delta, and alignment diagnostic carries its exact verification scope: official 3-repeat <code>compare.py PASS</code> runs sit side by side with H200 verified previews and live Wave-2 sweeps without blending tiers.</p>
+          <h2 id="h-dec10-bench"><code>25.48x</code> CPU16 geomean, <code>4/4</code> official H200 GPU PASS, promoted <code>ft-meta</code> &amp; <code>30B/31B</code> Wishart Lean cert</h2>
+          <p class="lede">All 7 CPU16 tracks and all 4 H200 GPU tracks hold official 3-repeat <code>compare.py PASS</code> receipts, paired with promoted <code>ft-meta</code> (<code>41/42</code> strict <code>NONE</code>), a 3-run <code>ft-gemma</code> RL phase map keeping banked <code>v1.3.0</code> active, real-weight <code>30B/31B</code> <code>GI-4</code> Wishart spectra bound to <code>21/21</code> <code>[]</code>-axiom Lean <code>4.36.0</code> theorems, and 4 verified partners.</p>
         </header>
 
         <div class="panel">
           <div class="panel-head">
             <div>
               <h3>Interactive speedup &amp; VRAM comparison</h3>
-              <p class="panel-sub">Switch between all 7 official CPU16 C11 tracks (vs baseline and the <code>4.09x</code> public bar) and the 4 Hopper GPU tracks with peak HBM reductions and <code>32k</code> OOM unlock.</p>
+              <p class="panel-sub">Switch between all 7 official CPU16 C11 tracks (vs baseline and the <code>4.09x</code> public bar) and all 4 official Hopper GPU tracks with up to <code>−40.7 GiB</code> peak HBM reductions and dual <code>32k</code> + opt-in <code>8k</code> OOM unlocks.</p>
             </div>
             <div class="tabs" id="dec10-chart-tabs" role="tablist" aria-label="Benchmark chart view"></div>
           </div>
@@ -112,8 +112,8 @@
         <div class="panel">
           <div class="panel-head">
             <div>
-              <h3>Fine-tuning root-cause diagnostics, Wishart geometry &amp; formal certification</h3>
-              <p class="panel-sub">Exact failure-mode isolation across schema imbalance, off-policy log-probability clipping cliffs, and real-weight pullback regularization; banked <code>v1.3.0</code> champions stay protected while Wave-2 runs finish.</p>
+              <h3>Fine-tuning verdicts, real-weight <code>30B/31B</code> Wishart geometry &amp; <code>21/21</code> Lean <code>4.36.0</code></h3>
+              <p class="panel-sub">Promoted <code>ft-meta</code> <code>v1.3.1</code> (<code>41/42</code> strict <code>NONE</code>, <code>0.704 J/tok</code>), fail-closed <code>ft-gemma</code> <code>HOLD_130</code> with the 3-run two-sided <code>min_log_prob</code> phase map, and real-weight <code>30B/31B</code> <code>GI-4</code> pullback spectra bound to <code>21/21</code> <code>Init</code>-only Lean <code>4.36.0</code> theorems.</p>
             </div>
           </div>
           <div class="ft-diag-grid" id="dec10-ft-grid"></div>
