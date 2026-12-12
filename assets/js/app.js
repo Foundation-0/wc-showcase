@@ -15,6 +15,7 @@ import {
   renderPhaseShift, renderAntiCheat, renderTripwires, renderKillGates, gateTone, renderTheorems, renderRounds,
   renderRiccati, renderP2bTable,
 } from './matrices.js';
+import { renderDec10Sprint } from './dec10_sprint.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const setKids = (el, ...kids) => {
@@ -33,6 +34,7 @@ const SHA_RE = /^[0-9a-f]{64}$/;
 
 const state = {
   data: null,
+  sprint: null,
   view: 'judge',
   cell: null,
   r3Keys: [],
@@ -3029,10 +3031,16 @@ async function boot() {
   initCopy();
   let raw;
   try {
-    const res = await fetch('./data/metrics.json', { cache: 'no-cache' });
+    const [res, sprintRes] = await Promise.all([
+      fetch('./data/metrics.json', { cache: 'no-cache' }),
+      fetch('./data/dec10_sprint.json', { cache: 'no-cache' }).catch(() => null),
+    ]);
     if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
     raw = await res.text();
     state.data = JSON.parse(raw);
+    if (sprintRes && sprintRes.ok) {
+      state.sprint = JSON.parse(await sprintRes.text());
+    }
   } catch (err) {
     showLoadError(err);
     return;
@@ -3040,6 +3048,12 @@ async function boot() {
   const d = state.data;
   const ls = $('#load-state');
   if (ls) ls.hidden = true;
+  if (state.sprint) {
+    try { renderDec10Sprint(state.sprint); } catch (err) {
+      console.error(err); // eslint-disable-line no-console
+      sectionError('renderDec10Sprint', err);
+    }
+  }
   const renderers = [renderTopbar, renderHero, renderCoEntries, renderTopologySection, renderTrack1, renderTrack2, renderScience, renderLedger, renderTeam, renderFooter];
   renderers.forEach((fn) => {
     try { fn(d); } catch (err) {
