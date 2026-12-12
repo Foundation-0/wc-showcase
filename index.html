@@ -38,7 +38,7 @@
 
   <header class="topbar" id="top">
     <div class="topbar-inner">
-      <a class="brand" href="#overview" aria-label="HALO ⊗ SiliStack — back to overview">
+      <a class="brand" href="#/" aria-label="HALO ⊗ SiliStack — back to overview">
         <span class="brand-mark" aria-hidden="true">⊗</span>
         <span class="brand-text">HALO <span class="brand-otimes">⊗</span> SiliStack</span>
       </a>
@@ -49,18 +49,16 @@
         <span class="countdown-l" id="countdown-label">to cutoff</span>
       </div>
 
-      <nav class="nav-links" id="nav-links" aria-label="Sections">
-        <a href="#overview"><span class="nav-n">01</span><span class="nav-t">Overview</span></a>
-        <a href="#dec10-benchmarks"><span class="nav-n">01a</span><span class="nav-t">Sprint</span></a>
-        <a href="#dec10-impact"><span class="nav-n">01b</span><span class="nav-t">Impact</span></a>
-        <a href="#dec10-lineage"><span class="nav-n">01c</span><span class="nav-t">Transfer</span></a>
-        <a href="#coentries"><span class="nav-n">01d</span><span class="nav-t">Co-Entries</span></a>
-        <a href="#topology"><span class="nav-n">02</span><span class="nav-t">Topology</span></a>
-        <a href="#track1"><span class="nav-n">03</span><span class="nav-t">Track 1</span></a>
-        <a href="#track2"><span class="nav-n">04</span><span class="nav-t">Track 2</span></a>
-        <a href="#science"><span class="nav-n">05</span><span class="nav-t">Science</span></a>
-        <a href="#ledger"><span class="nav-n">06</span><span class="nav-t">Ledger</span></a>
-        <a href="#team"><span class="nav-n">07</span><span class="nav-t">Team</span></a>
+      <nav class="nav-links" id="nav-links" aria-label="Pages">
+        <a href="#/" data-nav="overview">Overview</a>
+        <a href="#/sprint" data-nav="sprint">Sprint</a>
+        <a href="#/transfer" data-nav="transfer">Transfer</a>
+        <a href="#/topology" data-nav="topology">Topology</a>
+        <a href="#/track1" data-nav="track1">Track 1</a>
+        <a href="#/track2" data-nav="track2">Track 2</a>
+        <a href="#/science" data-nav="science">Science</a>
+        <a href="#/ledger" data-nav="ledger">Ledger</a>
+        <a href="#/team" data-nav="team">Team</a>
       </nav>
 
       <div class="topbar-tools">
@@ -90,7 +88,7 @@
     </div>
 
     <!-- 01 · Overview -->
-    <section class="section hero" id="overview" aria-labelledby="h-overview">
+    <section class="section hero" id="overview" data-page="overview" aria-labelledby="h-overview">
       <svg class="hero-weave" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <g>
           <path class="w1" d="M-60 150 C 140 60, 300 250, 520 160 S 900 70, 1260 190"/>
@@ -117,32 +115,30 @@
         </div>
         <div class="panel sprint-impact-panel" id="dec10-impact-strip" aria-label="Dec-10 executive impact strip"></div>
         <div class="docs-bar" id="dec10-docs-bar" aria-label="Technical and transfer playbooks"></div>
-        <div class="kpi-grid" id="kpi-grid" aria-label="Executive KPIs"></div>
-        <div class="hero-commits" id="hero-commits" aria-label="Pinned repository commits"></div>
 
         <div class="guide" aria-labelledby="h-guide">
           <h2 class="guide-title" id="h-guide">Start here · pick a reading path</h2>
           <div class="guide-grid">
-            <a class="guide-card tone-emerald" href="#dec10-benchmarks">
+            <a class="guide-card tone-emerald" href="#/sprint">
               <span class="guide-go" aria-hidden="true">↗</span>
               <span class="guide-k">5 minutes</span>
               <h3>I want the headline results</h3>
               <p>Speed-ups, memory savings and the verdicts on every track, with the evidence tier stated next to each number.</p>
-              <span class="guide-path"><span>01a Sprint</span><span>01b Impact</span></span>
+              <span class="guide-path"><span>Scorecard</span><span>Sprint</span><span>Impact</span></span>
             </a>
-            <a class="guide-card tone-cyan" href="#topology">
+            <a class="guide-card tone-cyan" href="#/topology">
               <span class="guide-go" aria-hidden="true">↗</span>
               <span class="guide-k">15 minutes</span>
               <h3>I want to see how it fits together</h3>
               <p>The operator graph, what each kernel does, and the bridges we tried and refused, each with the exact obstruction.</p>
-              <span class="guide-path"><span>02 Topology</span><span>03 Track 1</span><span>04 Track 2</span></span>
+              <span class="guide-path"><span>Topology</span><span>Track 1</span><span>Track 2</span></span>
             </a>
-            <a class="guide-card tone-violet" href="#ledger">
+            <a class="guide-card tone-violet" href="#/ledger">
               <span class="guide-go" aria-hidden="true">↗</span>
               <span class="guide-k">To verify</span>
               <h3>I want to check the claims</h3>
               <p>Every round, audit verdict, hash and Lean theorem, searchable. Click any SHA badge to open its provenance.</p>
-              <span class="guide-path"><span>05 Science</span><span>06 Ledger</span></span>
+              <span class="guide-path"><span>Science</span><span>Ledger</span><span>Commits</span></span>
             </a>
           </div>
           <p class="tone-key" aria-label="Colour key">
@@ -157,8 +153,20 @@
       </div>
     </section>
 
+    <!-- Scorecard (moved from overview) -->
+    <section class="section" id="scorecard" data-page="sprint" aria-labelledby="h-scorecard">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow"><span class="eyebrow-n">01a</span>Scorecard · every headline number</p>
+          <h2 id="h-scorecard">All results at a glance</h2>
+          <p class="lede">One card per result: the number, what it was measured against, and a button that opens the SHA-pinned receipt behind it.</p>
+        </header>
+        <div class="kpi-grid" id="kpi-grid" aria-label="Executive KPIs"></div>
+      </div>
+    </section>
+
     <!-- 01a · Dec-10 Sprint Track-by-Track Benchmark Explorer -->
-    <section class="section" id="dec10-benchmarks" aria-labelledby="h-dec10-bench">
+    <section class="section" id="dec10-benchmarks" data-page="sprint" aria-labelledby="h-dec10-bench">
       <div class="wrap">
         <header class="section-head">
           <p class="eyebrow"><span class="eyebrow-n">01a</span>Dec-10 Sprint · Track-by-Track Benchmark Explorer</p>
@@ -211,7 +219,7 @@
     </section>
 
     <!-- 01b · Benefits to HALO, Industry Impact & Architecture Interlock -->
-    <section class="section" id="dec10-impact" aria-labelledby="h-dec10-impact">
+    <section class="section" id="dec10-impact" data-page="sprint" aria-labelledby="h-dec10-impact">
       <div class="wrap">
         <header class="section-head">
           <p class="eyebrow eyebrow-cyan"><span class="eyebrow-n">01b</span>Benefits &amp; Systems Architecture</p>
@@ -254,7 +262,7 @@
     </section>
 
     <!-- 01c · Transferable Knowledge & Open-Research Lineage -->
-    <section class="section" id="dec10-lineage" aria-labelledby="h-dec10-lineage">
+    <section class="section" id="dec10-lineage" data-page="transfer" aria-labelledby="h-dec10-lineage">
       <div class="wrap">
         <header class="section-head">
           <p class="eyebrow eyebrow-violet"><span class="eyebrow-n">01c</span>Transferable Knowledge &amp; Open-Research Lineage</p>
@@ -266,7 +274,7 @@
     </section>
 
     <!-- 01d · Historical Five-Track Co-Entries & Formal Oracle-Lock -->
-    <section class="section" id="coentries" aria-labelledby="h-coentries">
+    <section class="section" id="coentries" data-page="transfer" aria-labelledby="h-coentries">
       <div class="wrap">
         <header class="section-head">
           <p class="eyebrow eyebrow-cyan"><span class="eyebrow-n">01d</span>Banked Five-Track Co-Entries · Pre-C11 &amp; v1.3.0 Provenance</p>
@@ -281,7 +289,7 @@
     </section>
 
     <!-- 02 · Topology -->
-    <section class="section" id="topology" aria-labelledby="h-topology">
+    <section class="section" id="topology" data-page="topology" aria-labelledby="h-topology">
       <div class="wrap">
         <header class="section-head">
           <p class="eyebrow"><span class="eyebrow-n">02</span>Topology</p>
@@ -319,7 +327,7 @@
     </section>
 
     <!-- 03 · Track 1 -->
-    <section class="section" id="track1" aria-labelledby="h-track1">
+    <section class="section" id="track1" data-page="track1" aria-labelledby="h-track1">
       <div class="wrap">
         <header class="section-head">
           <p class="eyebrow"><span class="eyebrow-n">03</span>Track 1 · <code>wc-opti</code> · Round-03</p>
@@ -350,7 +358,7 @@
     </section>
 
     <!-- 04 · Track 2 -->
-    <section class="section" id="track2" aria-labelledby="h-track2">
+    <section class="section" id="track2" data-page="track2" aria-labelledby="h-track2">
       <div class="wrap">
         <header class="section-head">
           <p class="eyebrow eyebrow-cyan"><span class="eyebrow-n">04</span>Track 2 · <code>wc-spec</code> · Round-03</p>
@@ -503,7 +511,7 @@
     </section>
 
     <!-- 05 · Science -->
-    <section class="section" id="science" aria-labelledby="h-science">
+    <section class="section" id="science" data-page="science" aria-labelledby="h-science">
       <div class="wrap">
         <header class="section-head">
           <p class="eyebrow eyebrow-violet"><span class="eyebrow-n">05</span>Science · <code>transverse-interp</code> &amp; <code>exact-math</code></p>
@@ -562,7 +570,7 @@
     </section>
 
     <!-- 06 · Ledger -->
-    <section class="section" id="ledger" aria-labelledby="h-ledger">
+    <section class="section" id="ledger" data-page="ledger" aria-labelledby="h-ledger">
       <div class="wrap">
         <header class="section-head">
           <p class="eyebrow"><span class="eyebrow-n">06</span>Ledger</p>
@@ -602,8 +610,20 @@
       </div>
     </section>
 
+    <section class="section" id="repo-commits" data-page="ledger" aria-labelledby="h-commits">
+      <div class="wrap">
+        <header class="section-head">
+          <p class="eyebrow"><span class="eyebrow-n">06</span>Source · pinned commits</p>
+          <h2 id="h-commits">The commits these numbers come from</h2>
+          <p class="lede">Each repository is pinned to one commit. Every figure on this site is reproducible from these exact versions.</p>
+        </header>
+        <div class="hero-commits" id="hero-commits" aria-label="Pinned repository commits"></div>
+      </div>
+    </section>
+
+
     <!-- 07 · Team -->
-    <section class="section" id="team" aria-labelledby="h-team">
+    <section class="section" id="team" data-page="team" aria-labelledby="h-team">
       <div class="wrap">
         <header class="section-head">
           <p class="eyebrow"><span class="eyebrow-n">07</span>Team</p>
@@ -632,6 +652,7 @@
         </div>
       </div>
     </section>
+    <div class="wrap"><nav class="pager" id="pager" aria-label="Page navigation" hidden></nav></div>
   </main>
 
   <footer class="footer">
@@ -644,14 +665,7 @@
             <p>Verified telemetry from the Foundation-0 sprint for the White Circle HALO competition.</p>
           </div>
         </div>
-        <nav class="footer-nav" aria-label="Footer">
-          <a href="#overview">Overview</a>
-          <a href="#dec10-benchmarks">Sprint</a>
-          <a href="#topology">Topology</a>
-          <a href="#ledger">Ledger</a>
-          <a href="#team">Team</a>
-          <a href="#top">Back to top ↑</a>
-        </nav>
+        <nav class="footer-nav" aria-label="Footer"><a href="#/">Overview</a><a href="#/sprint">Sprint</a><a href="#/topology">Topology</a><a href="#/ledger">Ledger</a><a href="#/team">Team</a><a href="#top">Back to top ↑</a></nav>
       </div>
       <div class="footer-meta" id="footer-meta"></div>
       <p class="footer-note">Static, air-gapped build: no external scripts, fonts or stylesheets. All values are rendered from <code>data/metrics.json</code> at load time.</p>

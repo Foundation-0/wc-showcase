@@ -58,3 +58,7 @@ python3 -m json.tool data/dec10_sprint.json > /dev/null
 ## Energy Efficiency Disclaimer
 
 > *"Energy readings are not guaranteed to be consistent due to uncontrollable variables (thermal state, ambient temperature, fan curve, and dynamic power limits)."*
+
+## Pages
+
+The site is one HTML file that reads as nine pages. Each `<section data-page="…">` belongs to a page and only the current page is shown. Routes are hash URLs: `#/` (overview), `#/sprint`, `#/transfer`, `#/topology`, `#/track1`, `#/track2`, `#/science`, `#/ledger`, `#/team`. Old section links such as `#topology` still work.

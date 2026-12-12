@@ -161,7 +161,11 @@ export function edgeTone(type) {
 
 /* ------------------------------------------------------------ UI atoms */
 
-export const chip = (text, tone = 'slate', extra = '') => h('span', { class: `chip tone-${tone}${extra ? ` ${extra}` : ''}` }, text);
+/* Short chips stay on one line; long ones wrap inside their box instead of spilling out. */
+export const chip = (text, tone = 'slate', extra = '') => {
+  const long = String(text ?? '').length > 16;
+  return h('span', { class: `chip tone-${tone}${extra ? ` ${extra}` : ''}${long ? ' is-wrap' : ''}` }, text);
+};
 
 export function stat(label, value, { sub, tone = 'slate', team = false, title } = {}) {
   return h('div', { class: `stat tone-${tone}${team ? ' team-only' : ''}`, title: title || null },
