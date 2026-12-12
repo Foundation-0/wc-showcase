@@ -109,6 +109,17 @@
           <p class="eyebrow"><span class="eyebrow-n">01</span>Overview · Dec-10 HALO Sprint Breakthroughs &amp; Verified Telemetry</p>
           <span class="halo-badge mono" id="halo-badge">halo@…</span>
           <h1 class="display" id="h-overview">Kernel-level speed,<br><em>formally</em> fenced.</h1>
+          <section class="findings" aria-labelledby="h-findings">
+            <h2 class="findings-title" id="h-findings">What we found</h2>
+            <ol class="findings-list">
+              <li><span class="f-num">2.37×</span><span class="f-body"><strong>Three optimised models are verified faster</strong> than before: opt-gemma 2.37×, opt-meta 2.09×, opt-inkling 1.71×.</span><a class="f-link" href="#/sprint">Sprint results →</a></li>
+              <li><span class="f-num">25.48×</span><span class="f-body"><strong>Seven CPU kernels average 25.48× faster</strong> (geometric mean), each confirmed by three official repeat runs.</span><a class="f-link" href="#/sprint">Scorecard →</a></li>
+              <li><span class="f-num">−40.7 GiB</span><span class="f-body"><strong>GPU fine-tuning uses 40.7 GiB less memory</strong> and runs 1.29–1.33× faster on H200 cards; the official 12-point check passes.</span><a class="f-link" href="#/transfer">How it transfers →</a></li>
+              <li><span class="f-num">41/42</span><span class="f-body"><strong>One fine-tuned model is promoted, one is held back.</strong> ft-meta passes 41 of 42 strict checks; ft-gemma is held back (fail-closed).</span><a class="f-link" href="#/track2">Track 2 →</a></li>
+              <li><span class="f-num">59</span><span class="f-body"><strong>Proofs are machine-checked.</strong> 38 oracle-lock proofs and 21 further certificates verify in Lean 4.36.0.</span><a class="f-link" href="#/science">Science →</a></li>
+              <li><span class="f-num">41</span><span class="f-body"><strong>Every claim can be traced.</strong> 41 sources are hash-pinned; each round, verdict and theorem is searchable.</span><a class="f-link" href="#/ledger">Ledger →</a></li>
+            </ol>
+          </section>
           <p class="lede" id="hero-sub">Loading model and hardware context…</p>
           <p class="lede lede-2">Every sprint figure renders live from <code>data/dec10_sprint.json</code> alongside the SHA-pinned provenance archive in <code>data/metrics.json</code>, with exact verification scope tagged on every track, alignment verdict, and formal certificate.</p>
           <div class="hero-meta" id="hero-meta"></div>
@@ -143,11 +154,9 @@
           </div>
           <p class="tone-key" aria-label="Colour key">
             <span class="tone-emerald"><i></i>verified / pass</span>
-            <span class="tone-cyan"><i></i>information / ft lane</span>
             <span class="tone-amber"><i></i>caveat or disclosure</span>
             <span class="tone-crimson"><i></i>wall / fail-closed</span>
-            <span class="tone-violet"><i></i>science</span>
-            <span class="tone-gold"><i></i>exact math</span>
+            <span class="tone-cyan"><i></i>information / ft lane</span>
           </p>
         </div>
       </div>
