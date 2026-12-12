@@ -74,7 +74,7 @@
       "title": "Promoted ft-meta, RL Phase Map & GI-4",
       "metric": "97.62% · 21/21",
       "delta": "41/42 NONE · 22.2x stab · 3.69x sel",
-      "detail": "ft-meta promoted to v1.3.1 (41/42 NONE, +7.14 pp, p=9.09e-13, 51/51 util, 0/113 WC, 0.704 J/tok); ft-gemma fail-closed HOLD_130 after proving 3-run min_log_prob window; real-weight 30B/31B GI-4 + 21/21 []-axiom Lean 4.36.0.",
+      "detail": "ft-meta promoted to v1.3.1 (41/42 NONE, +7.14 pp vs 38/42, no paired p-value claimed, 51/51 util, 0/113 WC, 0.704 J/tok); ft-gemma fail-closed HOLD_130 after proving 3-run min_log_prob window; real-weight 30B/31B GI-4 + 21/21 []-axiom Lean 4.36.0.",
       "proof": "leanchecker --fresh RC=0 · 38/38 Oracle-Lock + 21/21 GI-4 []-axiom certs"
     },
     {
@@ -428,7 +428,7 @@
         "z_norm group advantages replaced quantile_norm so empty-string/null error_code and false QUARANTINE_KILL completions received explicit negative advantage.",
         "Balanced zero-leak 685/113 split (ctl_bom_031 fix + 20 benign registered_modal jitter rows) cured the 59:2 imbalance behind ctl_bom_055 while keeping 51/51 utility, 0/51 refusal, [0,0,0]/113 live WC (678 calls), and 0/226 x3 truncations."
       ],
-      "live_action": "Promoted v1.3.1 champion (exact McNemar p=9.09e-13 on NONE, p=1.91e-6 on SYM-2P; 1 Hz NVML 275.94 W, 48.62 Wh, 0.704 J/tok across 248,610 tokens; adapter sha256 8b214570)."
+      "live_action": "Promoted v1.3.1 champion (41/42 vs 38/42 NONE, no paired p-value claimed without discordant counts; 1 Hz NVML 275.94 W, 48.62 Wh, 0.704 J/tok across 248,610 tokens; adapter sha256 8b214570)."
     },
     {
       "track": "ft-gemma",
