@@ -2970,6 +2970,187 @@ async function digestServed(raw) {
   }
 }
 
+
+/* ============================================================ pages */
+/* The document is one file, but it reads as a set of pages. Each <section data-page="x">
+   belongs to a page; only the current page is shown. Routes look like #/sprint.
+   Old-style links to a section id (#topology) still work: they open that section's page
+   and scroll to it. */
+
+const PAGES = [
+  { id: 'overview', path: '', title: 'Overview' },
+  { id: 'sprint', path: 'sprint', title: 'Sprint results' },
+  { id: 'transfer', path: 'transfer', title: 'Transfer & co-entries' },
+  { id: 'topology', path: 'topology', title: 'Topology' },
+  { id: 'track1', path: 'track1', title: 'Track 1' },
+  { id: 'track2', path: 'track2', title: 'Track 2' },
+  { id: 'science', path: 'science', title: 'Science' },
+  { id: 'ledger', path: 'ledger', title: 'Ledger' },
+  { id: 'team', path: 'team', title: 'Team' },
+];
+const BASE_TITLE = document.title;
+let currentPage = null;
+
+function resolveRoute() {
+  const raw = decodeURIComponent(location.hash.replace(/^#/, ''));
+  if (raw.startsWith('/')) {
+    const path = raw.slice(1).replace(/\/+$/, '');
+    const pg = PAGES.find((p) => p.path === path);
+    return { page: (pg || PAGES[0]).id, anchor: null };
+  }
+  if (raw && raw !== 'top') {
+    const el = document.getElementById(raw);
+    const host = el && el.closest('[data-page]');
+    if (host) return { page: host.getAttribute('data-page'), anchor: raw };
+  }
+  return { page: raw === 'top' && currentPage ? currentPage : 'overview', anchor: null };
+}
+
+function renderPager(pageId) {
+  const el = $('#pager');
+  if (!el) return;
+  const i = PAGES.findIndex((p) => p.id === pageId);
+  const prev = PAGES[i - 1];
+  const next = PAGES[i + 1];
+  el.replaceChildren();
+  const link = (p, dir) => h('a', { class: `pager-link pager-${dir}`, href: `#/${p.path}` },
+    h('span', { class: 'pager-k' }, dir === 'prev' ? '← Previous' : 'Next →'),
+    h('span', { class: 'pager-t' }, p.title));
+  if (prev) el.append(link(prev, 'prev')); else el.append(h('span'));
+  if (next) el.append(link(next, 'next'));
+  el.hidden = false;
+}
+
+function renderSubnav(pageId) {
+  document.querySelectorAll('.subnav').forEach((n) => n.remove());
+  const secs = [...document.querySelectorAll(`main section[data-page="${pageId}"]`)];
+  if (secs.length < 2) return;
+  const nav = h('nav', { class: 'subnav', 'aria-label': 'On this page' },
+    h('span', { class: 'subnav-k' }, 'On this page'),
+    ...secs.map((s) => {
+      const t = s.querySelector('.section-head h2')?.textContent || s.id;
+      return h('a', { href: `#${s.id}` }, t.length > 46 ? `${t.slice(0, 44)}…` : t);
+    }));
+  secs[0].parentElement.insertBefore(nav, secs[0]);
+}
+
+function showPage(pageId, anchor, instant) {
+  const changed = pageId !== currentPage;
+  document.querySelectorAll('main [data-page]').forEach((s) => { s.hidden = s.getAttribute('data-page') !== pageId; });
+  if (changed) {
+    currentPage = pageId;
+    document.body.setAttribute('data-page', pageId);
+    document.querySelectorAll('.nav-links a[data-nav]').forEach((a) => {
+      if (a.getAttribute('data-nav') === pageId) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    const pg = PAGES.find((p) => p.id === pageId);
+    document.title = pageId === 'overview' ? BASE_TITLE : `${pg.title} · ${BASE_TITLE}`;
+    renderPager(pageId);
+    renderSubnav(pageId);
+    $('.topbar')?.classList.remove('is-menu-open');
+    $('#nav-toggle')?.setAttribute('aria-expanded', 'false');
+  }
+  const behavior = REDUCED_MOTION || instant ? 'auto' : 'smooth';
+  const target = anchor && document.getElementById(anchor);
+  if (target) {
+    requestAnimationFrame(() => target.scrollIntoView({ behavior, block: 'start' }));
+  } else if (changed || !anchor) {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+}
+
+
+/* ============================================================ bullets */
+/* Long descriptive strings in the data arrive as one run-on line, e.g.
+   "+137% on gemma4 (Halo 1.3.1, 3 repeats); 80.0 -> 52.1 s launch; 8/8 bit-exact".
+   Rather than show a wall of text, split such a block into separate points at its
+   natural joints: semicolons, then " + ", then sentence ends, then (for long
+   lists of facts) commas. Separators inside (...) or [...] never split.
+   The text itself is not changed, only where the line breaks go. */
+
+const INLINE_TAGS = new Set(['CODE', 'EM', 'STRONG', 'B', 'I', 'A', 'SPAN', 'SMALL', 'SUB', 'SUP', 'BR']);
+const BULLET_SKIP = '.lede, .section-head, .callout, .disclaimer, .note, .hint, .chip, .meta, button, svg, .tip, .guide, figcaption, caption, .panel-sub, .kpi-label, .kpi-foot, .kpi-sha, .pts, .sr-only, .drawer, .tone-key, .footer, .brand, .eyebrow, .halo-badge, .doc-pill-t, h1, h2, h3, h4, code, pre, .bk-note, .countdown';
+
+function splitPoints(el, sepRe) {
+  // walk child nodes; split at separators found in text nodes while bracket depth is 0
+  const groups = [[]];
+  let depth = 0;
+  const cur = () => groups[groups.length - 1];
+  el.childNodes.forEach((n) => {
+    if (n.nodeType !== 3) { cur().push(n.cloneNode(true)); return; }
+    const t = n.textContent;
+    let buf = '';
+    for (let i = 0; i < t.length; i += 1) {
+      const c = t[i];
+      if (c === '(' || c === '[') depth += 1;
+      else if ((c === ')' || c === ']') && depth > 0) depth -= 1;
+      const rest = t.slice(i);
+      const m = depth === 0 && c !== '(' && c !== '[' ? rest.match(sepRe) : null;
+      if (m && m.index === 0) {
+        if (buf) { cur().push(document.createTextNode(buf)); buf = ''; }
+        if (m[0][0] === '.') buf += '.';
+        if (buf) { cur().push(document.createTextNode(buf)); buf = ''; }
+        groups.push([]);
+        i += m[0].length - 1;
+      } else buf += c;
+    }
+    if (buf) cur().push(document.createTextNode(buf));
+  });
+  return groups.filter((g) => g.some((n) => (n.textContent || '').trim()));
+}
+
+function bulletize(el) {
+  if (el.dataset.pts) return;
+  const len = (el.textContent || '').trim().length;
+  if (len < 100) return;
+  if (!([...el.children].every((c) => INLINE_TAGS.has(c.tagName)))) return;
+  if (el.matches(BULLET_SKIP) || el.closest(BULLET_SKIP.replace(/, h1.*$/, ''))) return;
+  const tries = [/^;\s+/, /^\s\+\s(?=\S)/, /^\.\s+(?=[A-Z0-9])/, len > 150 ? /^,\s+(?=[A-Za-z0-9+\-−])/ : null].filter(Boolean);
+  for (const re of tries) {
+    const groups = splitPoints(el, re);
+    const ok = groups.length >= 2 && (re.source.startsWith('^,') ? groups.length >= 3 : true)
+      && groups.every((g) => g.map((n) => n.textContent).join('').trim().length >= 6);
+    if (!ok) continue;
+    const ul = document.createElement('ul');
+    ul.className = 'pts';
+    groups.forEach((g) => {
+      const li = document.createElement('li');
+      g.forEach((n) => li.append(n));
+      ul.append(li);
+    });
+    el.dataset.pts = '1';
+    el.replaceChildren(ul);
+    return;
+  }
+  el.dataset.pts = '0';
+}
+
+function bulletizeAll() {
+  document.querySelectorAll('main p, main td, main li, main .meta-v, main .kpi-sub, main .impact-detail, main .disc, main dd, main div:not([class*="grid"]):not(.panel):not(.kpi):not(.tbl-wrap)')
+    .forEach((el) => { if (!el.dataset.pts && !el.closest('.pts')) bulletize(el); });
+}
+
+/* Safety net: any long chip, however it was built, wraps inside its box instead of spilling out. */
+function wrapLongChips() {
+  bulletizeAll();
+  document.querySelectorAll('main .chip:not(.is-wrap)').forEach((c) => {
+    if ((c.textContent || '').length > 16) c.classList.add('is-wrap');
+  });
+}
+
+function initRouter() {
+  wrapLongChips();
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; wrapLongChips(); });
+  }).observe($('#main'), { childList: true, subtree: true });
+  const go = (instant) => { const r = resolveRoute(); showPage(r.page, r.anchor, instant); };
+  window.addEventListener('hashchange', () => go(false));
+  go(true);
+}
+
 /* ======================================================= scroll spy */
 
 function initScrollSpy() {
@@ -3152,7 +3333,7 @@ async function boot() {
     }
   });
   document.body.classList.add('is-ready');
-  initScrollSpy();
+  initRouter();
   initReveal();
   digestServed(raw);
 }
