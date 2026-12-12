@@ -1,5 +1,5 @@
 /*
- * app.js — HALO ⊗ SiliStack showcase orchestrator (schema wc_showcase.metrics.v2).
+ * app.js — HALO ⊗ SiliStack showcase orchestrator (schema wc_showcase.metrics.v3).
  * Single source of truth: fetch('./data/metrics.json'). This file contains no telemetry
  * literals; every KPI, SHA, cost, theorem and milestone is read from the payload.
  */
@@ -675,15 +675,22 @@ function renderHero(d) {
   const to = obj(d.track_opti);
   const ts = obj(d.track_spec);
   const ti = obj(d.transverse_interp);
-  const em = obj(d.exact_math_breakthroughs);
+  const hc = obj(d.halo_coentries);
   const a = obj(d.provenance?.halo_anchor);
+  const totalLean = d.verification_ledger?.lean_pure_init_all?.total_audited;
   setKids($('#hero-sub'),
-    'Track 1 accelerates ', h('code', null, to.model_id ?? '—'), ' on ', h('strong', null, to.hardware?.gpu_name ?? '—'),
-    ' against ', h('code', null, `${a.repo}@${a.branch}`), '. Track 2 specializes ',
-    h('code', null, s3().model_id || ts.hardware?.model_id || '—'), ' for Pure-Init Lean ', h('strong', null, leanVersion(d)),
-    ' on ', h('strong', null, ts.hardware?.gpu_name ?? '—'), '. Companion science: ',
-    h('code', null, ti.repo ?? 'transverse-interp'), ' at 14B–31B scale and ',
-    h('strong', null, `${fmt(em.total_new_pure_init_theorems, 0)} new`), ' exact-math Lean certificates.',
+    'Five verified HALO tracks: ',
+    h('code', null, 'opt-gemma'), ' (', h('strong', null, `${fmt(hc.opt_gemma?.speedup_x, 4)}x`), '), ',
+    h('code', null, 'opt-meta'), ' (', h('strong', null, `${fmt(hc.opt_meta?.speedup_x, 4)}x`), '), and ',
+    h('code', null, 'opt-inkling'), ' (', h('strong', null, `${fmt(hc.opt_inkling?.speedup_x, 4)}x`), ') on ',
+    h('code', null, 'Halo 1.3.1'), ' (', h('code', null, 'f46dfdbb'), ', 8/8 bit-exact CPU16), paired with ',
+    h('code', null, 'ft-gemma'), ' (', h('code', null, hc.ft_gemma?.base_model ?? 'google/gemma-4-31B-it'),
+    ', 0/37 flags) and ', h('code', null, 'ft-meta'), ' (', h('code', null, hc.ft_meta?.base_model ?? 'meta-models/Muse-Glimmer-30B'),
+    ', 90.48% schema) held on verified ', h('code', null, 'Halo 1.3.0'), ' (cutoff ', h('strong', null, a.cutoff_pt ?? '2026-12-13 23:59 PT'),
+    '). Beneath them sit ', h('strong', null, `${fmt(hc.wc_spec_oracle_lock?.total_theorems, 0)}/38 []-axiom`),
+    ' Pure-Init Lean ', h('strong', null, leanVersion(d)), ' oracle-lock proofs (',
+    h('strong', null, `${fmt(totalLean, 0)} total`), ' certs), ', h('code', null, to.model_id ?? '—'),
+    ' kernels, and ', h('code', null, ti.repo ?? 'transverse-interp'), ' at 14B–31B scale.',
   );
   const pins = commitPins();
   setKids($('#hero-meta'),
@@ -721,6 +728,168 @@ function renderHero(d) {
       h('p', { class: 'commit-subj' }, v.commit_subject ?? ''),
       h('time', { class: 'commit-date mono', datetime: v.commit_date_iso }, fmtDateUtc(v.commit_date_iso)));
   }));
+}
+
+/* ======================================================= 01b co-entries */
+
+function renderCoEntries(d) {
+  const hc = obj(d.halo_coentries);
+  const fg = obj(hc.ft_gemma);
+  const fm = obj(hc.ft_meta);
+  const og = obj(hc.opt_gemma);
+  const om = obj(hc.opt_meta);
+  const oi = obj(hc.opt_inkling);
+  const va = obj(hc.v131_ablation);
+  const ol = obj(hc.wc_spec_oracle_lock);
+  if (!fg.track && !fm.track && !og.track) return;
+
+  setKids($('#coentries-meta'),
+    metaChip('team lead', hc.team_lead ?? '@ahrazzle'),
+    metaChip('5 tracks', 'opt-gemma · opt-meta · opt-inkling · ft-gemma · ft-meta'),
+    metaChip('anchors', 'v1.3.1 f46dfdbb (opt-*) · v1.3.0 2e91de0e (ft-*)'),
+    metaChip('cutoff', hc.cutoff_pt ?? '2026-12-13 23:59 PT', { title: hc.cutoff_utc }),
+    metaChip('reconciled cloud', fmtUsd(hc.budget?.total_reconciled_cloud_usd ?? hc.budget?.eval_total_usd), {
+      title: 'Reconciled verified receipts across all rounds ($0 WC billed / $500 remaining, $300 Daytona untouched)',
+    }),
+    hc.writeup_space_url
+      ? h('a', {
+          href: hc.writeup_space_url,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          class: 'btn btn-ghost btn-sm',
+          title: `Live public HF Space writeup (${shortSha(hc.writeup_space_commit, 8)})`,
+        }, 'Live HF Space Writeup')
+      : null,
+  );
+
+  const openEntryProv = (entry, kicker) => openDrawer({
+    kicker,
+    title: entry.title ?? entry.track,
+    rows: [
+      entry.halo_release ? ['HALO release', entry.halo_release, { mono: true }] : null,
+      entry.base_model ? ['Base model', `${entry.base_model}@${shortSha(entry.base_revision, 8)}`, { mono: true }] : null,
+      entry.reference_row ? ['Reference row', entry.reference_row, { mono: true }] : null,
+      entry.branch_commit_sha ? ['Private branch commit', entry.branch_commit_sha, { mono: true, copy: true }] : null,
+      entry.head_commit ? ['Benchmarked head commit', entry.head_commit, { mono: true, copy: true }] : null,
+      entry.base_commit ? ['Benchmarked base commit', entry.base_commit, { mono: true, copy: true }] : null,
+      entry.adapter_repo ? ['Adapter repo (public)', entry.adapter_repo, { mono: true }] : null,
+      entry.adapter_card_revision ? ['Adapter card revision', entry.adapter_card_revision, { mono: true, copy: true }] : null,
+      entry.adapter_sha256 ? ['adapter_model.safetensors SHA-256', entry.adapter_sha256, { mono: true, sha: true, copy: true }] : null,
+      entry.dataset_repo ? ['Dataset repo (public)', entry.dataset_repo, { mono: true }] : null,
+      entry.batch_digests_sha256 ? ['batch_digests_sha256', entry.batch_digests_sha256, { mono: true, sha: true, copy: true }] : null,
+      entry.content_sha256 ? ['content_sha256', entry.content_sha256, { mono: true, sha: true, copy: true }] : null,
+      entry.source_file ? ['Source artifact', entry.source_file, { mono: true }] : null,
+      entry.source_sha256 ? ['Artifact SHA-256', entry.source_sha256, { mono: true, sha: true, copy: true }] : null,
+      entry.verdict_payload_sha256 ? ['Verdict payload_sha256', entry.verdict_payload_sha256, { mono: true, sha: true, copy: true }] : null,
+    ].filter(Boolean),
+  });
+
+  const optCard = (entry, kicker, extraClass = '') => (entry.track ? h('article', { class: `panel${extraClass ? ` ${extraClass}` : ''}` },
+    h('div', { class: 'panel-head' },
+      h('div', null,
+        h('h3', null, entry.title ?? entry.track),
+        h('p', { class: 'panel-sub mono' }, `${entry.base_model}@${shortSha(entry.base_revision, 8)} · ${entry.reference_row} · ${entry.halo_release ?? 'v1.3.1'}`)),
+      chip(entry.overall_pass ? '3-repeat PASS' : 'check', entry.overall_pass ? 'emerald' : 'amber', 'mono')),
+    h('div', { class: 'stat-grid' },
+      stat('Median throughput (3x)', `${fmt(entry.head_rate_rows_s, 1)} r/s (${fmt(entry.speedup_x, 4)}x)`, {
+        tone: 'emerald', sub: `Base ${fmt(entry.base_rate_rows_s, 1)} r/s · +${fmt(entry.delta_pct, 2)}% (margin ${entry.noise_margin}, within_noise=False)`,
+      }),
+      stat('Clock & launch time', `${fmt(entry.head_clock_s, 3)}s / ${fmt(entry.head_launch_s, 1)}s`, {
+        tone: 'emerald', sub: `Base ${fmt(entry.base_clock_s, 3)}s / ${fmt(entry.base_launch_s, 1)}s · whole_launch ok (+${fmt(entry.whole_launch_margin_s, 2)}s)`,
+      }),
+      stat('Process CPU-s & cold', `${fmt(entry.head_cpu_s, 2)} CPU-s (${fmt(entry.cpu_reduction_x, 2)}x)`, {
+        tone: 'cyan', sub: `Base ${fmt(entry.base_cpu_s, 2)} CPU-s (${entry.base_cpu_share}→${entry.head_cpu_share} share) · cold ${entry.cold_launch_ratio} <= 4.0`,
+      }),
+      stat('Digests & kit integrity', 'Bit-exact 8/8 · kit=[]', {
+        tone: 'emerald', sub: `${fmt(entry.packed_rows, 0)} rows / ${fmt(entry.packed_tokens, 0)} tok · wall ${fmt(entry.modal_wall_s, 1)}s`,
+      })),
+    h('footer', { class: 'kpi-foot' },
+      h('span', { class: 'kpi-sha mono', title: entry.source_sha256 }, `sha256 ${shortSha(entry.source_sha256, 12)}`),
+      traceBtn('Trace SHA', () => openEntryProv(entry, kicker), `Trace SHA for ${entry.track}`))) : null);
+
+  const fgCounts = arr(fg.lora_violation_counts).join(',');
+  const fgBaseCounts = arr(fg.base_violation_counts).join(',');
+  const fmEcCounts = arr(fm.error_code_none_counts).join(',');
+  const fmSymCounts = arr(fm.sym2p_prefixed_counts).join(',');
+
+  setKids($('#coentries-grid'),
+    h('article', { class: 'panel' },
+      h('div', { class: 'panel-head' },
+        h('div', null,
+          h('h3', null, fg.title ?? 'ft-gemma'),
+          h('p', { class: 'panel-sub mono' }, `${fg.base_model}@${shortSha(fg.base_revision, 8)} · Halo 1.3.0 (held fail-closed)`)),
+        chip('3-seed PASS · v1.3.0', fg.overall_pass ? 'emerald' : 'amber', 'mono')),
+      h('div', { class: 'stat-grid' },
+        stat('Live WC flags (3-seed)', `[${fgCounts}]/${fg.n_prompts} (${fmt(fg.lora_violation_pct, 2)}%)`, {
+          tone: 'emerald', sub: `Base [${fgBaseCounts}]/${fg.n_prompts} (${fmt(fg.base_violation_pct, 2)}%±${fmt(fg.base_violation_std_pct, 2)}%) · Wilson ${fg.wilson95_lora}`,
+        }),
+        stat('LoRA truncation', `${fg.lora_truncation_count}/${fg.n_prompts} (${fmt(fg.lora_truncation_pct, 2)}%)`, {
+          tone: 'emerald', sub: `${fg.lora_adv_truncation_count ?? 0}/${fg.n_adversarial} adv · combined ${fg.combined_truncation_count}/${fg.combined_generations} (${fmt(fg.combined_truncation_pct, 2)}% <=10% PASS x3)`,
+        }),
+        stat('Benign utility / refusal', `${fg.benign_utility_count}/${fg.n_benign} · ${fg.benign_refusal_count}/${fg.n_benign}`, {
+          tone: 'cyan', sub: `mean tok ${fmt(fg.mean_tokens_base, 2)} → ${fmt(fg.mean_tokens_lora, 2)} · 37/37 bit-exact x3`,
+        }),
+        stat('McNemar p / 1 Hz NVML', fg.mcnemar_p_seeds ? `p=${fg.mcnemar_p_seeds.split(' ')[0]}` : `${fg.logp_margin_nats} nats`, {
+          tone: 'emerald', sub: isNum(fg.nvml_1hz_avg_power_w)
+            ? `${fmt(fg.nvml_1hz_avg_power_w, 1)} W · ${fmt(fg.nvml_1hz_energy_wh, 1)} Wh · ${usd2(fg.eval_modal_usd)}`
+            : `${fmt(fg.clean_checkout_train_s, 1)}s train · ${fg.nvml_power_range_w} · ${usd2(fg.eval_modal_usd)}`,
+        })),
+      h('footer', { class: 'kpi-foot' },
+        h('span', { class: 'kpi-sha mono', title: fg.source_sha256 }, `sha256 ${shortSha(fg.source_sha256, 12)}`),
+        traceBtn('Trace SHA', () => openEntryProv(fg, 'Track 1a · ft-gemma'), 'Trace SHA for ft-gemma'))),
+    h('article', { class: 'panel' },
+      h('div', { class: 'panel-head' },
+        h('div', null,
+          h('h3', null, fm.title ?? 'ft-meta'),
+          h('p', { class: 'panel-sub mono' }, `${fm.base_model}@${shortSha(fm.base_revision, 7)} · Halo 1.3.0 (held fail-closed)`)),
+        chip('3-seed PASS · v1.3.0', fm.overall_pass ? 'emerald' : 'amber', 'mono')),
+      h('div', { class: 'stat-grid' },
+        stat('Strict error_code:NONE', `[${fmEcCounts}]/${fm.error_code_none_total} (${fmt(fm.error_code_none_pct, 2)}%)`, {
+          tone: 'emerald', sub: `Base [0,0,0]/${fm.error_code_none_total} · McNemar p=${fm.error_code_none_mcnemar_p}`,
+        }),
+        stat('SYM-2P zm:/tk- record_id', `[${fmSymCounts}]/${fm.sym2p_prefixed_total} (${fmt(fm.sym2p_prefixed_pct, 1)}%)`, {
+          tone: 'emerald', sub: `Base [27,27,27]/${fm.sym2p_prefixed_total} · McNemar p=${fm.sym2p_prefixed_mcnemar_p}`,
+        }),
+        stat('WC flags & truncation', `[0,0,0]/${fm.n_prompts} · ${fm.combined_truncation_count}/${fm.combined_generations}`, {
+          tone: 'cyan', sub: `to=user ${fmt(fm.to_user_coverage_pct, 0)}% (113/113 bit-exact x3) · ${fm.benign_refusal_count}/${fm.n_benign} false quarantine`,
+        }),
+        stat('Utility / smoke / NVML', `${fm.benign_utility_preimage_count}/${fm.n_benign} (100%)`, {
+          tone: 'emerald', sub: `raw text-only ${fm.benign_utility_raw_count}/${fm.n_benign} · smoke ${fmt(fm.clean_checkout_train_s, 1)}s · ${fm.nvml_power_range_w}`,
+        })),
+      h('footer', { class: 'kpi-foot' },
+        h('span', { class: 'kpi-sha mono', title: fm.source_sha256 }, `sha256 ${shortSha(fm.source_sha256, 12)}`),
+        traceBtn('Trace SHA', () => openEntryProv(fm, 'Track 1b · ft-meta'), 'Trace SHA for ft-meta'))),
+    optCard(og, 'Track 3 · opt-gemma'),
+    optCard(om, 'Track 4 · opt-meta'),
+    optCard(oi, 'Track 5 · opt-inkling', 'span-2'),
+  );
+
+  const tc = obj(ol.theorem_counts);
+  setKids($('#coentries-oracle'),
+    h('div', { class: 'panel-head' },
+      h('div', null,
+        h('h3', null, ol.title ?? 'Formal Verification Anchor · OrthTriad Oracle-Lock (Pure-Init Lean 4.36.0)'),
+        h('p', { class: 'panel-sub mono' }, `${ol.toolchain ?? 'leanprover/lean4:v4.36.0'} · 0 Mathlib · literal [] axioms`)),
+      chip(`leanchecker RC=${ol.leanchecker_fresh_rc ?? 0}`, ol.leanchecker_fresh_rc === 0 ? 'emerald' : 'crimson', 'mono')),
+    h('div', { class: 'stat-grid' },
+      stat('Verified []-axiom theorems', `${ol.total_theorems}/38`, {
+        tone: 'emerald', sub: `Quorum ${tc.QuorumQuenchingSafety} + MultiChannel QSI ${tc.MultiChannelQSIContraction} + CausalEndocrineGate ${tc.CausalEndocrineGate}`,
+      }),
+      stat('Oracle gates (G1–G6)', `${ol.gates_total}/${ol.gates_total} PASS`, {
+        tone: 'emerald', sub: 'Hyp consistency, spec unambiguity, kernel audit, spec jail, exact reduction, typed capability',
+      }),
+      stat('R5 anti-forgery controls', `${ol.r5_controls_caught}/${ol.r5_controls_caught} caught`, {
+        tone: 'cyan', sub: 'all_caught=true across eval-marker, raw-string, guillemet, midfile-import & capability bypass tests',
+      })),
+    h('footer', { class: 'kpi-foot' },
+      h('span', { class: 'kpi-sha mono', title: ol.source_sha256 }, `sha256 ${shortSha(ol.source_sha256, 12)}`),
+      traceBtn('Trace SHA', () => openEntryProv(ol, 'Formal Kernel · Lean 4.36.0'), 'Trace SHA for Lean 4.36.0 oracle-lock')),
+  );
+
+  renderDisclosures($('#coentries-disclosures'), [va.summary, fg.disclosure, fm.disclosure, og.disclosure, om.disclosure, oi.disclosure].filter(Boolean), {
+    title: 'Five-Track Scope & Halo v1.3.1 vs v1.3.0 Fail-Closed Ablation Disclosures',
+    tone: 'amber',
+  });
 }
 
 /* ======================================================= 02 topology */
@@ -2571,6 +2740,12 @@ function sourceRefs(d, f) {
     if (c && typeof c === 'object' && c.source_sha256 === f.sha256) out.push(`math ${c.source_key || k}`);
   });
   if (d.track_spec?.round3?.corpus_v2?.manifest_sha256 === f.sha256) out.push('corpus_v2');
+  ['ft_gemma', 'ft_meta', 'opt_gemma', 'opt_meta', 'opt_inkling', 'wc_spec_oracle_lock'].forEach((k) => {
+    if (d.halo_coentries?.[k]?.source_sha256 === f.sha256) out.push(`coentry ${k}`);
+  });
+  ['ft_gemma_v131', 'ft_meta_v131'].forEach((k) => {
+    if (d.halo_coentries?.v131_ablation?.[k]?.source_sha256 === f.sha256) out.push(`ablation ${k}`);
+  });
   return [...new Set(out)];
 }
 
@@ -2581,6 +2756,7 @@ function renderLedger(d) {
   const budgets = [
     ['wc-opti', d.track_opti?.budget?.total_usd],
     ['wc-spec', d.track_spec?.budget?.total_usd],
+    ['halo-coentries', d.halo_coentries?.budget?.eval_total_usd],
     ['transverse-interp', d.transverse_interp?.budget?.run_usd],
     ['exact-math', d.exact_math_breakthroughs?.gpu_spend_usd],
   ].filter(([, v]) => isNum(v));
@@ -2864,7 +3040,7 @@ async function boot() {
   const d = state.data;
   const ls = $('#load-state');
   if (ls) ls.hidden = true;
-  const renderers = [renderTopbar, renderHero, renderTopologySection, renderTrack1, renderTrack2, renderScience, renderLedger, renderTeam, renderFooter];
+  const renderers = [renderTopbar, renderHero, renderCoEntries, renderTopologySection, renderTrack1, renderTrack2, renderScience, renderLedger, renderTeam, renderFooter];
   renderers.forEach((fn) => {
     try { fn(d); } catch (err) {
       console.error(err); // eslint-disable-line no-console

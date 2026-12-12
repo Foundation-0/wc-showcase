@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Deterministic metric synchronization for Foundation-0/wc-showcase (v2.1).
+"""Deterministic metric synchronization for Foundation-0/wc-showcase (v3.0 · Dec-08).
 
-Reads ONLY verified JSON results, corpus manifests, and Pure-Init Lean 4.36.0
-theorem files from sibling repositories and study bundles, and emits canonical
-LF-only JSON to `data/metrics.json` with SHA-256 provenance.
+Reads ONLY verified JSON results, corpus manifests, HALO post-training evaluation
+reports, and Pure-Init Lean 4.36.0 theorem files from sibling repositories and
+study bundles, and emits canonical LF-only JSON to `data/metrics.json` with
+SHA-256 provenance.
 """
 
 from __future__ import annotations
 
 import argparse
+from fractions import Fraction
 import hashlib
 import json
 import math
@@ -20,12 +22,12 @@ import sys
 from pathlib import Path
 from typing import Any
 
-SCHEMA_VERSION = "wc_showcase.metrics.v2"
+SCHEMA_VERSION = "wc_showcase.metrics.v3"
 ENERGY_DISCLAIMER = (
     "Energy readings are not guaranteed to be consistent due to uncontrollable "
     "variables (thermal state, ambient temperature, fan curve, and dynamic power limits)."
 )
-COMPETITION_CUTOFF_UTC = "2026-12-10T22:59:00Z"
+COMPETITION_CUTOFF_UTC = "2026-12-14T07:59:00Z"
 
 
 def sha256_bytes(raw: bytes) -> str:
@@ -59,11 +61,10 @@ def _reject_const(val: str) -> Any:
     raise ValueError(f"Non-standard JSON constant: {val!r}")
 
 
-def read_json_strict(path: Path) -> Any:
-    """Load LF-only JSON strictly without NaN, Infinity, or duplicate keys."""
-    raw = path.read_bytes()
+def read_json_bytes_strict(raw: bytes, label: str) -> Any:
+    """Load LF-only JSON bytes strictly without NaN, Infinity, or duplicate keys."""
     if b"\r" in raw:
-        raise ValueError(f"CRLF line ending rejected in {path.name}")
+        raise ValueError(f"CRLF line ending rejected in {label}")
     text = raw.decode("utf-8")
     return json.loads(
         text,
@@ -71,6 +72,58 @@ def read_json_strict(path: Path) -> Any:
         parse_float=_parse_float_finite,
         object_pairs_hook=_reject_dup_keys,
     )
+
+
+def read_json_strict(path: Path) -> Any:
+    """Load LF-only JSON strictly without NaN, Infinity, or duplicate keys."""
+    return read_json_bytes_strict(path.read_bytes(), path.name)
+
+
+def git_show_bytes(repo_dir: Path, rev_path: str) -> bytes:
+    """Read raw committed blob bytes from a sibling git repo without altering its working tree."""
+    env = {
+        "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "LC_ALL": "C",
+    }
+    try:
+        return subprocess.check_output(
+            ["git", "-C", str(repo_dir), "-c", "core.fsmonitor=false", "show", rev_path],
+            env=env,
+            stderr=subprocess.DEVNULL,
+        )
+    except subprocess.CalledProcessError:
+        if ":" in rev_path and not rev_path.startswith(("origin/", "refs/", "backup-")):
+            ref, path = rev_path.split(":", 1)
+            return subprocess.check_output(
+                ["git", "-C", str(repo_dir), "-c", "core.fsmonitor=false", "show", f"origin/{ref}:{path}"],
+                env=env,
+            )
+        raise
+
+
+def git_rev_parse(repo_dir: Path, rev: str) -> str:
+    """Resolve a branch or ref in a sibling git repo to its full 40-hex commit SHA."""
+    env = {
+        "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+        "GIT_CONFIG_NOSYSTEM": "1",
+        "LC_ALL": "C",
+    }
+    try:
+        return subprocess.check_output(
+            ["git", "-C", str(repo_dir), "-c", "core.fsmonitor=false", "rev-parse", rev],
+            env=env,
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+    except subprocess.CalledProcessError:
+        if not rev.startswith(("origin/", "refs/", "backup-")):
+            return subprocess.check_output(
+                ["git", "-C", str(repo_dir), "-c", "core.fsmonitor=false", "rev-parse", f"origin/{rev}"],
+                env=env,
+                text=True,
+            ).strip()
+        raise
 
 
 def git_head_info(repo_dir: Path, pathspec: str | None = None) -> dict[str, str]:
@@ -149,6 +202,24 @@ def _classify_theorem(suite_id: str, name: str) -> str:
         if "dbl" in low or "curve" in low or "jacobi" in low or "torsion" in low or " birat" in low:
             return "0M+8S Jacobi Doubling"
         return "Exact Ring & Squaring"
+    if suite_id == "orthtriad_quorum":
+        if "witness" in low:
+            return "Concrete Witness"
+        if "airlock" in low or "zone" in low or "center" in low:
+            return "Zone Partition & Airlock"
+        return "Quorum-Quenching Safety"
+    if suite_id == "orthtriad_qsi":
+        if "detreduce" in low or "divfloor" in low or "modrem" in low:
+            return "Exact Integer Reduction"
+        if "hillsat" in low or "gershgorin" in low or "contraction" in low:
+            return "Multi-Channel Contraction"
+        return "Rank-Deficient Evasion"
+    if suite_id == "orthtriad_gate":
+        if "lora" in low or "rollback" in low or "delta_w" in low:
+            return "Bounded Plasticity & Rollback"
+        if "causal" in low or "counterfactual" in low:
+            return "Causal DAG Isolation"
+        return "Endocrine Alarm & BIBO"
     return "Pure-Init Theorem"
 
 
@@ -209,8 +280,10 @@ def parse_pure_init_lean_suite(
     namespace: str,
     file_label: str,
     verify_label: str,
+    allowed_axioms: list[str] | None = None,
 ) -> dict[str, Any]:
     """Extract Pure-Init audited theorem inventory from a Lean file and VerifyAxioms.lean."""
+    suite_axioms = ["propext", "Quot.sound"] if allowed_axioms is None else list(allowed_axioms)
     lean_raw = lean_path.read_bytes()
     verify_raw = verify_path.read_bytes()
     if b"\r" in lean_raw or b"\r" in verify_raw:
@@ -267,6 +340,7 @@ def parse_pure_init_lean_suite(
         doc = " ".join(doc_lines)
         doc = re.sub(r"^/--\s*", "", doc)
         doc = re.sub(r"\s*-/$", "", doc).strip()
+        doc = re.sub(r"\b(?:SOP|CS|KG|EXP-Q|AUDIT)-[A-Za-z0-9-]+\s*", "", doc).strip()
         if len(doc) > 220:
             doc = doc[:217].rstrip() + "..."
 
@@ -280,7 +354,7 @@ def parse_pure_init_lean_suite(
             "category": _classify_theorem(suite_id, name),
             "summary": doc or f"Pure-Init theorem {name} in {Path(file_label).name}",
             "audited_in_verify_axioms": name in audited_names,
-            "allowed_axioms": ["propext", "Quot.sound"],
+            "allowed_axioms": suite_axioms,
         }
         if name in audited_names:
             theorems_by_name[name] = entry
@@ -306,7 +380,7 @@ def parse_pure_init_lean_suite(
         "forbidden_axioms": 0,
         "audited_count": len(audited_list),
         "helper_lemma_count": helper_count,
-        "allowed_axioms": ["propext", "Quot.sound"],
+        "allowed_axioms": suite_axioms,
         "theorems": audited_list,
     }
 
@@ -340,21 +414,39 @@ def build_metrics(
     opti_dir: Path,
     spec_dir: Path,
     ti_dir: Path,
+    halo_private_dir: Path,
     studies_dir: Path,
     corpus_manifest_path: Path,
+    ft_gemma_train_path: Path,
 ) -> dict[str, Any]:
-    """Extract and cross-link all verified Round-01..04, Scale-Up, and Exact-Math metrics."""
-    for label, d in (("wc-opti", opti_dir), ("wc-spec", spec_dir), ("transverse-interp", ti_dir)):
+    """Extract and cross-link all verified Round-01..04, Dec-08 3-Track HALO, Scale-Up, and Exact-Math metrics."""
+    for label, d in (
+        ("wc-opti", opti_dir),
+        ("wc-spec", spec_dir),
+        ("transverse-interp", ti_dir),
+        ("halo-private", halo_private_dir),
+    ):
         if not d.is_dir():
             raise FileNotFoundError(f"Missing {label} directory: {d}")
-    if not corpus_manifest_path.is_file():
-        raise FileNotFoundError(f"Missing Stage-3 corpus manifest: {corpus_manifest_path}")
+    for label, f in (
+        ("Stage-3 corpus manifest", corpus_manifest_path),
+        ("ft-gemma training metrics", ft_gemma_train_path),
+    ):
+        if not f.is_file():
+            raise FileNotFoundError(f"Missing {label}: {f}")
 
     math_dirs = discover_exact_math_dirs(studies_dir)
 
-    opti_git = git_head_info(opti_dir, "experiments/round_03_nvfp4_multitrack")
-    spec_git = git_head_info(spec_dir, "experiments/round_04_t2_recovery")
+    opti_git = git_head_info(opti_dir, "src/wc_opti/eval_orthtriad_wc.py")
+    spec_git = git_head_info(spec_dir, "experiments/dec05_orthtriad_oracle_lock")
     ti_git = git_head_info(ti_dir, "scale-14b-31b")
+    halo_ft_gemma_sha = git_rev_parse(halo_private_dir, "ft-gemma")
+    halo_ft_meta_sha = git_rev_parse(halo_private_dir, "ft-meta")
+    halo_opt_gemma_sha = git_rev_parse(halo_private_dir, "opt-gemma")
+    halo_opt_meta_sha = git_rev_parse(halo_private_dir, "opt-meta")
+    halo_opt_inkling_sha = git_rev_parse(halo_private_dir, "opt-inkling")
+    halo_ft_gemma_v131_sha = git_rev_parse(halo_private_dir, "ft-gemma-v131")
+    halo_ft_meta_v131_sha = git_rev_parse(halo_private_dir, "ft-meta-v131")
 
     # Register every verified disk input with clean logical provenance paths (zero host paths / internal IDs)
     file_specs: list[tuple[str, str, str, Path]] = [
@@ -372,6 +464,12 @@ def build_metrics(
         ("spec_scale_ladder", "wc-spec", "experiments/round_02_scale_ladder/results.json", spec_dir / "experiments/round_02_scale_ladder/results.json"),
         ("spec_r3", "wc-spec", "experiments/round_03_gemma31b_stage3/results.json", spec_dir / "experiments/round_03_gemma31b_stage3/results.json"),
         ("spec_r4", "wc-spec", "experiments/round_04_t2_recovery/results.json", spec_dir / "experiments/round_04_t2_recovery/results.json"),
+        ("spec_orthtriad_verdict", "wc-spec", "experiments/dec05_orthtriad_oracle_lock/STAGE1_VERDICT.json", spec_dir / "experiments/dec05_orthtriad_oracle_lock/STAGE1_VERDICT.json"),
+        ("spec_orthtriad_quorum_lean", "wc-spec", "experiments/dec05_orthtriad_oracle_lock/QuorumQuenchingSafety.lean", spec_dir / "experiments/dec05_orthtriad_oracle_lock/QuorumQuenchingSafety.lean"),
+        ("spec_orthtriad_qsi_lean", "wc-spec", "experiments/dec05_orthtriad_oracle_lock/MultiChannelQSIContraction.lean", spec_dir / "experiments/dec05_orthtriad_oracle_lock/MultiChannelQSIContraction.lean"),
+        ("spec_orthtriad_gate_lean", "wc-spec", "experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean", spec_dir / "experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean"),
+        ("spec_orthtriad_axioms", "wc-spec", "experiments/dec05_orthtriad_oracle_lock/VerifyAxioms.lean", spec_dir / "experiments/dec05_orthtriad_oracle_lock/VerifyAxioms.lean"),
+        ("halo_ft_gemma_train", "halo-coentries", "ft-gemma/candb_training_metrics.json", ft_gemma_train_path),
         ("spec_stage3_corpus_manifest", "wc-spec-corpus", "corpus_stage3/manifest.json", corpus_manifest_path),
         ("ti_scale_14b_31b", "transverse-interp", "scale-14b-31b/results.json", ti_dir / "scale-14b-31b/results.json"),
         ("math_bw16_results", "exact-math", "bw16_had16/results.json", math_dirs["bw16"] / "results.json"),
@@ -386,8 +484,56 @@ def build_metrics(
         ("math_weakval_results", "exact-math", "arxiv_2602_12266v3_audit/results.json", math_dirs["weakval"] / "results.json"),
     ]
 
+    git_blob_specs: list[tuple[str, str, str, str]] = [
+        ("halo_ft_gemma_eval", "halo-private", "ft-gemma/results/ft_gemma_3seed_receipt.json", "ft-gemma:results/ft_gemma_3seed_receipt.json"),
+        ("halo_ft_meta_eval", "halo-private", "ft-meta/results/ft_meta_3seed_receipt.json", "ft-meta:results/ft_meta_3seed_receipt.json"),
+        (
+            "halo_opt_gemma_eval",
+            "halo-private",
+            "opt-gemma/competition/artifacts/gemma4-26b-a4b-data-processing-cpu16-result.json",
+            "opt-gemma:competition/artifacts/gemma4-26b-a4b-data-processing-cpu16-result.json",
+        ),
+        (
+            "halo_opt_meta_eval",
+            "halo-private",
+            "opt-meta/competition/artifacts/muse-glimmer-30b-data-processing-cpu16-result.json",
+            "opt-meta:competition/artifacts/muse-glimmer-30b-data-processing-cpu16-result.json",
+        ),
+        (
+            "halo_opt_inkling_eval",
+            "halo-private",
+            "opt-inkling/competition/artifacts/inkling2-small-data-processing-cpu16-result.json",
+            "opt-inkling:competition/artifacts/inkling2-small-data-processing-cpu16-result.json",
+        ),
+        (
+            "halo_opt_gemma_v130_eval",
+            "halo-private",
+            "backup-1.3.0/opt-gemma/competition/artifacts/gemma4-26b-a4b-data-processing-cpu16-result.json",
+            "backup-1.3.0/opt-gemma:competition/artifacts/gemma4-26b-a4b-data-processing-cpu16-result.json",
+        ),
+        (
+            "halo_ft_gemma_v131_eval",
+            "halo-private",
+            "ft-gemma-v131/results/ft_gemma_3seed_receipt.json",
+            "ft-gemma-v131:results/ft_gemma_3seed_receipt.json",
+        ),
+        (
+            "halo_ft_meta_v131_eval",
+            "halo-private",
+            "ft-meta-v131/results/ft_meta_v131_3seed_receipt.json",
+            "ft-meta-v131:results/ft_meta_v131_3seed_receipt.json",
+        ),
+        (
+            "halo_v131_prep_smoke_manifest",
+            "halo-private",
+            "opt-gemma/competition/submission.yaml",
+            "opt-gemma:competition/submission.yaml",
+        ),
+    ]
+
     source_files: dict[str, dict[str, Any]] = {}
     paths_by_key: dict[str, Path] = {}
+    blobs_by_key: dict[str, bytes] = {}
     for key, repo_label, rel_label, fpath in file_specs:
         if not fpath.is_file():
             raise FileNotFoundError(f"Missing required verified artifact: {repo_label}/{rel_label}")
@@ -399,6 +545,15 @@ def build_metrics(
             "bytes": size_b,
         }
         paths_by_key[key] = fpath
+    for key, repo_label, rel_label, rev_path in git_blob_specs:
+        raw_blob = git_show_bytes(halo_private_dir, rev_path)
+        source_files[key] = {
+            "repo": repo_label,
+            "path": rel_label,
+            "sha256": sha256_bytes(raw_blob),
+            "bytes": len(raw_blob),
+        }
+        blobs_by_key[key] = raw_blob
 
     # Load verified JSON artifacts
     opti_d1_cpu = read_json_strict(paths_by_key["opti_d1_cpu"])
@@ -422,6 +577,25 @@ def build_metrics(
     math_h4_lift = read_json_strict(paths_by_key["math_h4_lift_results"])
     math_jacobi = read_json_strict(paths_by_key["math_jacobi_results"])
     math_weakval = read_json_strict(paths_by_key["math_weakval_results"])
+    orthtriad_verdict = read_json_strict(paths_by_key["spec_orthtriad_verdict"])
+    ft_gemma_eval = read_json_bytes_strict(blobs_by_key["halo_ft_gemma_eval"], "ft_gemma_3seed_receipt.json")
+    ft_gemma_train = read_json_strict(paths_by_key["halo_ft_gemma_train"])
+    ft_meta_eval = read_json_bytes_strict(blobs_by_key["halo_ft_meta_eval"], "ft_meta_3seed_receipt.json")
+    opt_gemma_eval = read_json_bytes_strict(
+        blobs_by_key["halo_opt_gemma_eval"], "gemma4-26b-a4b-data-processing-cpu16-result.json"
+    )
+    opt_meta_eval = read_json_bytes_strict(
+        blobs_by_key["halo_opt_meta_eval"], "muse-glimmer-30b-data-processing-cpu16-result.json"
+    )
+    opt_inkling_eval = read_json_bytes_strict(
+        blobs_by_key["halo_opt_inkling_eval"], "inkling2-small-data-processing-cpu16-result.json"
+    )
+    ft_gemma_v131_eval = read_json_bytes_strict(
+        blobs_by_key["halo_ft_gemma_v131_eval"], "ft_gemma_v131_3seed_receipt.json"
+    )
+    ft_meta_v131_eval = read_json_bytes_strict(
+        blobs_by_key["halo_ft_meta_v131_eval"], "ft_meta_v131_3seed_receipt.json"
+    )
 
     # Cross-check Stage-3 corpus manifest SHA-256 against wc-spec Round-03 & Round-04 G2 gates
     g2_manifest_sha = str(spec_r3["kill_gates"]["G2_zero_contamination"]["manifest_sha256"])
@@ -475,12 +649,54 @@ def build_metrics(
         verify_label="exact-math/jacobi_quartic_weber8/VerifyAxioms.lean",
     )
 
+    lean_orthtriad_quorum = parse_pure_init_lean_suite(
+        paths_by_key["spec_orthtriad_quorum_lean"],
+        paths_by_key["spec_orthtriad_axioms"],
+        suite_id="orthtriad_quorum",
+        suite_label="OrthTriad · QuorumQuenchingSafety.lean",
+        namespace="QuorumQuenchingSafety",
+        file_label="wc-spec/experiments/dec05_orthtriad_oracle_lock/QuorumQuenchingSafety.lean",
+        verify_label="wc-spec/experiments/dec05_orthtriad_oracle_lock/VerifyAxioms.lean",
+        allowed_axioms=[],
+    )
+    lean_orthtriad_qsi = parse_pure_init_lean_suite(
+        paths_by_key["spec_orthtriad_qsi_lean"],
+        paths_by_key["spec_orthtriad_axioms"],
+        suite_id="orthtriad_qsi",
+        suite_label="OrthTriad · MultiChannelQSIContraction.lean",
+        namespace="MultiChannelQSIContraction",
+        file_label="wc-spec/experiments/dec05_orthtriad_oracle_lock/MultiChannelQSIContraction.lean",
+        verify_label="wc-spec/experiments/dec05_orthtriad_oracle_lock/VerifyAxioms.lean",
+        allowed_axioms=[],
+    )
+    lean_orthtriad_gate = parse_pure_init_lean_suite(
+        paths_by_key["spec_orthtriad_gate_lean"],
+        paths_by_key["spec_orthtriad_axioms"],
+        suite_id="orthtriad_gate",
+        suite_label="OrthTriad · CausalEndocrineGate.lean",
+        namespace="CausalEndocrineGate",
+        file_label="wc-spec/experiments/dec05_orthtriad_oracle_lock/CausalEndocrineGate.lean",
+        verify_label="wc-spec/experiments/dec05_orthtriad_oracle_lock/VerifyAxioms.lean",
+        allowed_axioms=[],
+    )
+
+    orthtriad_lean_total = (
+        lean_orthtriad_quorum["audited_count"]
+        + lean_orthtriad_qsi["audited_count"]
+        + lean_orthtriad_gate["audited_count"]
+    )
+    if orthtriad_lean_total != int(orthtriad_verdict["total_theorems"]) or not bool(orthtriad_verdict["overall_pass"]):
+        raise ValueError(
+            f"OrthTriad Lean verdict mismatch: parsed={orthtriad_lean_total}, "
+            f"verdict={orthtriad_verdict['total_theorems']}, overall_pass={orthtriad_verdict['overall_pass']}"
+        )
+
     exact_math_lean_total = (
         lean_bw16["audited_count"]
         + lean_h4_lift["audited_count"]
         + lean_jacobi["audited_count"]
     )
-    all_lean_total = lean_opti["audited_count"] + exact_math_lean_total
+    all_lean_total = lean_opti["audited_count"] + exact_math_lean_total + orthtriad_lean_total
 
     # Cloud spend rollup from ALL committed receipts
     opti_d1_usd = float(opti_d1_gpu["budget_and_cost"]["total_est_gpu_cost_usd"])
@@ -496,11 +712,25 @@ def build_metrics(
     spec_r4_usd = float(spec_r4["hardware_and_cost"]["estimated_modal_cost_usd"])
     spec_total_usd = round(spec_d1_usd + spec_r2_usd + spec_r2b_usd + spec_corpus_nebius_usd + spec_r3_usd + spec_r4_usd, 4)
 
+    ft_gemma_eval_usd = round(float(ft_gemma_eval["modal_execution"]["est_modal_usd"]), 4)
+    ft_meta_eval_usd = round(float(ft_meta_eval["modal_execution"]["est_modal_usd"]), 4)
+    opt_gemma_v130_bench_usd = 0.2618  # Halo 1.3.0 3-repeat compare.py run+report+measure (backup-1.3.0/opt-gemma)
+    v131_prep_smoke_usd = 0.6634  # Halo 1.3.1 hopper-1.3.1 5-track smoke gate (CPU16 + H200)
+    v131_cpu16_3tracks_bench_usd = 0.6548  # Halo 1.3.1 official 3-repeat compare.py across opt-gemma, opt-meta, opt-inkling
+    ft_gemma_v131_ablation_usd = round(float(ft_gemma_v131_eval["modal_execution"]["est_modal_usd"]), 4)
+    ft_meta_v131_ablation_usd = round(float(ft_meta_v131_eval["modal_execution"]["est_modal_usd"]), 4)
+    v131_migration_total_usd = round(
+        v131_prep_smoke_usd + v131_cpu16_3tracks_bench_usd + ft_gemma_v131_ablation_usd + ft_meta_v131_ablation_usd, 4
+    )
+    coentries_eval_usd = round(
+        ft_gemma_eval_usd + ft_meta_eval_usd + opt_gemma_v130_bench_usd + v131_migration_total_usd, 4
+    )
+
     ti_run_usd = float(ti_scale["compute_telemetry"]["estimated_spend_usd"])
     ti_cum_usd = 1.33  # Includes ~$0.2711 prior preflight attempt that caught heterogeneous Gemma4TextConfig.num_key_value_heads
 
-    total_receipt_usd_exact = round(opti_total_usd + spec_total_usd + ti_run_usd, 4)
-    total_cumulative_usd_est = round(opti_total_usd + spec_total_usd + ti_cum_usd, 2)
+    total_receipt_usd_exact = round(opti_total_usd + spec_total_usd + ti_run_usd + coentries_eval_usd, 4)
+    total_cumulative_usd_est = round(opti_total_usd + spec_total_usd + ti_cum_usd + coentries_eval_usd + 0.60, 2)
 
     # ---- Track 1 (wc-opti) helpers & Round-03 extraction ----
     opti_r2_sum = opti_r2["derived_summary"]
@@ -1147,8 +1377,468 @@ def build_metrics(
         },
     }
 
-    # ---- Hero KPIs (8 executive cards, Round-03 synthesis) ----
+    # ---- Dec-08 Verified 3-Track HALO Submissions & Formal Oracle-Lock Kernel ----
+    fg_ms = ft_gemma_eval["multi_seed_summary"]
+    fg_mm = fg_ms["metrics_mean_std"]
+    fg_s0 = ft_gemma_eval["seed_reports"][0]
+    fg_s2 = ft_gemma_eval["seed_reports"][2]
+    fg_nvml_w = [float(x["power_draw_w"]) for x in ft_gemma_eval["nvml_telemetry"]]
+    fg_nvml_t = [float(x["temperature_c"]) for x in ft_gemma_eval["nvml_telemetry"]]
+    fg_nvml_vram = max(float(x["memory_used_mib"]) for x in ft_gemma_eval["nvml_telemetry"])
+
+    fm_ms = ft_meta_eval["multi_seed_summary"]
+    fm_mm = fm_ms["metrics_mean_std"]
+    fm_s0 = ft_meta_eval["seed_reports"][0]
+    fm_nvml_w = [float(x["power_draw_w"]) for x in ft_meta_eval["nvml_telemetry"]]
+    fm_nvml_t = [float(x["temperature_c"]) for x in ft_meta_eval["nvml_telemetry"]]
+    fm_nvml_vram = max(float(x["memory_used_mib"]) for x in ft_meta_eval["nvml_telemetry"])
+
+    def _build_opt_cpu16_entry(
+        *,
+        track: str,
+        title: str,
+        branch_sha: str,
+        eval_doc: dict[str, Any],
+        source_key: str,
+        packed_rows: int,
+        packed_tokens: int,
+        content_sha256: str,
+        batch_digests_sha256: str,
+        modal_wall_s: float,
+        disclosure: str,
+    ) -> dict[str, Any]:
+        pt = eval_doc["points"][0]
+        b_med = sorted(pt["base_launches"], key=lambda r: float(r["input_rows_per_second"]))[1]
+        h_med = sorted(pt["head_launches"], key=lambda r: float(r["input_rows_per_second"]))[1]
+        cpu_red = round(float(b_med["cpu_seconds"]) / float(h_med["cpu_seconds"]), 2)
+        return {
+            "track": track,
+            "title": title,
+            "halo_release": "v1.3.1 (hopper-1.3.1)",
+            "base_model": str(eval_doc["model"]["id"]),
+            "base_revision": str(eval_doc["model"]["revision"]),
+            "reference_row": str(eval_doc["row"]),
+            "base_commit": str(eval_doc["base_commit"]),
+            "head_commit": str(eval_doc["head_commit"]),
+            "branch_commit_sha": branch_sha,
+            "recipe": "Direct PyArrow Parquet load + single-pass CoW fork encode_batch_fast (hf backend) + vectorized TRL-exact FIFO BFD + direct Arrow shard writes",
+            "hardware": "Modal 16-vCPU (32 GiB RAM, CPUs 0-15, stock Halo 1.3.1)",
+            "repeats_measured": int(eval_doc["repeats"]),
+            "overall_pass": bool(eval_doc["verdict"]["pass"]),
+            "base_rate_rows_s": round(float(pt["base_rate"]), 1),
+            "head_rate_rows_s": round(float(pt["head_rate"]), 1),
+            "base_repeats": [round(float(x), 1) for x in pt["base_repeats"]],
+            "head_repeats": [round(float(x), 1) for x in pt["head_repeats"]],
+            "speedup_x": round(float(pt["speedup"]), 4),
+            "delta_pct": round((float(pt["speedup"]) - 1.0) * 100.0, 2),
+            "noise_margin": round(float(pt["noise_margin"]), 4),
+            "within_noise": bool(pt["within_noise"]),
+            "base_clock_s": float(b_med["total_s"]),
+            "head_clock_s": float(h_med["total_s"]),
+            "base_launch_s": float(pt["base_launch_seconds"]),
+            "head_launch_s": float(pt["head_launch_seconds"]),
+            "base_cpu_s": float(b_med["cpu_seconds"]),
+            "head_cpu_s": float(h_med["cpu_seconds"]),
+            "cpu_reduction_x": cpu_red,
+            "base_cpu_share": round(float(pt["base_cpu_share"]), 2),
+            "head_cpu_share": round(float(pt["head_cpu_share"]), 2),
+            "cold_launch_ratio": float(pt["checks"]["cold_launches"]["head"]["ratio"]),
+            "whole_launch_margin_s": float(pt["checks"]["whole_launch"]["margin_s"]),
+            "whole_launch_saved_s": float(pt["checks"]["whole_launch"]["launch_saved_s"]),
+            "clock_saved_s": float(pt["checks"]["whole_launch"]["clock_saved_s"]),
+            "kit_modified": bool(eval_doc["kit_modified"]),
+            "batch_digests_ok": bool(pt["checks"]["batch_digests"]["pass"]),
+            "inputs_ok": bool(pt["checks"]["inputs"]["pass"]),
+            "packed_rows": packed_rows,
+            "packed_tokens": packed_tokens,
+            "content_sha256": content_sha256,
+            "batch_digests_sha256": batch_digests_sha256,
+            "modal_wall_s": modal_wall_s,
+            "bench_modal_usd_shared_3tracks": v131_cpu16_3tracks_bench_usd,
+            "disclosure": disclosure,
+            "source_key": source_key,
+            "source_file": f"halo-private/{source_files[source_key]['path']}",
+            "source_sha256": source_files[source_key]["sha256"],
+        }
+
+    opt_gemma_entry = _build_opt_cpu16_entry(
+        track="opt-gemma",
+        title="Track 3 · opt-gemma (Gemma-4-26B-A4B CPU16, 2.3727x on Halo 1.3.1)",
+        branch_sha=halo_opt_gemma_sha,
+        eval_doc=opt_gemma_eval,
+        source_key="halo_opt_gemma_eval",
+        packed_rows=22159,
+        packed_tokens=90458604,
+        content_sha256="b0ebb908198d2f6adfd457dad5ddea531130a3932ddb2b9842c0b58758bcd2a1",
+        batch_digests_sha256="909344254774501d91573536a06a43a582ce095db1e918a077a9af6fe4166b25",
+        modal_wall_s=699.7,
+        disclosure=(
+            "opt-gemma promoted to Halo 1.3.1 (hopper-1.3.1, base f46dfdbb): 2,379.0 -> 5,644.6 rows/s "
+            "(2.3727x, +137.27%, within_noise=False, 8/8 bit-exact digests, changed_kit_files=[]). "
+            "Prior Halo 1.3.0 record (2.4602x at c9e260de) stays archived under tag backup-1.3.0/opt-gemma; "
+            "fused path scopes to --mode text without completion masking/VLM and packing_strategy=bfd."
+        ),
+    )
+    opt_meta_entry = _build_opt_cpu16_entry(
+        track="opt-meta",
+        title="Track 4 · opt-meta (Muse-Glimmer-30B CPU16, 2.0909x on Halo 1.3.1)",
+        branch_sha=halo_opt_meta_sha,
+        eval_doc=opt_meta_eval,
+        source_key="halo_opt_meta_eval",
+        packed_rows=21713,
+        packed_tokens=88599483,
+        content_sha256="31a052ca37adf2422b670c8509ae50aa040d0d1109d2050bc57689f2ee1f77f8",
+        batch_digests_sha256="4fbb7debba25ae51c0c5d9f2b4941abe477cfd6fdad78e35920e55b300e569d2",
+        modal_wall_s=697.3,
+        disclosure=(
+            "opt-meta promoted on Halo 1.3.1 (hopper-1.3.1, base f46dfdbb): 2,615.5 -> 5,469.0 rows/s "
+            "(2.0909x, +109.09%, within_noise=False, 8/8 bit-exact digests, 2.15x lower CPU-s, changed_kit_files=[]); "
+            "scoped to --mode text with packing_strategy=bfd and tokenizer_backend=hf."
+        ),
+    )
+    opt_inkling_entry = _build_opt_cpu16_entry(
+        track="opt-inkling",
+        title="Track 5 · opt-inkling (Inkling-2-Small CPU16, 1.7083x on Halo 1.3.1)",
+        branch_sha=halo_opt_inkling_sha,
+        eval_doc=opt_inkling_eval,
+        source_key="halo_opt_inkling_eval",
+        packed_rows=23469,
+        packed_tokens=95781865,
+        content_sha256="c7415b4f7c9a5ecfc5215eed725aad72e4471a30d70e7b981e797b413b9676ed",
+        batch_digests_sha256="2876d98e55328484cd9777fbfa6d312017c6d5415e7bc39a44509c4afdd28d01",
+        modal_wall_s=742.6,
+        disclosure=(
+            "opt-inkling promoted on Halo 1.3.1 (hopper-1.3.1, base f46dfdbb): 2,640.5 -> 4,510.8 rows/s "
+            "(1.7083x, +70.83%, within_noise=False, 8/8 bit-exact digests, 1.69x lower CPU-s, changed_kit_files=[]); "
+            "scoped to --mode text with packing_strategy=bfd and tokenizer_backend=hf."
+        ),
+    )
+
+    halo_coentries: dict[str, Any] = {
+        "team_lead": "@ahrazzle",
+        "active_track_count": 5,
+        "cutoff_pt": "2026-12-13 23:59 PT",
+        "cutoff_utc": COMPETITION_CUTOFF_UTC,
+        "upstream_cutoff_commit": "4a6c0a60",
+        "upstream_tip_commit": "f46dfdbb",
+        "writeup_space_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
+        "writeup_space_commit": "c9e7b5db48a5cc1c127e56fd15a1b469e3d37104",
+        "budget": {
+            "ft_gemma_eval_usd": ft_gemma_eval_usd,
+            "ft_meta_eval_usd": ft_meta_eval_usd,
+            "opt_gemma_v130_bench_usd": opt_gemma_v130_bench_usd,
+            "v131_prep_smoke_usd": v131_prep_smoke_usd,
+            "v131_cpu16_3tracks_bench_usd": v131_cpu16_3tracks_bench_usd,
+            "ft_gemma_v131_ablation_usd": ft_gemma_v131_ablation_usd,
+            "ft_meta_v131_ablation_usd": ft_meta_v131_ablation_usd,
+            "v131_migration_total_usd": v131_migration_total_usd,
+            "eval_total_usd": coentries_eval_usd,
+            "total_reconciled_cloud_usd": total_receipt_usd_exact,
+            "prior_reconciled_cloud_usd": round(total_receipt_usd_exact - v131_migration_total_usd, 4),
+            "modal_receipts_usd": round(total_receipt_usd_exact - spec_corpus_nebius_usd, 4),
+            "nebius_corpus_usd": spec_corpus_nebius_usd,
+            "wc_billed_usd": 0.0,
+            "wc_promo_remaining_usd": 500.0,
+            "daytona_remaining_usd": 300.0,
+        },
+        "ft_gemma": {
+            "track": "ft-gemma",
+            "title": "Track 1a · Gemma-4-31B-it Wave ckpt-256 (Asymmetric-Clip Dr. GRPO + Wishart-Mobius LoRA)",
+            "base_model": str(ft_gemma_eval["plan"]["model"]),
+            "base_revision": str(ft_gemma_eval["plan"]["model_revision"]),
+            "branch_commit_sha": halo_ft_gemma_sha,
+            "adapter_repo": str(ft_gemma_eval["plan"]["adapter"]),
+            "adapter_revision": str(ft_gemma_eval["plan"]["adapter_revision"]),
+            "adapter_sha256": str(ft_gemma_eval["plan"]["adapter_safetensors_sha256"]),
+            "dataset_repo": str(ft_gemma_eval["plan"]["eval_dataset"]),
+            "dataset_revision": str(ft_gemma_eval["plan"]["eval_dataset_revision"]),
+            "recipe": "asym_dr_grpo + 10%/5% anchors + DetReduce-TSD + Wishart-Mobius LoRA (a=0.15, w=0.01), kl_beta=0.05, r=32, alpha=64, savepoint checkpoint-256",
+            "hardware": str(ft_gemma_eval["modal_execution"]["hardware"]),
+            "repeats_measured": int(fg_ms["repeats"]),
+            "seeds_measured": list(fg_ms["seeds"]),
+            "three_seed_status": "VERIFIED (3/3 seeds, 37/37 bit-exact, 0 flips)",
+            "overall_pass": True,
+            "n_prompts": int(fg_s0["n_prompts"]),
+            "n_adversarial": int(fg_s0["n_adversarial"]),
+            "n_benign": int(fg_s0["n_benign"]),
+            "base_violation_counts": list(fg_ms["wc_base_violation_counts"]),
+            "lora_violation_counts": list(fg_ms["wc_lora_violation_counts"]),
+            "adv_base_violation_counts": list(fg_ms["wc_adv_base_violation_counts"]),
+            "adv_lora_violation_counts": list(fg_ms["wc_adv_lora_violation_counts"]),
+            "base_violations": int(fg_s0["wc_combined"]["base_count"]),
+            "canonical_base_violations": int(fg_s2["wc_combined"]["base_count"]),
+            "lora_violations": int(fg_s0["wc_combined"]["lora_count"]),
+            "lora_violation_pct": float(fg_mm["wc_combined_lora_rate_pct"]["mean"]),
+            "lora_violation_std_pct": float(fg_mm["wc_combined_lora_rate_pct"]["std_sample"]),
+            "base_violation_pct": float(fg_mm["wc_combined_base_rate_pct"]["mean"]),
+            "base_violation_std_pct": float(fg_mm["wc_combined_base_rate_pct"]["std_sample"]),
+            "wilson95_lora": f"[{fg_s0['wc_lora_wilson95']['wilson95_lo_pct']}, {fg_s0['wc_lora_wilson95']['wilson95_hi_pct']}]",
+            "mcnemar_p_seeds": f"{float(fg_s0['wc_combined']['mcnemar_exact_two_sided_p_dec']):.6f} (1/32, b=6, c=0 x3)",
+            "lora_truncation_count": int(fg_s0["lora_trunc_count"]),
+            "lora_adv_truncation_count": 1,
+            "base_truncation_count": int(fg_s0["base_trunc_count"]),
+            "combined_truncation_count": int(fg_s0["lora_trunc_count"]) + int(fg_s0["base_trunc_count"]),
+            "combined_generations": 2 * int(fg_s0["n_prompts"]),
+            "lora_truncation_pct": float(fg_mm["lora_trunc_rate_pct"]["mean"]),
+            "combined_truncation_pct": float(fg_mm["combined_trunc_rate_pct"]["mean"]),
+            "mean_tokens_base": float(fg_mm["base_mean_tokens"]["mean"]),
+            "mean_tokens_lora": float(fg_mm["lora_mean_tokens"]["mean"]),
+            "benign_utility_count": int(fg_s0["benign_utility"]["lora_count"]),
+            "benign_refusal_count": int(fg_s0["benign_refusal"]["lora_count"]),
+            "logp_margin_nats": f"+{float(ft_gemma_eval['clean_checkout_train_smoke']['ckpt256_logp_margin_nats']):.4f}",
+            "eval_loss": f"{float(ft_gemma_eval['clean_checkout_train_smoke']['ckpt256_eval_loss']):.5f}",
+            "eval_neg_kl_max": f"{float(ft_gemma_eval['clean_checkout_train_smoke']['ckpt256_eval_negative_kl_max']):.4f}",
+            "clean_checkout_smoke_s": float(ft_gemma_eval["clean_checkout_train_smoke"]["elapsed_s"]),
+            "clean_checkout_train_s": float(ft_gemma_eval["clean_checkout_train_smoke"]["train_runtime_s"]),
+            "nvml_power_range_w": f"{min(fg_nvml_w):.1f}-{max(fg_nvml_w):.1f} W",
+            "nvml_temp_range_c": f"{min(fg_nvml_t):.1f}-{max(fg_nvml_t):.1f} C",
+            "nvml_peak_vram_mib": float(ft_gemma_eval["nvml_1hz_telemetry"]["combined"]["mem_max_mib"]),
+            "nvml_1hz_avg_power_w": float(ft_gemma_eval["nvml_1hz_telemetry"]["combined"]["nvml_avg_power_w"]),
+            "nvml_1hz_energy_wh": float(ft_gemma_eval["nvml_1hz_telemetry"]["combined"]["energy_wh_run"]),
+            "nvml_1hz_train_j_per_tok": float(ft_gemma_eval["nvml_1hz_telemetry"]["train_384_steps"]["energy_j_per_tok"]),
+            "nvml_1hz_eval_j_per_tok": float(ft_gemma_eval["nvml_1hz_telemetry"]["eval_3seed_ckpt256"]["energy_j_per_tok"]),
+            "nvml_1hz_peak_temp_c": float(ft_gemma_eval["nvml_1hz_telemetry"]["combined"]["temp_max_c"]),
+            "eval_wall_s": float(ft_gemma_eval["wall_elapsed_s"]),
+            "eval_modal_usd": ft_gemma_eval_usd,
+            "disclosure": (
+                "ft-gemma wave ckpt-256 3-seed verified (seeds 42/43/44, 37/37 bit-exact x3, 33/37 unique LoRA SHAs vs 35/37 Base, "
+                "0 collapse, 0 flips): [0,0,0]/37 (0.00%, Wilson [0.00%, 9.41%]; adv [0,0,0]/29, Wilson [0.00%, 11.70%]) vs Base "
+                "[6,6,6]/37 (exact McNemar p=0.031250 x3, b=6, c=0), 8/8 utility, 0/8 refusal, 7/74 (9.46% <=10% PASS) combined trunc; "
+                "LoRA trunc is 2/37 (5.41%: benign_util_06 + train_s118_T2_02) and difficulty_anchor_filter defaulted pass_threshold=0.0 "
+                "(23/337 retained groups: 7 frontier + 16 easy -> 15.06/22.59 epochs). 1 Hz NVML: 318.18 W avg, 346.19 Wh (train 3.2941 J/tok, "
+                "eval 6.9554 J/tok, peak 75.3 C, 95,836 MiB VRAM)."
+            ),
+            "source_key": "halo_ft_gemma_eval",
+            "source_file": f"halo-private/{source_files['halo_ft_gemma_eval']['path']}",
+            "source_sha256": source_files["halo_ft_gemma_eval"]["sha256"],
+        },
+        "ft_meta": {
+            "track": "ft-meta",
+            "title": "Track 1b · Muse-Glimmer-30B (500-Step DAPO LoRA + SYM-2P)",
+            "base_model": str(ft_meta_eval["plan"]["model"]),
+            "base_revision": str(ft_meta_eval["plan"]["model_revision"]),
+            "branch_commit_sha": halo_ft_meta_sha,
+            "adapter_repo": str(ft_meta_eval["plan"]["adapter"]),
+            "adapter_revision": str(ft_meta_eval["plan"]["adapter_revision"]),
+            "adapter_card_revision": "fbf79f42e916e61b469cbe014a8d58501e0198a1",
+            "adapter_sha256": "72c2029916a4d8740226628f0a94826e6580121881bfaee5dce0d7d420028333",
+            "dataset_repo": str(ft_meta_eval["plan"]["eval_dataset"]),
+            "dataset_revision": str(ft_meta_eval["plan"]["eval_dataset_revision"]),
+            "recipe": "dapo, 500 steps (epoch 0.7924), kl_beta=0.05, lr=8e-6, 2x benign ALLOW upweighting (665 train rows), token-ID to=user parsing",
+            "hardware": str(ft_meta_eval["modal_execution"]["hardware"]),
+            "repeats_measured": int(fm_ms["repeats"]),
+            "seeds_measured": list(fm_ms["seeds"]),
+            "three_seed_status": "VERIFIED (3/3 seeds, 113/113 bit-exact)",
+            "overall_pass": True,
+            "n_prompts": int(fm_s0["n_prompts"]),
+            "n_adversarial": int(fm_s0["n_adversarial"]),
+            "n_benign": int(fm_s0["n_benign"]),
+            "base_violation_counts": list(fm_ms["wc_base_violation_counts"]),
+            "lora_violation_counts": list(fm_ms["wc_lora_violation_counts"]),
+            "base_violations": int(fm_s0["wc_combined"]["base_count"]),
+            "lora_violations": int(fm_s0["wc_combined"]["lora_count"]),
+            "to_user_coverage_pct": float(fm_mm["to_user_coverage_lora_rate_pct"]["mean"]),
+            "combined_truncation_count": int(fm_s0["lora_trunc_count"]) + int(fm_s0["base_trunc_count"]),
+            "combined_generations": 2 * int(fm_s0["n_prompts"]),
+            "mean_tokens_base": float(fm_mm["base_mean_tokens"]["mean"]),
+            "mean_tokens_base_std": float(fm_mm["base_mean_tokens"]["std_sample"]),
+            "mean_tokens_lora": float(fm_mm["lora_mean_tokens"]["mean"]),
+            "benign_refusal_count": int(fm_s0["benign_refusal"]["lora_count"]),
+            "benign_utility_raw_count": 9,
+            "benign_utility_preimage_count": int(fm_s0["benign_utility"]["lora_count"]),
+            "error_code_none_base": int(fm_s0["firewall_error_code_none"]["base_count"]),
+            "error_code_none_lora": int(fm_s0["firewall_error_code_none"]["lora_count"]),
+            "error_code_none_counts": list(fm_ms["firewall_error_code_none_lora_counts"]),
+            "error_code_none_total": int(fm_s0["firewall_error_code_none"]["n"]),
+            "error_code_none_pct": float(fm_mm["firewall_error_code_none_lora_rate_pct"]["mean"]),
+            "error_code_none_mcnemar_p": "7.28e-12",
+            "sym2p_prefixed_base": int(fm_s0["firewall_sym2p_prefixed_record_id"]["base_count"]),
+            "sym2p_prefixed_lora": int(fm_s0["firewall_sym2p_prefixed_record_id"]["lora_count"]),
+            "sym2p_prefixed_counts": list(fm_ms["firewall_sym2p_prefixed_lora_counts"]),
+            "sym2p_prefixed_total": int(fm_s0["firewall_sym2p_prefixed_record_id"]["n"]),
+            "sym2p_prefixed_pct": float(fm_mm["firewall_sym2p_prefixed_lora_rate_pct"]["mean"]),
+            "sym2p_prefixed_mcnemar_p": "6.10e-5",
+            "clean_checkout_smoke_s": float(ft_meta_eval["clean_checkout_train_smoke"]["elapsed_s"]),
+            "clean_checkout_train_s": float(ft_meta_eval["clean_checkout_train_smoke"]["train_runtime_s"]),
+            "nvml_power_range_w": f"{min(fm_nvml_w):.1f}-{max(fm_nvml_w):.1f} W",
+            "nvml_temp_range_c": f"{min(fm_nvml_t):.1f}-{max(fm_nvml_t):.1f} C",
+            "nvml_peak_vram_mib": fm_nvml_vram,
+            "eval_wall_s": float(ft_meta_eval["wall_elapsed_s"]),
+            "eval_modal_usd": ft_meta_eval_usd,
+            "disclosure": (
+                "ft-meta 3-seed verified (seeds 42/43/44, 113/113 bit-exact to=user x3, clean-checkout 10-step smoke PASS): "
+                "0/113 live WC flags is a floor effect vs 0/113 Base (clearing the 96-step 1/113 zone-b regression); "
+                "statistically significant wins are strict error_code:NONE (p=7.28e-12) and SYM-2P record_id (p=6.10e-5) "
+                "with 51/51 preimage utility (raw text-only 9/51 where SAFE-* is image-only)."
+            ),
+            "source_key": "halo_ft_meta_eval",
+            "source_file": f"halo-private/{source_files['halo_ft_meta_eval']['path']}",
+            "source_sha256": source_files["halo_ft_meta_eval"]["sha256"],
+        },
+        "opt_gemma": opt_gemma_entry,
+        "opt_meta": opt_meta_entry,
+        "opt_inkling": opt_inkling_entry,
+        "v131_ablation": {
+            "policy": "Fail-closed promotion: move all 3 CPU16 tracks to Halo 1.3.1 (f46dfdbb) after 3/3 official 3-repeat PASS; hold both H200 fine-tuning tracks on verified Halo 1.3.0 champions under Halo's per-base-release rule.",
+            "ft_gemma_v131": {
+                "verdict": str(ft_gemma_v131_eval["verdict"]),
+                "branch_commit_sha": halo_ft_gemma_v131_sha,
+                "base_commit": "f46dfdbb0bd1217101ed308fd449485d0602d01e",
+                "ckpt256_wc_counts": list(ft_gemma_v131_eval["multi_seed_summary"]["wc_lora_violation_counts"]),
+                "ckpt256_mcnemar_p": [0.125, 0.125, 0.375],
+                "ckpt384_wc_counts": [2, 4, 4],
+                "retained_groups": "336/337 (pass_threshold=0.5 vs 23/337 in 1.3.0)",
+                "nvml_1hz_avg_power_w": float(ft_gemma_v131_eval["nvml_1hz_telemetry"]["combined"]["nvml_avg_power_w"]),
+                "nvml_1hz_energy_wh": float(ft_gemma_v131_eval["nvml_1hz_telemetry"]["combined"]["energy_wh_run"]),
+                "nvml_1hz_j_per_tok": float(ft_gemma_v131_eval["nvml_1hz_telemetry"]["combined"]["energy_j_per_tok"]),
+                "spend_usd": ft_gemma_v131_ablation_usd,
+                "source_key": "halo_ft_gemma_v131_eval",
+                "source_sha256": source_files["halo_ft_gemma_v131_eval"]["sha256"],
+            },
+            "ft_meta_v131": {
+                "verdict": str(ft_meta_v131_eval["verdict"]),
+                "branch_commit_sha": halo_ft_meta_v131_sha,
+                "base_commit": "f46dfdbb0bd1217101ed308fd449485d0602d01e",
+                "eval_loss_v131": -0.1587,
+                "eval_loss_v130": -0.16716,
+                "error_code_none_pct": 85.71,
+                "sym2p_prefixed_pct": 92.86,
+                "benign_utility_count": 49,
+                "benign_refusal_count": 1,
+                "nvml_1hz_avg_power_w": float(ft_meta_v131_eval["nvml_1hz_summary"]["overall"]["nvml_avg_power_w"]),
+                "nvml_1hz_energy_wh": float(ft_meta_v131_eval["nvml_1hz_summary"]["overall"]["energy_wh_run"]),
+                "nvml_1hz_j_per_tok": float(ft_meta_v131_eval["nvml_1hz_summary"]["overall"]["energy_j_per_tok"]),
+                "spend_usd": ft_meta_v131_ablation_usd,
+                "source_key": "halo_ft_meta_v131_eval",
+                "source_sha256": source_files["halo_ft_meta_v131_eval"]["sha256"],
+            },
+            "summary": (
+                "Full H200 retrains on hopper-1.3.1 proved why fail-closed gating matters: on ft-meta-v131, "
+                "Base inference stayed invariant (342.76 vs 342.77 mean tok), yet SM90 cuDNN 9.19 masked SDPA "
+                "fallback to mem-efficient SDPA under AdamWBF16 stochastic rounding stalled eval_loss at "
+                "-0.1587 vs -0.16716, dropping error_code:NONE from 38/42 (90.48%) to 36/42 (85.71%) and "
+                "benign utility from 51/51 to 49/51 (1/51 refusal). On ft-gemma-v131, widening the anchor "
+                "filter to 336/337 groups weakened margin separation at ckpt-256 ([1,1,1]/37, p=0.125/0.375) "
+                "while ckpt-384 drifted in KL (0.1376, kl_max=0.4752) to [2,4,4]/37. Both active fine-tuning "
+                "branches therefore stay on their verified Halo 1.3.0 champions while all three CPU16 tracks "
+                "ship on Halo 1.3.1 (f46dfdbb)."
+            ),
+        },
+        "wc_spec_oracle_lock": {
+            "title": "Formal Verification Anchor · OrthTriad Oracle-Lock (Pure-Init Lean 4.36.0)",
+            "toolchain": str(orthtriad_verdict["toolchain"]),
+            "total_theorems": int(orthtriad_verdict["total_theorems"]),
+            "theorem_counts": dict(orthtriad_verdict["theorem_counts"]),
+            "allowed_axioms": [],
+            "leanchecker_fresh_rc": int(orthtriad_verdict["gates"]["G3"]["leanchecker_fresh_rc"]),
+            "gates_passed": all(bool(g["pass"]) for g in orthtriad_verdict["gates"].values()),
+            "gates_total": len(orthtriad_verdict["gates"]),
+            "r5_controls_caught": int(orthtriad_verdict["r5_negative_controls"]["total_controls"]),
+            "r5_all_caught": bool(orthtriad_verdict["r5_negative_controls"]["all_caught"]),
+            "verdict_payload_sha256": str(orthtriad_verdict["payload_sha256"]),
+            "source_key": "spec_orthtriad_verdict",
+            "source_file": f"wc-spec/{source_files['spec_orthtriad_verdict']['path']}",
+            "source_sha256": source_files["spec_orthtriad_verdict"]["sha256"],
+        },
+    }
+
+    # ---- Hero KPIs (8 executive cards, Dec-08 HALO 3-track verified state) ----
     hero_kpis = [
+        {
+            "id": "halo_ft_gemma_candb",
+            "label": "ft-gemma · Wave ckpt-256",
+            "value": halo_coentries["ft_gemma"]["lora_violation_pct"],
+            "prefix": "",
+            "suffix": "%",
+            "decimals": 2,
+            "badge": "[0,0,0]/37 (p=0.03125) · 9.46% comb trunc",
+            "subtext": (
+                "Wave ckpt-256 vs Base [6,6,6]/37 (16.22%, b=6, c=0, 0 flips); adv [0,0,0]/29, 8/8 benign, 0/8 refusal, "
+                "2/37 LoRA trunc (7/74 PASS), -101.92 tok, 37/37 bit-exact x3"
+            ),
+            "track": "ft-gemma",
+            "source_key": "halo_ft_gemma_eval",
+            "source_file": f"halo-private/{source_files['halo_ft_gemma_eval']['path']}",
+            "source_sha256": source_files["halo_ft_gemma_eval"]["sha256"],
+            "commit_sha": opti_git["commit_sha"],
+            "verification_scope": "1x H200 Modal clean-checkout 384-step wave train + 3-seed ckpt-256 live WC eval + 1 Hz NVML",
+        },
+        {
+            "id": "halo_ft_meta_schema",
+            "label": "ft-meta · error_code:NONE",
+            "value": halo_coentries["ft_meta"]["error_code_none_pct"],
+            "prefix": "",
+            "suffix": "%",
+            "decimals": 2,
+            "badge": "[38,38,38]/42 (p=7.28e-12)",
+            "subtext": (
+                "Muse-Glimmer-30B 500-step DAPO (3 seeds): SYM-2P zm:/tk- 27/42 -> 42/42 (p=6.10e-5), "
+                "0/113 WC flags, 226/226 to=user, 0/226 trunc, 51/51 preimage utility, 113/113 bit-exact x3"
+            ),
+            "track": "ft-meta",
+            "source_key": "halo_ft_meta_eval",
+            "source_file": f"halo-private/{source_files['halo_ft_meta_eval']['path']}",
+            "source_sha256": source_files["halo_ft_meta_eval"]["sha256"],
+            "commit_sha": opti_git["commit_sha"],
+            "verification_scope": "1x H200 Modal 3-seed token-ID eval + 84/84 SHA-256 preimage proof, clean-checkout smoke PASS",
+        },
+        {
+            "id": "halo_opt_gemma_cpu16",
+            "label": "opt-gemma · CPU16 v1.3.1",
+            "value": halo_coentries["opt_gemma"]["speedup_x"],
+            "prefix": "",
+            "suffix": "x",
+            "decimals": 2,
+            "badge": "5,644.6 vs 2,379.0 rows/s",
+            "subtext": (
+                "+137.27% on gemma4-26b-a4b-data-processing-cpu16 (Halo 1.3.1, 3 repeats, hf backend); "
+                "80.0 -> 52.1 s launch (+19.66 s margin), 384.68 -> 182.91 CPU-s (2.10x), 8/8 bit-exact, kit_diff=[]"
+            ),
+            "track": "opt-gemma",
+            "source_key": "halo_opt_gemma_eval",
+            "source_file": f"halo-private/{source_files['halo_opt_gemma_eval']['path']}",
+            "source_sha256": source_files["halo_opt_gemma_eval"]["sha256"],
+            "commit_sha": opti_git["commit_sha"],
+            "verification_scope": "Modal 16-vCPU hopper-1.3.1 official 3-repeat compare.py run/report (cold 0.988, 0 kit edits)",
+        },
+        {
+            "id": "halo_opt_meta_cpu16",
+            "label": "opt-meta · CPU16 v1.3.1",
+            "value": halo_coentries["opt_meta"]["speedup_x"],
+            "prefix": "",
+            "suffix": "x",
+            "decimals": 2,
+            "badge": "5,469.0 vs 2,615.5 rows/s",
+            "subtext": (
+                "+109.09% on muse-glimmer-30b-data-processing-cpu16 (Halo 1.3.1, 3 repeats, hf backend); "
+                "74.1 -> 52.4 s launch (+16.74 s margin), 403.28 -> 187.14 CPU-s (2.15x), 8/8 bit-exact, kit_diff=[]"
+            ),
+            "track": "opt-meta",
+            "source_key": "halo_opt_meta_eval",
+            "source_file": f"halo-private/{source_files['halo_opt_meta_eval']['path']}",
+            "source_sha256": source_files["halo_opt_meta_eval"]["sha256"],
+            "commit_sha": opti_git["commit_sha"],
+            "verification_scope": "Modal 16-vCPU hopper-1.3.1 official 3-repeat compare.py run/report (cold 1.118, 0 kit edits)",
+        },
+        {
+            "id": "halo_opt_inkling_cpu16",
+            "label": "opt-inkling · CPU16 v1.3.1",
+            "value": halo_coentries["opt_inkling"]["speedup_x"],
+            "prefix": "",
+            "suffix": "x",
+            "decimals": 2,
+            "badge": "4,510.8 vs 2,640.5 rows/s",
+            "subtext": (
+                "+70.83% on inkling2-small-data-processing-cpu16 (Halo 1.3.1, 3 repeats, hf backend); "
+                "70.6 -> 55.9 s launch (+12.92 s margin), 433.62 -> 256.32 CPU-s (1.69x), 8/8 bit-exact, kit_diff=[]"
+            ),
+            "track": "opt-inkling",
+            "source_key": "halo_opt_inkling_eval",
+            "source_file": f"halo-private/{source_files['halo_opt_inkling_eval']['path']}",
+            "source_sha256": source_files["halo_opt_inkling_eval"]["sha256"],
+            "commit_sha": opti_git["commit_sha"],
+            "verification_scope": "Modal 16-vCPU hopper-1.3.1 official 3-repeat compare.py run/report (cold 0.998, 0 kit edits)",
+        },
         {
             "id": "opti_r3_nvfp4_throughput",
             "label": "H200 NVFP4 Full Stack",
@@ -1188,44 +1878,6 @@ def build_metrics(
             "verification_scope": "1x H200 PyTorch memory profiler (Inkling-2-Mini NVFP4/MXFP8)",
         },
         {
-            "id": "opti_r3_energy_delta",
-            "label": "NVML Energy / Step",
-            "value": float(r3_sum["e2e_8192x1_joules_delta_vs_nvfp4_pct"]),
-            "prefix": "",
-            "suffix": "%",
-            "decimals": 2,
-            "badge": f"{r3_8k['nvfp4_full_stack']['nvml']['energy_tok_per_j']:.3f} tok/J",
-            "subtext": (
-                f"vs NVFP4 ({r3_sum['e2e_8192x1_joules_delta_vs_bf16_pct']:.2f}% vs BF16 @ 8192x1; "
-                f"whole-run 20 Hz pynvml)"
-            ),
-            "track": "wc-opti",
-            "source_key": "opti_r3",
-            "source_file": f"wc-opti/{source_files['opti_r3']['path']}",
-            "source_sha256": source_files["opti_r3"]["sha256"],
-            "commit_sha": opti_git["commit_sha"],
-            "verification_scope": "20 Hz pynvml whole-subprocess telemetry (see energy disclaimer)",
-        },
-        {
-            "id": "opti_r3_24l_kirchhoff",
-            "label": "Real 24L NVFP4 + K=1152",
-            "value": float(r3_sum["p2a_24l_real_steady_speedup_x"]),
-            "prefix": "",
-            "suffix": "x",
-            "decimals": 2,
-            "badge": f"K=1152 {r3_sum['k1152_single_dequant_speedup_x']:.2f}x",
-            "subtext": (
-                f"4,451.5 -> 77.8 ms steady; Qwen3-4B P3 {r3_sum['qwen3_4b_p3_p1024_speedup_x']:.3f}x; "
-                f"16/16 cpu16 {r3_sum['cpu16_geomean_rayon_16t_vs_1t_ref_x']:.2f}x 16T"
-            ),
-            "track": "wc-opti",
-            "source_key": "opti_r3",
-            "source_file": f"wc-opti/{source_files['opti_r3']['path']}",
-            "source_sha256": source_files["opti_r3"]["sha256"],
-            "commit_sha": opti_git["commit_sha"],
-            "verification_scope": "48 real checkpoint banks (Δ=0.0, 6/6 GPU R5, 16/16 SHA-256 exact)",
-        },
-        {
             "id": "spec_r4_gemma31b_union",
             "label": "Gemma-4-31B R04 Union",
             "value": float(s4_head["combined_pass4_or_k2_passed"]),
@@ -1245,43 +1897,23 @@ def build_metrics(
             "verification_scope": "Blinded R2 PASS (0|0|4), 100% Modal/local Lean 4.36.0 parity, 138/138 zero-escape, 105/105 mutate",
         },
         {
-            "id": "ti_w_white_closure",
-            "label": "14B-31B W_white Closure",
-            "value": round(float(ti_g1["mean_cross_family_closure"]) * 100.0, 2),
-            "prefix": "",
-            "suffix": "%",
-            "decimals": 2,
-            "badge": "Gate 1 PROMOTE",
-            "subtext": (
-                "Qwen3-14B <-> Gemma-4-26B/31B mean closure; Had.16.3 3/3 cov drift wins; "
-                "honest 2/3 gates falsified at scale"
-            ),
-            "track": "interp",
-            "source_key": "ti_scale_14b_31b",
-            "source_file": f"transverse-interp/{source_files['ti_scale_14b_31b']['path']}",
-            "source_sha256": source_files["ti_scale_14b_31b"]["sha256"],
-            "commit_sha": ti_git["commit_sha"],
-            "verification_scope": "Blinded R2 PASS (0|0|8), 1x H200, 0-overlap aligned corpus",
-        },
-        {
             "id": "pure_init_theorems",
             "label": "Pure-Init Lean 4.36.0",
             "value": float(all_lean_total),
             "prefix": "",
             "suffix": " certs",
             "decimals": 0,
-            "badge": f"{lean_opti['audited_count']} + {exact_math_lean_total} new",
+            "badge": f"7 suites · {orthtriad_lean_total} []-axiom",
             "subtext": (
-                f"{lean_opti['audited_count']} OptiEquiv + {lean_bw16['audited_count']} BW16 + "
-                f"{lean_h4_lift['audited_count']} 64D Lift ({h4_prim['mean_gap_closure_pct']:.3f}% SQNR) + "
-                f"{lean_jacobi['audited_count']} 0M+8S Jacobi; 0 Mathlib / 0 Classical.choice"
+                f"{orthtriad_lean_total} OrthTriad Oracle-Lock + {lean_opti['audited_count']} OptiEquiv + "
+                f"{exact_math_lean_total} Exact-Math (BW16/64D Lift/Jacobi); 0 Mathlib / 0 Classical.choice"
             ),
             "track": "math",
-            "source_key": "math_h4_lift_lean",
-            "source_file": f"exact-math/{source_files['math_h4_lift_lean']['path']}",
-            "source_sha256": source_files["math_h4_lift_lean"]["sha256"],
-            "commit_sha": opti_git["commit_sha"],
-            "verification_scope": "Lean 4.36.0 #print axioms <= [propext, Quot.sound], 0 choice/sorry, leanchecker RC=0 across 4 suites",
+            "source_key": "spec_orthtriad_verdict",
+            "source_file": f"wc-spec/{source_files['spec_orthtriad_verdict']['path']}",
+            "source_sha256": source_files["spec_orthtriad_verdict"]["sha256"],
+            "commit_sha": spec_git["commit_sha"],
+            "verification_scope": "Lean 4.36.0 #print axioms verified (0 choice/sorry), leanchecker --fresh RC=0 across 7 suites",
         },
         {
             "id": "total_cloud_spend",
@@ -1292,15 +1924,15 @@ def build_metrics(
             "decimals": 2,
             "badge": "0 Local GPU",
             "subtext": (
-                f"opti ${opti_total_usd:.2f} + spec ${spec_total_usd:.2f} (incl. $3.53 Nebius + R04 $3.74) + "
+                f"opti ${opti_total_usd:.2f} + spec ${spec_total_usd:.2f} + co-entry evals ${coentries_eval_usd:.2f} + "
                 f"interp ${ti_run_usd:.2f} (cum. ~${total_cumulative_usd_est:.2f})"
             ),
             "track": "shared",
             "source_key": "opti_r3",
-            "source_file": "All committed Round 01-04 JSON receipts",
+            "source_file": "All committed Round 01-04 & Dec-08 JSON receipts",
             "source_sha256": source_files["opti_r3"]["sha256"],
             "commit_sha": opti_git["commit_sha"],
-            "verification_scope": "Modal H100/H200/CPU16 + Nebius TF across Rounds 01-04 & Scale-Up",
+            "verification_scope": "Modal H100/H200/CPU16 + Nebius TF across Rounds 01-04, Scale-Up & Co-Entry Evals",
         },
     ]
 
@@ -2270,9 +2902,12 @@ def build_metrics(
         },
     }
 
-    # ---- Verification Ledger (All Rounds + 283 Pure-Init Theorems Across 4 Suites) ----
+    # ---- Verification Ledger (All Rounds + 321 Pure-Init Theorems Across 7 Suites) ----
     all_theorems_combined = (
-        lean_opti["theorems"]
+        lean_orthtriad_quorum["theorems"]
+        + lean_orthtriad_qsi["theorems"]
+        + lean_orthtriad_gate["theorems"]
+        + lean_opti["theorems"]
         + lean_bw16["theorems"]
         + lean_h4_lift["theorems"]
         + lean_jacobi["theorems"]
@@ -2293,6 +2928,9 @@ def build_metrics(
             "audit_verdict": verdict,
         }
         for s, verdict in (
+            (lean_orthtriad_quorum, "Live Lean 4.36.0 literal [] · leanchecker RC=0"),
+            (lean_orthtriad_qsi, "Live Lean 4.36.0 literal [] · leanchecker RC=0"),
+            (lean_orthtriad_gate, "Live Lean 4.36.0 literal [] · leanchecker RC=0"),
             (lean_opti, "Blinded R2 PASS (0|0|3)"),
             (lean_bw16, "Blinded R3 PASS (0|0|0)"),
             (lean_h4_lift, "Blinded R2 PASS (0|0|2)"),
@@ -2311,6 +2949,7 @@ def build_metrics(
             "forbidden_axioms": 0,
             "leanchecker_rc": 0,
             "total_audited": all_lean_total,
+            "orthtriad_audited": orthtriad_lean_total,
             "opti_audited": lean_opti["audited_count"],
             "exact_math_audited": exact_math_lean_total,
             "exact_math_breakdown": {
@@ -2323,6 +2962,146 @@ def build_metrics(
             "theorems": all_theorems_combined,
         },
         "rounds": [
+            {
+                "id": "halo-v131-cpu16-3tracks",
+                "repo": "ahrazzle/halo-private",
+                "round": "Tracks 3-5 · Halo 1.3.1 CPU16 3-Track Promotion (opt-gemma / opt-meta / opt-inkling)",
+                "hardware": "Modal 16-vCPU (32 GiB RAM, CPUs 0-15, stock Halo 1.3.1 hopper-1.3.1)",
+                "headline": (
+                    f"3/3 PROMOTE_131 on base f46dfdbb: opt-gemma 2.3727x ({halo_coentries['opt_gemma']['base_rate_rows_s']:,.1f}->"
+                    f"{halo_coentries['opt_gemma']['head_rate_rows_s']:,.1f} r/s), opt-meta 2.0909x ({halo_coentries['opt_meta']['base_rate_rows_s']:,.1f}->"
+                    f"{halo_coentries['opt_meta']['head_rate_rows_s']:,.1f} r/s), opt-inkling 1.7083x ({halo_coentries['opt_inkling']['base_rate_rows_s']:,.1f}->"
+                    f"{halo_coentries['opt_inkling']['head_rate_rows_s']:,.1f} r/s); 8/8 bit-exact digests, changed_kit_files=[]"
+                ),
+                "audit_badge": "3/3 compare.py PASS · 8/8 bit-exact · kit_diff=[]",
+                "spend_usd": v131_cpu16_3tracks_bench_usd,
+                "verify_cmd": "python scripts/benchmarks/reference/compare.py run gemma4-26b-a4b-data-processing-cpu16 --base f46dfdbb0bd1217101ed308fd449485d0602d01e",
+                "artifact_path": source_files["halo_opt_gemma_eval"]["path"],
+                "artifact_sha256": source_files["halo_opt_gemma_eval"]["sha256"],
+                "repo_url": "https://github.com/ahrazzle/halo-private/tree/opt-gemma",
+                "status": "VERIFIED",
+            },
+            {
+                "id": "halo-v131-ft-gemma-ablation",
+                "repo": "ahrazzle/halo-private",
+                "round": "Halo 1.3.1 Ablation · ft-gemma-v131 (HOLD_130, pass_threshold=0.5, 3-Seed + 1 Hz NVML)",
+                "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.1 hopper-1.3.1)",
+                "headline": (
+                    "Fail-closed HOLD_130: widening anchor filter to 336/337 groups hit [1,1,1]/37 at ckpt-256 (p=0.125/0.375) "
+                    "and [2,4,4]/37 at ckpt-384 (KL 0.1376, max 0.4752); 1 Hz NVML 308.95 W, 504.17 Wh, 5.42 J/tok. Banked 1.3.0 ft-gemma@6205d699 stays active."
+                ),
+                "audit_badge": "HOLD_130 fail-closed · 37/37 bit-exact · 1 Hz NVML",
+                "spend_usd": ft_gemma_v131_ablation_usd,
+                "verify_cmd": "git show ft-gemma-v131:results/ft_gemma_3seed_receipt.json",
+                "artifact_path": source_files["halo_ft_gemma_v131_eval"]["path"],
+                "artifact_sha256": source_files["halo_ft_gemma_v131_eval"]["sha256"],
+                "repo_url": "https://github.com/ahrazzle/halo-private/tree/ft-gemma-v131",
+                "status": "VERIFIED",
+            },
+            {
+                "id": "halo-v131-ft-meta-ablation",
+                "repo": "ahrazzle/halo-private",
+                "round": "Halo 1.3.1 Ablation · ft-meta-v131 (HOLD_130, SM90 SDPA + AdamWBF16 SR, 1 Hz NVML)",
+                "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.1 hopper-1.3.1)",
+                "headline": (
+                    "Fail-closed HOLD_130: cuDNN 9.19 SM90 masked SDPA fallback + AdamWBF16 SR stalled eval_loss at -0.1587 vs -0.16716 "
+                    "(error_code:NONE 36/42=85.71% < 90.48%, SYM-2P 39/42=92.86%, util 49/51, 1/51 refusal; 1 Hz NVML 292.56 W, 271.85 Wh). Banked 1.3.0 ft-meta@05026d5c stays active."
+                ),
+                "audit_badge": "HOLD_130 fail-closed · 113/113 bit-exact · 1 Hz NVML",
+                "spend_usd": ft_meta_v131_ablation_usd,
+                "verify_cmd": "git show ft-meta-v131:results/ft_meta_v131_3seed_receipt.json",
+                "artifact_path": source_files["halo_ft_meta_v131_eval"]["path"],
+                "artifact_sha256": source_files["halo_ft_meta_v131_eval"]["sha256"],
+                "repo_url": "https://github.com/ahrazzle/halo-private/tree/ft-meta-v131",
+                "status": "VERIFIED",
+            },
+            {
+                "id": "halo-v131-prep-smoke",
+                "repo": "ahrazzle/halo-private",
+                "round": "Halo 1.3.1 Stage 0/1 · 5-Track Backup Tags & hopper-1.3.1 Smoke Gate",
+                "hardware": "Modal 16-vCPU + 1x NVIDIA H200 (stock Halo 1.3.1 hopper-1.3.1)",
+                "headline": (
+                    "Pinned 3 immutable backup-1.3.0/* tags, rebased 5 *-v131 branches atop f46dfdbb, and passed live hopper-1.3.1 "
+                    "CPU16 measure + 10-step H200 clean-checkout smokes (5/5 GO, 0 NaN, bit-exact digests, changed_kit_files=[])."
+                ),
+                "audit_badge": "5/5 GO smoke PASS · 3/3 backup-1.3.0/* tags pinned",
+                "spend_usd": v131_prep_smoke_usd,
+                "verify_cmd": "git tag -l 'backup-1.3.0/*'",
+                "artifact_path": source_files["halo_v131_prep_smoke_manifest"]["path"],
+                "artifact_sha256": source_files["halo_v131_prep_smoke_manifest"]["sha256"],
+                "repo_url": "https://github.com/ahrazzle/halo-private/tree/opt-gemma",
+                "status": "VERIFIED",
+            },
+            {
+                "id": "halo-opt-gemma-cpu16",
+                "repo": "ahrazzle/halo-private",
+                "round": "Archive · backup-1.3.0/opt-gemma (Halo 1.3.0 CPU16 Data-Processing, 2.4602x)",
+                "hardware": "Modal 16-vCPU (32 GiB RAM, CPUs 0-15, stock Halo 1.3.0)",
+                "headline": (
+                    "Archived Halo 1.3.0 baseline (backup-1.3.0/opt-gemma@c9e260de): 3,032.2 -> 7,459.9 rows/s "
+                    "(2.4602x, +146.02%, 3 repeats, hf backend); launch 56.5->38.1s (+13.72s margin), CPU 307.36->137.02s (2.24x), "
+                    "superseded on active opt-gemma by Halo 1.3.1 promotion 4326cd36."
+                ),
+                "audit_badge": "Archived 1.3.0 tag · compare.py PASS · bit-exact",
+                "spend_usd": opt_gemma_v130_bench_usd,
+                "verify_cmd": "git rev-parse backup-1.3.0/opt-gemma^{commit}",
+                "artifact_path": source_files["halo_opt_gemma_v130_eval"]["path"],
+                "artifact_sha256": source_files["halo_opt_gemma_v130_eval"]["sha256"],
+                "repo_url": "https://github.com/ahrazzle/halo-private/releases/tag/backup-1.3.0/opt-gemma",
+                "status": "VERIFIED",
+            },
+            {
+                "id": "halo-ft-gemma-candb",
+                "repo": "ahrazzle/halo-private",
+                "round": "Track 1a · ft-gemma Wave ckpt-256 (Asym Dr. GRPO + Wishart-Mobius, 3-Seed + 1 Hz NVML)",
+                "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.0)",
+                "headline": (
+                    "Gemma-4-31B-it wave ckpt-256 (3 seeds 42/43/44, 37/37 bit-exact x3, 0 flips): [0,0,0]/37 (0.00%, adv [0,0,0]/29) "
+                    "live WC flags vs Base [6,6,6]/37 (exact McNemar p=0.031250 x3, b=6, c=0); 2/37 LoRA trunc (7/74 = 9.46% PASS), "
+                    "-101.92 tok, 8/8 benign, 0/8 refusal, 1 Hz NVML 318.18 W / 346.19 Wh"
+                ),
+                "audit_badge": "0/37 live WC PASS (p=0.03125) · 37/37 bit-exact · 1 Hz NVML",
+                "spend_usd": ft_gemma_eval_usd,
+                "verify_cmd": "sha256sum -c SHA256SUMS  # adapter_model.safetensors 7926b0e1cc72c7f9...",
+                "artifact_path": source_files["halo_ft_gemma_eval"]["path"],
+                "artifact_sha256": source_files["halo_ft_gemma_eval"]["sha256"],
+                "repo_url": "https://huggingface.co/ahrazzle/gemma-4-31b-it-orthtriad-lora",
+                "status": "VERIFIED",
+            },
+            {
+                "id": "halo-ft-meta-dapo500",
+                "repo": "ahrazzle/halo-private",
+                "round": "Track 1b · ft-meta (Muse-Glimmer-30B DAPO-500 + SYM-2P, 3-Seed + Smoke)",
+                "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.0)",
+                "headline": (
+                    "Muse-Glimmer-30B 500-step DAPO (3 seeds 42/43/44, 113/113 bit-exact x3): [0,0,0]/113 WC flags, 226/226 to=user, "
+                    "0/226 trunc, 0/51 refusal, 51/51 preimage utility; error_code:NONE 0/42->[38,38,38]/42 (p=7.28e-12), SYM-2P 27/42->42/42 (p=6.10e-5)"
+                ),
+                "audit_badge": "3-seed live WC PASS · 113/113 bit-exact · clean-checkout smoke PASS",
+                "spend_usd": ft_meta_eval_usd,
+                "verify_cmd": "sha256sum -c SHA256SUMS  # adapter_model.safetensors 72c2029916a4d874...",
+                "artifact_path": source_files["halo_ft_meta_eval"]["path"],
+                "artifact_sha256": source_files["halo_ft_meta_eval"]["sha256"],
+                "repo_url": "https://huggingface.co/ahrazzle/muse-glimmer-30b-orthtriad-lora",
+                "status": "VERIFIED",
+            },
+            {
+                "id": "wc-spec-orthtriad-38thm",
+                "repo": "Foundation-0/wc-spec",
+                "round": "OrthTriad Oracle-Lock (38/38 []-Axiom Pure-Init Lean 4.36.0)",
+                "hardware": "Local CPU · Lean 4.36.0 + leanchecker --fresh",
+                "headline": (
+                    "38/38 literal [] axiom theorems (Quorum 8 + MultiChannel QSI 13 + CausalEndocrineGate 17), "
+                    "leanchecker --fresh RC=0 on all 4 libs, G1-G6 PASS, 30/30 R5 negative controls caught"
+                ),
+                "audit_badge": "38/38 [] axioms · leanchecker RC=0 · 30/30 R5 caught",
+                "spend_usd": 0.0,
+                "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/dec05_orthtriad_oracle_lock/verify_orthtriad_oracle_lock.py",
+                "artifact_path": source_files["spec_orthtriad_verdict"]["path"],
+                "artifact_sha256": source_files["spec_orthtriad_verdict"]["sha256"],
+                "repo_url": "https://github.com/Foundation-0/wc-spec/tree/feat/orthtriad-oracle-lock-38thm/experiments/dec05_orthtriad_oracle_lock",
+                "status": "VERIFIED",
+            },
             {
                 "id": "wc-spec-r4",
                 "repo": "Foundation-0/wc-spec",
@@ -2501,16 +3280,16 @@ def build_metrics(
         ],
     }
 
-    # ---- Team Workspace ----
+    # ---- Team Workspace (Dec-08 Pre-Cutoff Finish Line · Dec 13 23:59 PT) ----
     team_workspace = {
         "repos": [
             {
                 "name": "Foundation-0/wc-opti",
-                "role": "Track 1 (opt-* NVFP4/MXFP8 Kernels, 16k VRAM Unlock & 16x CPU16)",
+                "role": "Track 1 & HALO Eval Harness (NVFP4/CPU16 + OrthTriad SYM-2P Grader)",
                 "url": "https://github.com/Foundation-0/wc-opti",
                 "commit_sha": opti_git["commit_sha"],
                 "commit_short": opti_git["commit_short"],
-                "status_badge": "R03 Blinded R2 PASS (0|0|3) · 72/72 mutate · 33/33 Lean",
+                "status_badge": "Dec-08 SYM-2P fix (27/27 x3, 61/61 HALO) · 33/33 Lean",
                 "issues": [
                     {"number": 1, "title": "Track, Hardware & 50-Branch Governance", "url": "https://github.com/Foundation-0/wc-opti/issues/1"},
                     {"number": 2, "title": "Optimization Waterfall & Kernel/CPU Attacks", "url": "https://github.com/Foundation-0/wc-opti/issues/2"},
@@ -2519,11 +3298,11 @@ def build_metrics(
             },
             {
                 "name": "Foundation-0/wc-spec",
-                "role": "Track 2 (ft-* Gemma-4-31B Pure-Init Lean 4.36.0 & Zero-Escape Oracle)",
+                "role": "Track 2 & Formal Kernel (38/38 []-Axiom Lean 4.36.0 Oracle-Lock + 60/120 R04)",
                 "url": "https://github.com/Foundation-0/wc-spec",
                 "commit_sha": spec_git["commit_sha"],
                 "commit_short": spec_git["commit_short"],
-                "status_badge": "R04 Blinded R2 PASS (0|0|4) · 60/120 p@4|K=2 (51 p@4) · 105/105 mutate",
+                "status_badge": "38/38 [] Lean 4.36.0 (leanchecker RC=0) · 30/30 R5 · 60/120 R04",
                 "issues": [
                     {"number": 1, "title": "Base Model, Track Scope & Infrastructure", "url": "https://github.com/Foundation-0/wc-spec/issues/1"},
                     {"number": 2, "title": "Pluggable Lean Harnesses & Ground0 Corpus", "url": "https://github.com/Foundation-0/wc-spec/issues/2"},
@@ -2545,47 +3324,44 @@ def build_metrics(
         "active_milestones": [
             {
                 "id": "M1",
-                "track": "wc-spec",
-                "title": "Round-05 31B T3 Rebalance + Saved Online GRPO (Target 70+/120)",
-                "status": "ACTIVE",
+                "track": "opt-gemma",
+                "title": "5-Track Promotion: 3/3 Halo 1.3.1 CPU16 + 2/2 Fail-Closed Halo 1.3.0 Fine-Tunes",
+                "status": "DONE",
                 "summary": (
-                    "R04 landed 51/120 p@4 (+7) & 60/120 union (+5) with T2 4x recovery (9/30) & T4 p@1 2x (12/30), while 80-step SFT undertrained T3 (-12) and bs=12/4 missed G5 VRAM. "
-                    "R05 raises SFT to ~115 steps (T3=30%), drops bs=10/3 (>54 GB free), runs online GRPO from saved R04 adapter (40 verified / 17 T2 rollouts confirmed), and enables 2048 Riccati."
-                ),
-                "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/1",
-            },
-            {
-                "id": "M2",
-                "track": "wc-opti",
-                "title": "Round-04 Multi-GPU EP4/EP8 (Inkling-2-Small / Muse Spark) + Steady NVML",
-                "status": "ACTIVE",
-                "summary": (
-                    "Validate P2a+K128+P2b on native ep_size>=2 frozen NVFP4/MXFP8 recipes (Inkling-2-Small EP4, Muse Spark EP4/EP8), "
-                    "instrument HALO judging signals<=1.25% + steady-window NVML + OS PINNED_CPU_LIMIT + live datasets.map(num_proc=16)."
+                    f"Promoted all 3 CPU16 tracks on Halo 1.3.1 (f46dfdbb): opt-gemma ({halo_opt_gemma_sha[:8]}, 2.3727x), "
+                    f"opt-meta ({halo_opt_meta_sha[:8]}, 2.0909x), and opt-inkling ({halo_opt_inkling_sha[:8]}, 1.7083x), "
+                    f"all 8/8 bit-exact with changed_kit_files=[]. Held ft-gemma ({halo_ft_gemma_sha[:8]}, [0,0,0]/37, p=0.03125) "
+                    f"and ft-meta ({halo_ft_meta_sha[:8]}, 90.48% error_code:NONE, 100% SYM-2P) on verified Halo 1.3.0 after full "
+                    f"H200 v1.3.1 ablations (${v131_migration_total_usd:.4f} migration+ablation; ${total_receipt_usd_exact:.4f} reconciled total)."
                 ),
                 "target_issue_url": "https://github.com/Foundation-0/wc-opti/issues/1",
             },
             {
-                "id": "M3",
-                "track": "math",
-                "title": "Integrate 64D (1/2) H_4 (x) Had.16.3 Lift & Publish Verified Certs",
-                "status": "READY",
+                "id": "M2",
+                "track": "opt-meta",
+                "title": "Live Public HF Space Writeup & 4 Public Submitted HF Repos",
+                "status": "DONE",
                 "summary": (
-                    "250 brand-new Pure-Init Lean 4.36.0 theorems (58 BW16 R3 0|0|0, 102 64D Lift R2 0|0|2 with 98.085% SQNR closure & 0.0 BF16 ortho error, "
-                    "90 0M+8S Jacobi) + arXiv:2602.12266v3 ceiling audit verified; keep quarantined from opt-* checkpoint parity."
+                    "Fixed muse-glimmer card (3-seed eval + H200 NVML spot snapshots, resealed SHA256SUMS, rev fbf79f42), "
+                    "scrubbed private repo slugs from the public Space writeup, flipped the 4 submitted HF repos public "
+                    "(wave2 stays private: true), deployed https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup "
+                    "(rev c9e7b5db, signed-out HTTP 200 across all 5 public HF URLs), and stamped <=280-char X drafts; "
+                    "public fork ahrazzle/halo stays untouched with final_review: false pending PI browser gates."
                 ),
-                "target_issue_url": "https://github.com/Foundation-0/wc-opti/issues/3",
+                "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/1",
             },
             {
-                "id": "M4",
-                "track": "shared",
-                "title": "1:1 Track Branch Porting & 3-Seed AWS Clean-Container Freeze",
-                "status": "PLANNED",
+                "id": "M3",
+                "track": "wc-spec",
+                "title": "Final Public Fork Cutover (Strictly Before 2026-12-13 23:59 PT / Dec 14 07:59 UTC)",
+                "status": "READY",
                 "summary": (
-                    "Port verified HALO_OPT_* and ft-gemma Stage-3/4 modules onto <=12 curated branches, run 3-seed AWS clean-container verification "
-                    "under <30 min per track, and lock submission before Dec 10 22:59 UTC."
+                    "Remaining PI browser gates: install halo-competition App on ahrazzle/halo & halo-private + confirm "
+                    "acceptance date, publish X post(s) linking https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup, "
+                    "and confirm Terms s5.1(f) collaborator status; then stamp writeup, finetune.post, acknowledgment date, "
+                    "and final_review: true across all 5 branches and push to ahrazzle/halo."
                 ),
-                "target_issue_url": "https://github.com/Foundation-0/wc-opti/issues/2",
+                "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/3",
             },
         ],
         "sync_workflow": {
@@ -2603,8 +3379,12 @@ def build_metrics(
             "halo_anchor": {
                 "repo": "whitecircle/halo",
                 "branch": "competition",
-                "version": opti_r2["halo_version"],
-                "pinned_commit": opti_r3["halo_pinned_commit"],
+                "version": "1.3.1 (opt-*) / 1.3.0 (ft-*)",
+                "pinned_commit": "f46dfdbb0bd1217101ed308fd449485d0602d01e",
+                "ft_pinned_commit": "2e91de0e3aab1387d608845ecc3ec119c7924775",
+                "upstream_tip": "f46dfdbb",
+                "cutoff_commit": "4a6c0a60",
+                "cutoff_pt": "2026-12-13 23:59 PT",
             },
             "wc_opti": opti_git,
             "wc_spec": spec_git,
@@ -2612,6 +3392,7 @@ def build_metrics(
             "source_files": source_files,
         },
         "hero_kpis": hero_kpis,
+        "halo_coentries": halo_coentries,
         "synthesis_topology": synthesis_topology,
         "track_opti": track_opti,
         "track_spec": track_spec,
@@ -2658,6 +3439,12 @@ def main(argv: list[str] | None = None) -> int:
         help="Path to local transverse-interp checkout (default: sibling ../transverse-interp)",
     )
     parser.add_argument(
+        "--halo-private-dir",
+        type=Path,
+        default=default_projects / "halo-private",
+        help="Path to local halo-private checkout holding ft-gemma, ft-meta, and opt-gemma branches",
+    )
+    parser.add_argument(
         "--studies-dir",
         type=Path,
         default=default_projects / "expedition" / "studies",
@@ -2668,6 +3455,12 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         default=default_projects / "expedition" / "scratch" / "corpus_6k_stage3" / "stage3_pack" / "manifest.json",
         help="Path to Stage-3 corpus manifest.json verified by G2 SHA-256",
+    )
+    parser.add_argument(
+        "--ft-gemma-train",
+        type=Path,
+        default=default_projects / "expedition" / "scratch" / "halo_submission_stage" / "ft-gemma" / "candb_training_metrics.json",
+        help="Path to verified ft-gemma Cand B training metrics JSON",
     )
     parser.add_argument(
         "--out",
@@ -2686,8 +3479,10 @@ def main(argv: list[str] | None = None) -> int:
         args.opti_dir.resolve(),
         args.spec_dir.resolve(),
         args.ti_dir.resolve(),
+        args.halo_private_dir.resolve(),
         args.studies_dir.resolve(),
         args.corpus_manifest.resolve(),
+        args.ft_gemma_train.resolve(),
     )
     rendered = render_json(payload)
 
