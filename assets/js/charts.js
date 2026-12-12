@@ -161,7 +161,11 @@ export function edgeTone(type) {
 
 /* ------------------------------------------------------------ UI atoms */
 
-export const chip = (text, tone = 'slate', extra = '') => h('span', { class: `chip tone-${tone}${extra ? ` ${extra}` : ''}` }, text);
+/* Short chips stay on one line; long ones wrap inside their box instead of spilling out. */
+export const chip = (text, tone = 'slate', extra = '') => {
+  const long = String(text ?? '').length > 16;
+  return h('span', { class: `chip tone-${tone}${extra ? ` ${extra}` : ''}${long ? ' is-wrap' : ''}` }, text);
+};
 
 export function stat(label, value, { sub, tone = 'slate', team = false, title } = {}) {
   return h('div', { class: `stat tone-${tone}${team ? ' team-only' : ''}`, title: title || null },
@@ -280,8 +284,8 @@ const ro = typeof ResizeObserver === 'function'
       const rec = registry.get(entry.target);
       if (!rec) continue;
       const w = Math.round(entry.contentRect.width);
-      if (w > 0 && Math.abs(w - rec.w) > 4) {
-        rec.w = Math.max(280, w);
+      if (w > 0 && Math.abs(Math.max(680, w) - rec.w) > 4) {
+        rec.w = Math.max(680, w);
         rec.draw(rec.w);
       }
     }
@@ -291,7 +295,7 @@ const ro = typeof ResizeObserver === 'function'
 /** Draw at the container's pixel width (crisp text) and redraw on resize. */
 export function mount(container, draw) {
   const measured = Math.round(container.clientWidth || 0);
-  const w = Math.max(280, measured || 640);
+  const w = Math.max(680, measured || 640);
   registry.set(container, { w, draw });
   if (ro) ro.observe(container);
   draw(w);
@@ -470,8 +474,8 @@ export function hBarChart(container, cfg) {
     const multi = series.length > 1;
     const hasSub = rows.some((r) => r.sub);
     const rowH = cfg.rowH || Math.max(hasSub ? 40 : 28, multi ? series.length * 15 + 12 : 0);
-    const narrow = W < 560;
-    const labelW = Math.round(Math.min(cfg.labelW || 220, W * (narrow ? 0.36 : 0.32)));
+    const narrow = W < 700;
+    const labelW = Math.round(Math.min(cfg.labelW || 220, W * (narrow ? 0.44 : 0.32)));
     const noteW = cfg.noteW ? Math.round(Math.min(cfg.noteW, W * (narrow ? 0.24 : 0.26))) : 0;
     const m = { t: 6 + Math.min(2, refs.length) * 15, r: 14 + noteW, b: 24, l: labelW + 12 };
     const H = m.t + rows.length * rowH + m.b;

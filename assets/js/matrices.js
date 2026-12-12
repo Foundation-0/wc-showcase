@@ -23,17 +23,32 @@ const na = () => h('span', { class: 'na' }, 'n/a');
 const colCls = (c) => [c.num && 'num', c.team && 'team-only', c.cls].filter(Boolean).join(' ') || null;
 const arr = (v) => (Array.isArray(v) ? v : []);
 
+/* Wide, text-heavy tables read better as one labelled card per row; short numeric ones stay tables. */
+function wantsCards(columns, rows) {
+  if (columns.length < 5) return false;
+  const sample = arr(rows).slice(0, 3);
+  if (!sample.length) return false;
+  const len = (r) => columns.reduce((n, c, i) => {
+    try {
+      const v = c.render ? c.render(r, i) : r?.[c.key];
+      const t = v && typeof v === 'object' && 'textContent' in v ? v.textContent : String(v ?? '');
+      return n + t.length;
+    } catch { return n; }
+  }, 0);
+  return sample.reduce((n, r) => n + len(r), 0) / sample.length > 120;
+}
+
 export function dataTable({ columns, rows, caption, rowAttrs, compact = false }) {
   const head = h('tr', null, columns.map((c) => h('th', { scope: 'col', class: colCls(c), title: c.title || null }, c.label)));
   const body = arr(rows).map((r, i) => h('tr', rowAttrs ? rowAttrs(r, i) : null, columns.map((c) => {
     const content = c.render ? c.render(r, i) : fmtAuto(r?.[c.key]);
     return c.header
-      ? h('th', { scope: 'row', class: colCls(c) }, content)
-      : h('td', { class: colCls(c) }, content);
+      ? h('th', { scope: 'row', class: colCls(c), 'data-label': c.label }, content)
+      : h('td', { class: colCls(c), 'data-label': c.label }, content);
   })));
   return h('div', {
     class: `tbl-wrap${compact ? ' is-compact' : ''}`, role: 'region', 'aria-label': caption || 'Data table', tabindex: 0,
-  }, h('table', { class: 'tbl' },
+  }, h('table', { class: `tbl${wantsCards(columns, rows) ? ' is-cards' : ''}` },
     caption ? h('caption', { class: 'sr-only' }, caption) : null,
     h('thead', null, head),
     h('tbody', null, body)));
@@ -85,13 +100,13 @@ export function sortableTable({ columns, rows, caption, rowAttrs, compact = fals
     }
     tbody.replaceChildren(...list.map((r, i) => h('tr', rowAttrs ? rowAttrs(r, i) : null, columns.map((c) => {
       const content = c.render ? c.render(r, i) : fmtAuto(r?.[c.key]);
-      return c.header ? h('th', { scope: 'row', class: colCls(c) }, content) : h('td', { class: colCls(c) }, content);
+      return c.header ? h('th', { scope: 'row', class: colCls(c), 'data-label': c.label }, content) : h('td', { class: colCls(c), 'data-label': c.label }, content);
     }))));
   }
   draw();
   return h('div', {
     class: `tbl-wrap${compact ? ' is-compact' : ''}`, role: 'region', 'aria-label': caption || 'Sortable table', tabindex: 0,
-  }, h('table', { class: 'tbl is-sortable' },
+  }, h('table', { class: `tbl is-sortable${wantsCards(columns, rows) ? ' is-cards' : ''}` },
     caption ? h('caption', { class: 'sr-only' }, `${caption}. Column headers are sortable buttons.`) : null,
     h('thead', null, h('tr', null, ths)),
     tbody));

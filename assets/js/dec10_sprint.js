@@ -164,7 +164,7 @@ function buildCpu16Svg(sprint) {
         : null,
       sv('rect', { x: padL, y: barY, width: w, height: barH, rx: 4, fill: 'color-mix(in srgb, var(--emerald) 78%, transparent)' }),
       sv('text', {
-        x: padL + w + 8, y: barY + 15, fill: 'var(--emerald)', class: 'mono', 'font-size': 11.5, 'font-weight': 600,
+        x: padL + plotW + 12, y: barY + 15, fill: 'var(--emerald)', class: 'mono', 'font-size': 12, 'font-weight': 600,
         text: `${fmt(t.speedup_x, 2)}x · ${fmt(t.head_rate / 1000, 1)}k r/s`,
       }),
     );
