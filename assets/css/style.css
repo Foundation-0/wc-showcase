@@ -2996,3 +2996,62 @@ html, body { background-image: none !important; background-color: var(--bg); }
 @media (min-width: 1000px) { .kpi { grid-template-columns: minmax(200px, 1fr) minmax(190px, 0.8fr) minmax(0, 3fr) auto; } }
 .tbl.is-cards td::before { flex-basis: 10.5rem; font-family: var(--font-ui); font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--muted); }
 .stat-l { font-family: var(--font-ui); font-size: 13px; letter-spacing: 0; text-transform: none; }
+
+/* ======================================================================
+   EDITORIAL PASS
+   Retire the "terminal dashboard" idioms: tiny letter-spaced mono capitals,
+   pill-numbered eyebrows, gradient text, oversized monospace in headings.
+   One calm typographic voice: sentence-case labels in the UI face, mono kept
+   only where the characters themselves matter (ids, hashes, numbers in code).
+   ====================================================================== */
+
+/* labels: sentence case, UI face, quiet */
+.eyebrow, .stat-l, .meta-k, .subnav-k, .pager-k, .guide-k, .guide-title, .tab-sub, .kpi-top .chip,
+.panel-kicker, .doc-pill-k, .tone-key, .tbl.is-cards td::before, .tbl thead th, .sort-btn,
+.psm-scale-h, .bk-k, .kg-k, .gate-k, .diag-badge {
+  font-family: var(--font-ui);
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+.eyebrow { font-size: 14px; font-weight: 500; color: var(--muted); gap: 10px; margin-bottom: 12px; }
+.eyebrow-n { min-width: 0; padding: 0; background: none; border-radius: 0; color: var(--emerald); font-family: var(--font-mono); font-weight: 600; font-size: 13px; }
+.eyebrow-n::after { content: ""; display: inline-block; width: 18px; height: 1px; background: var(--line-2); margin-left: 10px; vertical-align: middle; }
+.eyebrow-cyan .eyebrow-n, .eyebrow-violet .eyebrow-n { background: none; }
+.guide-title { font-size: 14px; font-weight: 500; color: var(--muted); }
+.guide-k, .pager-k { font-size: 13px; color: var(--muted); }
+.subnav-k { font-size: 13px; }
+.tbl thead th { font-size: 13px; font-weight: 600; color: var(--text-2); }
+.tbl.is-cards thead tr::before { font-family: var(--font-ui); text-transform: none; letter-spacing: 0; font-size: 13px; }
+.tbl.is-cards .sort-btn { font-size: 13px; }
+.tone-key { font-size: 13px; }
+
+/* headings: calmer scale, solid colour, no gradient text */
+.display { font-weight: 650; font-size: clamp(2.4rem, 1.3rem + 4.2vw, 4.2rem); line-height: 1.04; letter-spacing: -0.03em; }
+.display em { background: none !important; -webkit-background-clip: border-box; background-clip: border-box; color: var(--emerald); -webkit-text-fill-color: currentColor; }
+.section-head h2 { font-weight: 620; font-size: clamp(1.6rem, 1.1rem + 1.7vw, 2.3rem); line-height: 1.18; letter-spacing: -0.022em; }
+.section-head h2 code, .display code {
+  font-family: inherit; font-weight: inherit; font-size: 1em; letter-spacing: inherit;
+  background: none; box-shadow: none; padding: 0; color: var(--emerald); white-space: normal;
+}
+.panel-head h3, .panel > h3 { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; }
+.lede { font-size: clamp(1.02rem, 0.96rem + 0.3vw, 1.15rem); line-height: 1.65; color: var(--text-2); }
+
+/* inline code: quiet, not boxed */
+.lede code, .panel p code, .pts code, .tbl td code, .callout code {
+  background: color-mix(in oklab, var(--slate) 12%, transparent); box-shadow: none; border-radius: 5px; padding: 1px 6px; font-size: 0.88em;
+}
+
+/* chips: lighter */
+.chip { font-weight: 500; }
+.chip.mono { font-family: var(--font-ui); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.kpi-badge { font-family: var(--font-ui); font-size: 12.5px; }
+
+/* numbers keep tabular figures but drop the typewriter look where they sit in prose-like rows */
+.kpi-sub, .stat-v, .tbl td.num, .impact-metric, .kpi-num { font-family: var(--font-display); font-variant-numeric: tabular-nums; }
+.stat-v { font-weight: 600; }
+.tbl td.num { font-size: 14.5px; }
+
+/* section rhythm */
+.section { padding-top: clamp(48px, 6vw, 88px); }
+.section-head { margin-bottom: 32px; }
+.nav-links a { font-size: 14px; }
