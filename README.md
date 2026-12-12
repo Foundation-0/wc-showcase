@@ -49,7 +49,7 @@ python3 -m json.tool data/dec10_sprint.json > /dev/null
 | `data/metrics.json` | Canonical SHA-pinned historical `v3` telemetry payload (`41` sources, `19` reconciled rounds, `321` Lean `4.36.0` certificates) |
 | `assets/js/dec10_sprint.js` | Interactive renderer for the Impact Strip, CPU16/GPU SVG charts, filterable/sortable 11-track table, 4-layer Interlock SVG, and Transfer Lineage |
 | `assets/js/{app,charts,matrices}.js` | Core telemetry orchestrator, zero-dep SVG primitives, sortable tables, topology graph, and SHA provenance drawer |
-| `assets/css/style.css` | Dark telemetry stylesheet (responsive, accessible, reduced-motion & print rules, zero external fonts/CDNs) |
+| `assets/css/style.css` | Eido-style OKLCH design system (dark + light themes, responsive, accessible, reduced-motion & print rules, zero external fonts/CDNs) |
 | `docs/BREAKTHROUGHS_AND_ARCHITECTURE.md` | Technical reference for all C11, Hopper GPU, FT, `30B/31B` Wishart `GI-4`, Lean `4.36.0`, and partner results |
 | `docs/PROCESS_AND_VERIFICATION.md` | Verification oracles, clean-diff gates, disjoint composition, and expectation-mismatch inversion methodology |
 | `docs/CROSS_PROJECT_TRANSFER_PLAYBOOK.md` | Exact-operator transfer playbook for `hone`, `SiliQuant`/`PC-WSC`, `SiliKernels`, `Weft`, and `Aletheia` |
