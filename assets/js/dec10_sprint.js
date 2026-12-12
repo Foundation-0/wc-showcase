@@ -113,8 +113,8 @@ function buildCpu16Svg(sprint) {
   [0, 5, 10, 15, 20, 25, 30].filter((v) => v <= maxVal).forEach((v) => {
     const x = sx(v);
     svg.append(
-      sv('line', { x1: x, y1: padT - 6, x2: x, y2: H - padB, stroke: 'rgba(148,163,184,0.14)', 'stroke-width': 1 }),
-      sv('text', { x, y: H - 12, 'text-anchor': 'middle', fill: '#8796aa', class: 'mono', 'font-size': 11, text: `${v}x` }),
+      sv('line', { x1: x, y1: padT - 6, x2: x, y2: H - padB, stroke: 'color-mix(in srgb, var(--slate) 14%, transparent)', 'stroke-width': 1 }),
+      sv('text', { x, y: H - 12, 'text-anchor': 'middle', fill: 'var(--muted)', class: 'mono', 'font-size': 11, text: `${v}x` }),
     );
   });
 
@@ -124,10 +124,10 @@ function buildCpu16Svg(sprint) {
     svg.append(
       sv('line', {
         x1: rx, y1: padT - 12, x2: rx, y2: H - padB,
-        stroke: '#f5a623', 'stroke-width': 1.5, 'stroke-dasharray': '5 4',
+        stroke: 'var(--amber)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4',
       }),
       sv('text', {
-        x: rx + 5, y: padT - 16, fill: '#f5a623', class: 'mono', 'font-size': 10.5,
+        x: rx + 5, y: padT - 16, fill: 'var(--amber)', class: 'mono', 'font-size': 10.5,
         text: `Public bar ${fmt(sum.public_rival_bar_x, 2)}x`,
       }),
     );
@@ -139,10 +139,10 @@ function buildCpu16Svg(sprint) {
     svg.append(
       sv('line', {
         x1: gx, y1: padT - 12, x2: gx, y2: H - padB,
-        stroke: '#10e89b', 'stroke-width': 1.5, 'stroke-dasharray': '3 3',
+        stroke: 'var(--emerald)', 'stroke-width': 1.5, 'stroke-dasharray': '3 3',
       }),
       sv('text', {
-        x: gx - 6, y: padT - 16, 'text-anchor': 'end', fill: '#10e89b', class: 'mono', 'font-size': 10.5,
+        x: gx - 6, y: padT - 16, 'text-anchor': 'end', fill: 'var(--emerald)', class: 'mono', 'font-size': 10.5,
         text: `7-track geomean ${fmt(sum.geomean_all7_x, 2)}x`,
       }),
     );
@@ -157,14 +157,14 @@ function buildCpu16Svg(sprint) {
 
     const g = sv('g', { class: 'sprint-bar-row' },
       sv('rect', { x: 0, y, width: W, height: rowH - 2, rx: 6, fill: 'transparent', class: 'sprint-row-hit' }),
-      sv('text', { x: padL - 10, y: barY + 15, 'text-anchor': 'end', fill: '#e6edf5', class: 'mono', 'font-size': 12, 'font-weight': 600, text: t.track }),
-      sv('rect', { x: padL, y: barY, width: plotW, height: barH, rx: 4, fill: 'rgba(148,163,184,0.08)' }),
+      sv('text', { x: padL - 10, y: barY + 15, 'text-anchor': 'end', fill: 'var(--text)', class: 'mono', 'font-size': 12, 'font-weight': 600, text: t.track }),
+      sv('rect', { x: padL, y: barY, width: plotW, height: barH, rx: 4, fill: 'color-mix(in srgb, var(--slate) 8%, transparent)' }),
       isNum(t.pre_c11_x)
-        ? sv('rect', { x: padL, y: barY + 5, width: Math.max(2, sx(t.pre_c11_x) - padL), height: barH - 10, rx: 3, fill: 'rgba(56,189,248,0.45)' })
+        ? sv('rect', { x: padL, y: barY + 5, width: Math.max(2, sx(t.pre_c11_x) - padL), height: barH - 10, rx: 3, fill: 'color-mix(in srgb, var(--cyan) 45%, transparent)' })
         : null,
-      sv('rect', { x: padL, y: barY, width: w, height: barH, rx: 4, fill: 'rgba(16,232,155,0.78)' }),
+      sv('rect', { x: padL, y: barY, width: w, height: barH, rx: 4, fill: 'color-mix(in srgb, var(--emerald) 78%, transparent)' }),
       sv('text', {
-        x: padL + w + 8, y: barY + 15, fill: '#10e89b', class: 'mono', 'font-size': 11.5, 'font-weight': 600,
+        x: padL + w + 8, y: barY + 15, fill: 'var(--emerald)', class: 'mono', 'font-size': 11.5, 'font-weight': 600,
         text: `${fmt(t.speedup_x, 2)}x · ${fmt(t.head_rate / 1000, 1)}k r/s`,
       }),
     );
@@ -191,7 +191,7 @@ function buildGpuSvg(sprint) {
   const sx = (v) => padL + (Math.max(0, v) / maxSp) * leftPlotW;
   const maxMem = Math.max(44, ...tracks.map((t) => Math.max(0, -(Number(t.vram_delta_gib) || 0)) + 4));
 
-  const toneColor = (k) => (k === 'official' ? '#10e89b' : (k === 'mixed' ? '#f5a623' : '#38bdf8'));
+  const toneColor = (k) => (k === 'official' ? 'var(--emerald)' : (k === 'mixed' ? 'var(--amber)' : 'var(--cyan)'));
 
   const svg = sv('svg', {
     class: 'sprint-svg',
@@ -201,22 +201,22 @@ function buildGpuSvg(sprint) {
   });
 
   svg.append(
-    sv('text', { x: padL, y: 18, fill: '#b4c0ce', class: 'mono', 'font-size': 11, 'font-weight': 600, text: 'THROUGHPUT SPEEDUP (x VS STOCK HALO v1.3.1)' }),
-    sv('text', { x: rightX, y: 18, fill: '#b4c0ce', class: 'mono', 'font-size': 11, 'font-weight': 600, text: 'PEAK HBM SAVED (GiB) & OOM UNLOCKS' }),
-    sv('line', { x1: splitX + 18, y1: 12, x2: splitX + 18, y2: H - 18, stroke: 'rgba(148,163,184,0.16)', 'stroke-width': 1 }),
+    sv('text', { x: padL, y: 18, fill: 'var(--text-2)', class: 'mono', 'font-size': 11, 'font-weight': 600, text: 'THROUGHPUT SPEEDUP (x VS STOCK HALO v1.3.1)' }),
+    sv('text', { x: rightX, y: 18, fill: 'var(--text-2)', class: 'mono', 'font-size': 11, 'font-weight': 600, text: 'PEAK HBM SAVED (GiB) & OOM UNLOCKS' }),
+    sv('line', { x1: splitX + 18, y1: 12, x2: splitX + 18, y2: H - 18, stroke: 'color-mix(in srgb, var(--slate) 16%, transparent)', 'stroke-width': 1 }),
   );
 
   // 1.0x baseline line
   const x1 = sx(1.0);
   svg.append(
-    sv('line', { x1, y1: padT - 8, x2: x1, y2: H - padB, stroke: 'rgba(148,163,184,0.38)', 'stroke-dasharray': '4 3', 'stroke-width': 1.2 }),
-    sv('text', { x: x1, y: H - 12, 'text-anchor': 'middle', fill: '#8796aa', class: 'mono', 'font-size': 10.5, text: '1.0x base' }),
+    sv('line', { x1, y1: padT - 8, x2: x1, y2: H - padB, stroke: 'color-mix(in srgb, var(--slate) 38%, transparent)', 'stroke-dasharray': '4 3', 'stroke-width': 1.2 }),
+    sv('text', { x: x1, y: H - 12, 'text-anchor': 'middle', fill: 'var(--muted)', class: 'mono', 'font-size': 10.5, text: '1.0x base' }),
   );
   [1.5, 2.0, 2.5].filter((v) => v <= maxSp).forEach((v) => {
     const x = sx(v);
     svg.append(
-      sv('line', { x1: x, y1: padT - 4, x2: x, y2: H - padB, stroke: 'rgba(148,163,184,0.12)', 'stroke-width': 1 }),
-      sv('text', { x, y: H - 12, 'text-anchor': 'middle', fill: '#8796aa', class: 'mono', 'font-size': 10.5, text: `${v.toFixed(1)}x` }),
+      sv('line', { x1: x, y1: padT - 4, x2: x, y2: H - padB, stroke: 'color-mix(in srgb, var(--slate) 12%, transparent)', 'stroke-width': 1 }),
+      sv('text', { x, y: H - 12, 'text-anchor': 'middle', fill: 'var(--muted)', class: 'mono', 'font-size': 10.5, text: `${v.toFixed(1)}x` }),
     );
   });
 
@@ -232,13 +232,13 @@ function buildGpuSvg(sprint) {
 
     const g = sv('g', { class: 'sprint-bar-row' },
       sv('rect', { x: 0, y, width: W, height: rowH - 4, rx: 6, fill: 'transparent', class: 'sprint-row-hit' }),
-      sv('text', { x: padL - 10, y: barY + 12, 'text-anchor': 'end', fill: '#e6edf5', class: 'mono', 'font-size': 12, 'font-weight': 600, text: t.track }),
-      sv('text', { x: padL - 10, y: barY + 27, 'text-anchor': 'end', fill: '#8796aa', class: 'mono', 'font-size': 10, text: t.hardware }),
-      sv('rect', { x: padL, y: barY, width: leftPlotW, height: barH, rx: 4, fill: 'rgba(148,163,184,0.08)' }),
+      sv('text', { x: padL - 10, y: barY + 12, 'text-anchor': 'end', fill: 'var(--text)', class: 'mono', 'font-size': 12, 'font-weight': 600, text: t.track }),
+      sv('text', { x: padL - 10, y: barY + 27, 'text-anchor': 'end', fill: 'var(--muted)', class: 'mono', 'font-size': 10, text: t.hardware }),
+      sv('rect', { x: padL, y: barY, width: leftPlotW, height: barH, rx: 4, fill: 'color-mix(in srgb, var(--slate) 8%, transparent)' }),
       isNum(t.warm_4k_x)
         ? sv('rect', {
             x: padL, y: barY + 2, width: Math.max(4, sx(t.warm_4k_x) - padL), height: barH - 4, rx: 3,
-            fill: 'rgba(245,166,35,0.28)', stroke: '#f5a623', 'stroke-dasharray': '3 2', 'stroke-width': 1,
+            fill: 'color-mix(in srgb, var(--amber) 28%, transparent)', stroke: 'var(--amber)', 'stroke-dasharray': '3 2', 'stroke-width': 1,
           })
         : null,
       sv('rect', { x: padL, y: barY, width: w, height: barH, rx: 4, fill: col, 'fill-opacity': 0.82 }),
@@ -249,18 +249,18 @@ function buildGpuSvg(sprint) {
       }),
       sv('text', { x: padL, y: barY + 37, fill: col, class: 'mono', 'font-size': 9.8, text: t.tier }),
       // Right side VRAM bar
-      sv('rect', { x: rightX, y: barY, width: rightW - 110, height: barH, rx: 4, fill: 'rgba(148,163,184,0.08)' }),
+      sv('rect', { x: rightX, y: barY, width: rightW - 110, height: barH, rx: 4, fill: 'color-mix(in srgb, var(--slate) 8%, transparent)' }),
       saved > 0
-        ? sv('rect', { x: rightX, y: barY, width: Math.max(4, memW), height: barH, rx: 4, fill: 'rgba(56,189,248,0.75)' })
+        ? sv('rect', { x: rightX, y: barY, width: Math.max(4, memW), height: barH, rx: 4, fill: 'color-mix(in srgb, var(--cyan) 75%, transparent)' })
         : null,
       sv('text', {
         x: rightX + Math.max(4, memW) + 8, y: barY + 15,
-        fill: saved > 0 ? '#38bdf8' : '#8796aa', class: 'mono', 'font-size': 11, 'font-weight': 600,
+        fill: saved > 0 ? 'var(--cyan)' : 'var(--muted)', class: 'mono', 'font-size': 11, 'font-weight': 600,
         text: saved > 0 ? `−${fmt(saved, 2)} GiB` : '0 GiB (bs=1)',
       }),
       t.oom_unlock
-        ? sv('text', { x: rightX, y: barY + 37, fill: '#10e89b', class: 'mono', 'font-size': 9.8, text: t.oom_unlock.slice(0, 52) })
-        : sv('text', { x: rightX, y: barY + 37, fill: '#8796aa', class: 'mono', 'font-size': 9.8, text: t.vram_summary.slice(0, 52) }),
+        ? sv('text', { x: rightX, y: barY + 37, fill: 'var(--emerald)', class: 'mono', 'font-size': 9.8, text: t.oom_unlock.slice(0, 52) })
+        : sv('text', { x: rightX, y: barY + 37, fill: 'var(--muted)', class: 'mono', 'font-size': 9.8, text: t.vram_summary.slice(0, 52) }),
     );
     tipBind(g, tip);
     svg.append(g);
@@ -453,21 +453,21 @@ function buildInterlockSvg(layers, activeId, onSelect) {
 
   const defs = sv('defs', null,
     sv('marker', { id: 'arr-em', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' },
-      sv('path', { d: 'M0,1 L9,5 L0,9 z', fill: '#10e89b' })),
+      sv('path', { d: 'M0,1 L9,5 L0,9 z', fill: 'var(--emerald)' })),
     sv('marker', { id: 'arr-cy', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' },
-      sv('path', { d: 'M0,1 L9,5 L0,9 z', fill: '#38bdf8' })),
+      sv('path', { d: 'M0,1 L9,5 L0,9 z', fill: 'var(--cyan)' })),
     sv('marker', { id: 'arr-vi', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse' },
-      sv('path', { d: 'M0,1 L9,5 L0,9 z', fill: '#a78bfa' })),
+      sv('path', { d: 'M0,1 L9,5 L0,9 z', fill: 'var(--violet)' })),
   );
   svg.append(defs);
 
   // Connecting edges
   const edges = [
-    { d: 'M 255 62 L 324 102', stroke: '#10e89b', marker: 'url(#arr-em)' },
-    { d: 'M 255 182 L 324 142', stroke: '#38bdf8', marker: 'url(#arr-cy)' },
-    { d: 'M 484 122 L 542 74', stroke: '#a78bfa', marker: 'url(#arr-vi)' },
-    { d: 'M 484 122 L 542 174', stroke: '#f2c94c', marker: 'url(#arr-cy)' },
-    { d: 'M 695 118 L 695 140', stroke: '#f2c94c', marker: 'url(#arr-cy)' },
+    { d: 'M 255 62 L 324 102', stroke: 'var(--emerald)', marker: 'url(#arr-em)' },
+    { d: 'M 255 182 L 324 142', stroke: 'var(--cyan)', marker: 'url(#arr-cy)' },
+    { d: 'M 484 122 L 542 74', stroke: 'var(--violet)', marker: 'url(#arr-vi)' },
+    { d: 'M 484 122 L 542 174', stroke: 'var(--gold)', marker: 'url(#arr-cy)' },
+    { d: 'M 695 118 L 695 140', stroke: 'var(--gold)', marker: 'url(#arr-cy)' },
   ];
   edges.forEach((e) => svg.append(sv('path', {
     d: e.d, fill: 'none', stroke: e.stroke, 'stroke-width': 2, 'stroke-opacity': 0.72, 'marker-end': e.marker,
@@ -475,17 +475,17 @@ function buildInterlockSvg(layers, activeId, onSelect) {
 
   // Center Zero-Overlap Composable Fusion badge
   svg.append(
-    sv('rect', { x: 326, y: 84, width: 156, height: 76, rx: 10, fill: 'rgba(16,232,155,0.10)', stroke: '#10e89b', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }),
-    sv('text', { x: 404, y: 108, 'text-anchor': 'middle', fill: '#10e89b', class: 'mono', 'font-size': 10.5, 'font-weight': 700, text: 'ZERO-OVERLAP FUSION' }),
-    sv('text', { x: 404, y: 126, 'text-anchor': 'middle', fill: '#e6edf5', class: 'mono', 'font-size': 10, text: 'halo/data ∩ halo/kernels = ∅' }),
-    sv('text', { x: 404, y: 144, 'text-anchor': 'middle', fill: '#b4c0ce', class: 'mono', 'font-size': 9.5, text: 'Escapes 85/100 CPU cap' }),
+    sv('rect', { x: 326, y: 84, width: 156, height: 76, rx: 10, fill: 'color-mix(in srgb, var(--emerald) 10%, transparent)', stroke: 'var(--emerald)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }),
+    sv('text', { x: 404, y: 108, 'text-anchor': 'middle', fill: 'var(--emerald)', class: 'mono', 'font-size': 10.5, 'font-weight': 700, text: 'ZERO-OVERLAP FUSION' }),
+    sv('text', { x: 404, y: 126, 'text-anchor': 'middle', fill: 'var(--text)', class: 'mono', 'font-size': 10, text: 'halo/data ∩ halo/kernels = ∅' }),
+    sv('text', { x: 404, y: 144, 'text-anchor': 'middle', fill: 'var(--text-2)', class: 'mono', 'font-size': 9.5, text: 'Escapes 85/100 CPU cap' }),
   );
 
   const boxes = [
-    { id: 'data-c11', x: 16, y: 18, w: 238, h: 92, color: '#10e89b' },
-    { id: 'gpu-kernels', x: 16, y: 138, w: 238, h: 92, color: '#38bdf8' },
-    { id: 'ft-diagnostics', x: 544, y: 18, w: 300, h: 96, color: '#a78bfa' },
-    { id: 'formal-partners', x: 544, y: 142, w: 300, h: 96, color: '#f2c94c' },
+    { id: 'data-c11', x: 16, y: 18, w: 238, h: 92, color: 'var(--emerald)' },
+    { id: 'gpu-kernels', x: 16, y: 138, w: 238, h: 92, color: 'var(--cyan)' },
+    { id: 'ft-diagnostics', x: 544, y: 18, w: 300, h: 96, color: 'var(--violet)' },
+    { id: 'formal-partners', x: 544, y: 142, w: 300, h: 96, color: 'var(--gold)' },
   ];
 
   boxes.forEach((b) => {
@@ -503,13 +503,13 @@ function buildInterlockSvg(layers, activeId, onSelect) {
     g.append(
       sv('rect', {
         x: b.x, y: b.y, width: b.w, height: b.h, rx: 10,
-        fill: active ? 'rgba(22,32,44,0.98)' : '#111822',
+        fill: active ? 'color-mix(in srgb, var(--card-hi) 98%, transparent)' : 'var(--card)',
         stroke: b.color, 'stroke-width': active ? 2.4 : 1.2, 'stroke-opacity': active ? 1 : 0.65,
       }),
       sv('text', { x: b.x + 12, y: b.y + 20, fill: b.color, class: 'mono', 'font-size': 10, 'font-weight': 700, text: `${layer.step.toUpperCase()} · ${layer.metric}` }),
-      sv('text', { x: b.x + 12, y: b.y + 42, fill: '#e6edf5', 'font-size': 12.5, 'font-weight': 600, text: layer.title.slice(0, 36) }),
-      sv('text', { x: b.x + 12, y: b.y + 62, fill: '#8796aa', class: 'mono', 'font-size': 9.8, text: layer.owner_scope.slice(0, 42) }),
-      sv('text', { x: b.x + 12, y: b.y + 80, fill: '#b4c0ce', 'font-size': 10, text: active ? 'Selected — inspect details below' : 'Click to inspect layer components' }),
+      sv('text', { x: b.x + 12, y: b.y + 42, fill: 'var(--text)', 'font-size': 12.5, 'font-weight': 600, text: layer.title.slice(0, 36) }),
+      sv('text', { x: b.x + 12, y: b.y + 62, fill: 'var(--muted)', class: 'mono', 'font-size': 9.8, text: layer.owner_scope.slice(0, 42) }),
+      sv('text', { x: b.x + 12, y: b.y + 80, fill: 'var(--text-2)', 'font-size': 10, text: active ? 'Selected — inspect details below' : 'Click to inspect layer components' }),
     );
     svg.append(g);
   });

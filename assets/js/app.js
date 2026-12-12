@@ -2992,6 +2992,95 @@ function initScrollSpy() {
   map.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
 }
 
+/* ======================================================= page chrome */
+/* theme, reading thread, mobile section menu, reveal-on-scroll, back-to-top.
+   All of it is optional polish: the page works without any of it. */
+
+const THEME_KEY = 'wc-theme';
+
+function currentTheme() {
+  return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+}
+
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', t === 'light' ? '#f6f3ec' : '#0a0f16');
+  const btn = $('#theme-toggle');
+  if (btn) {
+    const next = t === 'light' ? 'dark' : 'light';
+    btn.setAttribute('aria-label', `Switch to ${next} theme`);
+    btn.title = `Switch to ${next} theme`;
+  }
+}
+
+function initChrome() {
+  applyTheme(currentTheme());
+  const themeBtn = $('#theme-toggle');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = currentTheme() === 'light' ? 'dark' : 'light';
+      applyTheme(next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (_) { /* storage unavailable */ }
+    });
+  }
+
+  // mobile section menu
+  const nav = $('#nav-links');
+  const toggle = $('#nav-toggle');
+  const topbar = $('#top');
+  if (nav && toggle && topbar) {
+    const close = () => { topbar.classList.remove('is-menu-open'); toggle.setAttribute('aria-expanded', 'false'); };
+    toggle.addEventListener('click', () => {
+      const open = topbar.classList.toggle('is-menu-open');
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+    nav.addEventListener('click', (e) => { if (e.target.closest('a')) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  }
+
+  // reading thread + sticky shadow + back-to-top, one rAF-throttled scroll handler
+  const fill = $('#thread-fill');
+  const top = $('#to-top');
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - doc.clientHeight;
+    const y = window.scrollY || doc.scrollTop;
+    if (fill) fill.style.setProperty('--p', max > 0 ? Math.min(1, y / max).toFixed(4) : '0');
+    if (topbar) topbar.classList.toggle('is-stuck', y > 8);
+    if (top) top.classList.toggle('is-on', y > 900);
+  };
+  window.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+  window.addEventListener('resize', update, { passive: true });
+  update();
+  if (top) top.addEventListener('click', () => window.scrollTo({ top: 0, behavior: REDUCED_MOTION ? 'auto' : 'smooth' }));
+}
+
+/* fade panels in as they arrive. Runs after render so every panel exists.
+   Anything already on screen (or if observers are missing) is shown at once. */
+function initReveal() {
+  const targets = [...document.querySelectorAll('main .section-head, main .panel, main .kpi-grid, main .hero-commits, main .guide, main .docs-bar, main .repo-grid, main .grid-2')];
+  if (REDUCED_MOTION || !('IntersectionObserver' in window)) {
+    document.documentElement.classList.remove('js-reveal');
+    return;
+  }
+  const vh = window.innerHeight;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+    });
+  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.04 });
+  targets.forEach((el) => {
+    // nested targets (a panel inside a grid) reveal with their parent
+    if (el.parentElement && el.parentElement.closest('.reveal')) return;
+    el.classList.add('reveal');
+    if (el.getBoundingClientRect().top < vh) el.classList.add('is-in');
+    else io.observe(el);
+  });
+}
+
 /* ======================================================= boot */
 
 function showLoadError(err) {
@@ -3025,6 +3114,7 @@ function runParts(name, parts) {
 }
 
 async function boot() {
+  initChrome();
   initTooltip();
   initViewSwitch();
   initDrawer();
@@ -3063,6 +3153,7 @@ async function boot() {
   });
   document.body.classList.add('is-ready');
   initScrollSpy();
+  initReveal();
   digestServed(raw);
 }
 
