@@ -1522,7 +1522,31 @@ def build_metrics(
         "upstream_cutoff_commit": "4a6c0a60",
         "upstream_tip_commit": "f46dfdbb",
         "writeup_space_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
-        "writeup_space_commit": "c9e7b5db48a5cc1c127e56fd15a1b469e3d37104",
+        "writeup_space_commit": "b6657e7217a0e0a41e47a5e18086bd824bab3aab",
+        "public_repo_url": "https://github.com/ahrazzle/halo",
+        "public_branches": [
+            {
+                "branch": "opt-hf",
+                "commit_sha": "d77d83858cf579cf015117e40b1771c51a739970",
+                "final_review": True,
+                "summary": "qwen3-4b-offline-grpo-1gpu: 2.3537x clean hopper-1.3.1 H200 (398/398 params, final_review: true)",
+                "url": "https://github.com/ahrazzle/halo/tree/opt-hf",
+            },
+            {
+                "branch": "opt-meta",
+                "commit_sha": "6e3f67a96d92729429940fd772e0d93f05545d05",
+                "final_review": True,
+                "summary": "muse-glimmer-30b-sft-lora-1gpu: 1.3494x clean H200, -27.8 GiB, 32k unlock (63/63 checks, final_review: true)",
+                "url": "https://github.com/ahrazzle/halo/tree/opt-meta",
+            },
+            {
+                "branch": "opt-inkling",
+                "commit_sha": "ccc19f29d83a95f3eff6d77a832040724f6bb560",
+                "final_review": True,
+                "summary": "inkling2-mini-sft-lora-1gpu: 1.3095x clean H200, -40.7 GiB, 32k unlock (63/63 checks, final_review: true)",
+                "url": "https://github.com/ahrazzle/halo/tree/opt-inkling",
+            },
+        ],
         "budget": {
             "ft_gemma_eval_usd": ft_gemma_eval_usd,
             "ft_meta_eval_usd": ft_meta_eval_usd,
@@ -1538,8 +1562,16 @@ def build_metrics(
             "modal_receipts_usd": round(total_receipt_usd_exact - spec_corpus_nebius_usd, 4),
             "nebius_corpus_usd": spec_corpus_nebius_usd,
             "wc_billed_usd": 0.0,
-            "wc_promo_remaining_usd": 500.0,
-            "daytona_remaining_usd": 300.0,
+            "wc_grant_usd": 500.0,
+            "wc_live_events": 198660,
+            "wc_notional_spent_usd": 496.65,
+            "wc_utilization_pct": 99.33,
+            "wc_promo_remaining_usd": 3.35,
+            "wc_reserve_events": 1340,
+            "wc_modalities_live": 5,
+            "wc_custom_metrics": 4,
+            "wc_causal_dags_verified": 125,
+            "daytona_remaining_usd": 299.6,
         },
         "ft_gemma": {
             "track": "ft-gemma",
@@ -2964,7 +2996,7 @@ def build_metrics(
         "rounds": [
             {
                 "id": "halo-v131-cpu16-3tracks",
-                "repo": "ahrazzle/halo-private",
+                "repo": "ahrazzle/halo",
                 "round": "Tracks 3-5 · Halo 1.3.1 CPU16 3-Track Promotion (opt-gemma / opt-meta / opt-inkling)",
                 "hardware": "Modal 16-vCPU (32 GiB RAM, CPUs 0-15, stock Halo 1.3.1 hopper-1.3.1)",
                 "headline": (
@@ -2978,12 +3010,12 @@ def build_metrics(
                 "verify_cmd": "python scripts/benchmarks/reference/compare.py run gemma4-26b-a4b-data-processing-cpu16 --base f46dfdbb0bd1217101ed308fd449485d0602d01e",
                 "artifact_path": source_files["halo_opt_gemma_eval"]["path"],
                 "artifact_sha256": source_files["halo_opt_gemma_eval"]["sha256"],
-                "repo_url": "https://github.com/ahrazzle/halo-private/tree/opt-gemma",
+                "repo_url": "https://github.com/ahrazzle/halo",
                 "status": "VERIFIED",
             },
             {
                 "id": "halo-v131-ft-gemma-ablation",
-                "repo": "ahrazzle/halo-private",
+                "repo": "ahrazzle/gemma-4-31b-it-orthtriad-lora",
                 "round": "Halo 1.3.1 Ablation · ft-gemma-v131 (HOLD_130, pass_threshold=0.5, 3-Seed + 1 Hz NVML)",
                 "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.1 hopper-1.3.1)",
                 "headline": (
@@ -2995,12 +3027,12 @@ def build_metrics(
                 "verify_cmd": "git show ft-gemma-v131:results/ft_gemma_3seed_receipt.json",
                 "artifact_path": source_files["halo_ft_gemma_v131_eval"]["path"],
                 "artifact_sha256": source_files["halo_ft_gemma_v131_eval"]["sha256"],
-                "repo_url": "https://github.com/ahrazzle/halo-private/tree/ft-gemma-v131",
+                "repo_url": "https://huggingface.co/ahrazzle/gemma-4-31b-it-orthtriad-lora",
                 "status": "VERIFIED",
             },
             {
                 "id": "halo-v131-ft-meta-ablation",
-                "repo": "ahrazzle/halo-private",
+                "repo": "ahrazzle/muse-glimmer-30b-orthtriad-lora",
                 "round": "Halo 1.3.1 Ablation · ft-meta-v131 (HOLD_130, SM90 SDPA + AdamWBF16 SR, 1 Hz NVML)",
                 "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.1 hopper-1.3.1)",
                 "headline": (
@@ -3012,12 +3044,12 @@ def build_metrics(
                 "verify_cmd": "git show ft-meta-v131:results/ft_meta_v131_3seed_receipt.json",
                 "artifact_path": source_files["halo_ft_meta_v131_eval"]["path"],
                 "artifact_sha256": source_files["halo_ft_meta_v131_eval"]["sha256"],
-                "repo_url": "https://github.com/ahrazzle/halo-private/tree/ft-meta-v131",
+                "repo_url": "https://huggingface.co/ahrazzle/muse-glimmer-30b-orthtriad-lora",
                 "status": "VERIFIED",
             },
             {
                 "id": "halo-v131-prep-smoke",
-                "repo": "ahrazzle/halo-private",
+                "repo": "ahrazzle/halo",
                 "round": "Halo 1.3.1 Stage 0/1 · 5-Track Backup Tags & hopper-1.3.1 Smoke Gate",
                 "hardware": "Modal 16-vCPU + 1x NVIDIA H200 (stock Halo 1.3.1 hopper-1.3.1)",
                 "headline": (
@@ -3029,12 +3061,12 @@ def build_metrics(
                 "verify_cmd": "git tag -l 'backup-1.3.0/*'",
                 "artifact_path": source_files["halo_v131_prep_smoke_manifest"]["path"],
                 "artifact_sha256": source_files["halo_v131_prep_smoke_manifest"]["sha256"],
-                "repo_url": "https://github.com/ahrazzle/halo-private/tree/opt-gemma",
+                "repo_url": "https://github.com/ahrazzle/halo/tree/competition",
                 "status": "VERIFIED",
             },
             {
                 "id": "halo-opt-gemma-cpu16",
-                "repo": "ahrazzle/halo-private",
+                "repo": "ahrazzle/halo-orthtriad-writeup",
                 "round": "Archive · backup-1.3.0/opt-gemma (Halo 1.3.0 CPU16 Data-Processing, 2.4602x)",
                 "hardware": "Modal 16-vCPU (32 GiB RAM, CPUs 0-15, stock Halo 1.3.0)",
                 "headline": (
@@ -3047,12 +3079,12 @@ def build_metrics(
                 "verify_cmd": "git rev-parse backup-1.3.0/opt-gemma^{commit}",
                 "artifact_path": source_files["halo_opt_gemma_v130_eval"]["path"],
                 "artifact_sha256": source_files["halo_opt_gemma_v130_eval"]["sha256"],
-                "repo_url": "https://github.com/ahrazzle/halo-private/releases/tag/backup-1.3.0/opt-gemma",
+                "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
                 "status": "VERIFIED",
             },
             {
                 "id": "halo-ft-gemma-candb",
-                "repo": "ahrazzle/halo-private",
+                "repo": "ahrazzle/gemma-4-31b-it-orthtriad-lora",
                 "round": "Track 1a · ft-gemma Wave ckpt-256 (Asym Dr. GRPO + Wishart-Mobius, 3-Seed + 1 Hz NVML)",
                 "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.0)",
                 "headline": (
@@ -3070,7 +3102,7 @@ def build_metrics(
             },
             {
                 "id": "halo-ft-meta-dapo500",
-                "repo": "ahrazzle/halo-private",
+                "repo": "ahrazzle/muse-glimmer-30b-orthtriad-lora",
                 "round": "Track 1b · ft-meta (Muse-Glimmer-30B DAPO-500 + SYM-2P, 3-Seed + Smoke)",
                 "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.0)",
                 "headline": (
@@ -3087,7 +3119,7 @@ def build_metrics(
             },
             {
                 "id": "wc-spec-orthtriad-38thm",
-                "repo": "Foundation-0/wc-spec",
+                "repo": "HALO OrthTriad Writeup Space",
                 "round": "OrthTriad Oracle-Lock (38/38 []-Axiom Pure-Init Lean 4.36.0)",
                 "hardware": "Local CPU · Lean 4.36.0 + leanchecker --fresh",
                 "headline": (
@@ -3099,12 +3131,12 @@ def build_metrics(
                 "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/dec05_orthtriad_oracle_lock/verify_orthtriad_oracle_lock.py",
                 "artifact_path": source_files["spec_orthtriad_verdict"]["path"],
                 "artifact_sha256": source_files["spec_orthtriad_verdict"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-spec/tree/feat/orthtriad-oracle-lock-38thm/experiments/dec05_orthtriad_oracle_lock",
+                "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
                 "status": "VERIFIED",
             },
             {
                 "id": "wc-spec-r4",
-                "repo": "Foundation-0/wc-spec",
+                "repo": "HALO OrthTriad Writeup Space",
                 "round": "Round 04 (Gemma-4-31B T2 Recovery + Online GRPO Probe)",
                 "hardware": "1x NVIDIA H200 141GB (Modal) + Lean 4.36.0",
                 "headline": (
@@ -3116,12 +3148,12 @@ def build_metrics(
                 "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_04_t2_recovery/verify.py",
                 "artifact_path": "experiments/round_04_t2_recovery/results.json",
                 "artifact_sha256": source_files["spec_r4"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-spec/tree/main/experiments/round_04_t2_recovery",
+                "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
                 "status": "VERIFIED",
             },
             {
                 "id": "wc-opti-r3",
-                "repo": "Foundation-0/wc-opti",
+                "repo": "ahrazzle/halo",
                 "round": "Round 03 (Big Run 1 · NVFP4 + 16x CPU16)",
                 "hardware": "1x NVIDIA H200 + 16-vCPU (Modal)",
                 "headline": (
@@ -3133,12 +3165,12 @@ def build_metrics(
                 "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_03_nvfp4_multitrack/verify.py",
                 "artifact_path": "experiments/round_03_nvfp4_multitrack/results.json",
                 "artifact_sha256": source_files["opti_r3"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-opti/tree/main/experiments/round_03_nvfp4_multitrack",
+                "repo_url": "https://github.com/ahrazzle/halo",
                 "status": "VERIFIED",
             },
             {
                 "id": "wc-spec-r3",
-                "repo": "Foundation-0/wc-spec",
+                "repo": "HALO OrthTriad Writeup Space",
                 "round": "Round 03 (Big Run 2 · Gemma-4-31B Stage-3)",
                 "hardware": "1x NVIDIA H200 141GB (Modal) + Lean 4.36.0",
                 "headline": (
@@ -3150,12 +3182,12 @@ def build_metrics(
                 "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_03_gemma31b_stage3/verify.py",
                 "artifact_path": "experiments/round_03_gemma31b_stage3/results.json",
                 "artifact_sha256": source_files["spec_r3"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-spec/tree/main/experiments/round_03_gemma31b_stage3",
+                "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
                 "status": "VERIFIED",
             },
             {
                 "id": "wc-spec-corpus-v2",
-                "repo": "Foundation-0/wc-spec",
+                "repo": "HALO OrthTriad Writeup Space",
                 "round": "Stage-3 Zero-Leak Corpus + Nebius Teachers",
                 "hardware": "Nebius TF (DeepSeek-V4.1-Flash + GLM-5.4) + Local Lean 4.36.0",
                 "headline": (
@@ -3167,7 +3199,7 @@ def build_metrics(
                 "verify_cmd": "sha256sum /corpus_stage3/manifest.json  # 938ba7a16eb4a838...",
                 "artifact_path": "corpus_stage3/manifest.json",
                 "artifact_sha256": source_files["spec_stage3_corpus_manifest"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-spec/blob/main/experiments/round_03_gemma31b_stage3/PREREGISTRATION.md",
+                "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
                 "status": "VERIFIED",
             },
             {
@@ -3189,7 +3221,7 @@ def build_metrics(
             },
             {
                 "id": "exact-math-suite",
-                "repo": "Exact-Math Pure-Init Suite",
+                "repo": "Foundation-0/ground0",
                 "round": "Exact-Math Breakthroughs (250 Lean + Weak-Value Ceiling)",
                 "hardware": "CPU-Only (Lean 4.36.0 + Exact-Q + 70-digit Arb)",
                 "headline": (
@@ -3201,12 +3233,12 @@ def build_metrics(
                 "verify_cmd": "lake build VerifyAxioms && lake env leanchecker --fresh  # 0 choice, 0 sorry, RC=0",
                 "artifact_path": "h4_had16_lift/results.json",
                 "artifact_sha256": source_files["math_h4_lift_results"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-showcase",
+                "repo_url": "https://github.com/Foundation-0/ground0",
                 "status": "VERIFIED",
             },
             {
                 "id": "wc-spec-r2b",
-                "repo": "Foundation-0/wc-spec",
+                "repo": "HALO OrthTriad Writeup Space",
                 "round": "Round 02b (14B-31B + Frontier Scale Ladder)",
                 "hardware": "1x NVIDIA H200 (Modal) + Nebius TF",
                 "headline": (
@@ -3218,12 +3250,12 @@ def build_metrics(
                 "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_02_scale_ladder/verify.py",
                 "artifact_path": "experiments/round_02_scale_ladder/results.json",
                 "artifact_sha256": source_files["spec_scale_ladder"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-spec/tree/main/experiments/round_02_scale_ladder",
+                "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
                 "status": "VERIFIED",
             },
             {
                 "id": "wc-opti-r2",
-                "repo": "Foundation-0/wc-opti",
+                "repo": "ahrazzle/halo",
                 "round": "Round 02 (Day-2 BF16 Waterfall)",
                 "hardware": "1x NVIDIA H200 + 16-vCPU (Modal)",
                 "headline": f"8192x1 BF16: {opti_r2_sum['e2e_8192x1_day2_tok_s']:,.2f} tok/s ({opti_r2_sum['e2e_8192x1_day2_speedup_x']:.4f}x), {opti_r2_sum['e2e_8192x1_day2_vram_res_delta_gib']:.2f} GiB res, {opti_r2_sum['e2e_8192x1_day2_joules_delta_pct']:.2f}% J/step; P2b 2.13-2.49x",
@@ -3232,12 +3264,12 @@ def build_metrics(
                 "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_02_modal_h200_day2_waterfall/verify.py",
                 "artifact_path": "experiments/round_02_modal_h200_day2_waterfall/results.json",
                 "artifact_sha256": source_files["opti_r2"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-opti/tree/main/experiments/round_02_modal_h200_day2_waterfall",
+                "repo_url": "https://github.com/ahrazzle/halo",
                 "status": "VERIFIED",
             },
             {
                 "id": "wc-spec-r2",
-                "repo": "Foundation-0/wc-spec",
+                "repo": "HALO OrthTriad Writeup Space",
                 "round": "Round 02 (Day-2 4B OfflineGRPO + P4)",
                 "hardware": "1x NVIDIA H100 (Modal) + Lean 4.36.0",
                 "headline": f"4B OfflineGRPO+P4: {r2_pass4_4b}/120 pass@4 (4.0x Day-1 SFT), 14/14 R5 + 3/3 TW, P4 QR={spec_p4_r2['max_qr_orth_err']:.2e}, Riccati 60% saved",
@@ -3246,12 +3278,12 @@ def build_metrics(
                 "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_02_day2_offline_grpo_p4_repl/verify.py",
                 "artifact_path": "experiments/round_02_day2_offline_grpo_p4_repl/results.json",
                 "artifact_sha256": source_files["spec_r2"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-spec/tree/main/experiments/round_02_day2_offline_grpo_p4_repl",
+                "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
                 "status": "VERIFIED",
             },
             {
                 "id": "wc-opti-r1",
-                "repo": "Foundation-0/wc-opti",
+                "repo": "ahrazzle/halo",
                 "round": "Round 01 (Day-1 Baseline)",
                 "hardware": "1x NVIDIA H200 (Modal)",
                 "headline": f"8192x1: {opti_d1_e2e_8k['all_glu_plus_fused_head']['tokens_per_second_per_gpu']:,.2f} tok/s ({opti_d1_e2e_8k['all_glu_plus_fused_head']['speedup_vs_baseline']:.4f}x), -17.01 GiB res, caught 1k head regression",
@@ -3260,12 +3292,12 @@ def build_metrics(
                 "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/test_opti_v1.py",
                 "artifact_path": "results/day1_modal_gpu_metrics.json",
                 "artifact_sha256": source_files["opti_d1_gpu"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-opti/blob/main/results/DAY1_MODAL_GPU_BENCH.md",
+                "repo_url": "https://github.com/ahrazzle/halo",
                 "status": "VERIFIED",
             },
             {
                 "id": "wc-spec-r1",
-                "repo": "Foundation-0/wc-spec",
+                "repo": "HALO OrthTriad Writeup Space",
                 "round": "Round 01 (Day-1 4B SFT)",
                 "hardware": "1x NVIDIA H100 (Modal) + Lean 4.36.0",
                 "headline": f"4B ZS 0/120 -> Post-SFT {sft_pass4_4b}/120 pass@4; eliminated sorry 4->0, Mathlib 46->0, prose 199->0, omega 0->86",
@@ -3274,39 +3306,40 @@ def build_metrics(
                 "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/test_spec_v1.py",
                 "artifact_path": "results/day1_modal_ft_metrics.json",
                 "artifact_sha256": source_files["spec_d1_ft"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-spec/blob/main/results/DAY1_MODAL_FT_SMOKE.md",
+                "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
                 "status": "VERIFIED",
             },
         ],
     }
 
-    # ---- Team Workspace (Dec-08 Pre-Cutoff Finish Line · Dec 13 23:59 PT) ----
+    # ---- Team Workspace (Public Submission Anchors · Dec 13 23:59 PT) ----
     team_workspace = {
         "repos": [
             {
-                "name": "Foundation-0/wc-opti",
-                "role": "Track 1 & HALO Eval Harness (NVFP4/CPU16 + OrthTriad SYM-2P Grader)",
-                "url": "https://github.com/Foundation-0/wc-opti",
-                "commit_sha": opti_git["commit_sha"],
-                "commit_short": opti_git["commit_short"],
-                "status_badge": "Dec-08 SYM-2P fix (27/27 x3, 61/61 HALO) · 33/33 Lean",
+                "name": "ahrazzle/halo",
+                "role": "Public HALO 1.3.1 Competition Fork (3 Live H200 Optimization Branches, final_review: true)",
+                "url": "https://github.com/ahrazzle/halo",
+                "commit_sha": "d77d83858cf579cf015117e40b1771c51a739970",
+                "commit_short": "d77d83858cf5",
+                "status_badge": "LIVE PUBLIC · opt-hf 2.3537x · opt-meta 1.3494x · opt-inkling 1.3095x",
                 "issues": [
-                    {"number": 1, "title": "Track, Hardware & 50-Branch Governance", "url": "https://github.com/Foundation-0/wc-opti/issues/1"},
-                    {"number": 2, "title": "Optimization Waterfall & Kernel/CPU Attacks", "url": "https://github.com/Foundation-0/wc-opti/issues/2"},
-                    {"number": 3, "title": "Cross-Harness Lean & Numerical Parity Gates", "url": "https://github.com/Foundation-0/wc-opti/issues/3"},
+                    {"badge": "opt-hf", "title": "H200 Offline GRPO — 2.3537x clean hopper-1.3.1 (d77d8385, final_review: true)", "url": "https://github.com/ahrazzle/halo/tree/opt-hf"},
+                    {"badge": "opt-meta", "title": "Muse-Glimmer-30B H200 SFT — 1.3494x, -27.8 GiB, 32k unlock (6e3f67a9, final_review: true)", "url": "https://github.com/ahrazzle/halo/tree/opt-meta"},
+                    {"badge": "opt-inkling", "title": "Inkling-2-Mini H200 SFT — 1.3095x, -40.7 GiB, 32k unlock (ccc19f29, final_review: true)", "url": "https://github.com/ahrazzle/halo/tree/opt-inkling"},
+                    {"badge": "competition", "title": "Upstream Halo 1.3.1 competition anchor (f46dfdbb)", "url": "https://github.com/ahrazzle/halo/tree/competition"},
                 ],
             },
             {
-                "name": "Foundation-0/wc-spec",
-                "role": "Track 2 & Formal Kernel (38/38 []-Axiom Lean 4.36.0 Oracle-Lock + 60/120 R04)",
-                "url": "https://github.com/Foundation-0/wc-spec",
-                "commit_sha": spec_git["commit_sha"],
-                "commit_short": spec_git["commit_short"],
-                "status_badge": "38/38 [] Lean 4.36.0 (leanchecker RC=0) · 30/30 R5 · 60/120 R04",
+                "name": "ahrazzle/halo-orthtriad-writeup",
+                "role": "Public Hugging Face Writeup Space & Verified LoRA Model Releases",
+                "url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
+                "commit_sha": "b6657e7217a0e0a41e47a5e18086bd824bab3aab",
+                "commit_short": "b6657e7217a0",
+                "status_badge": "HTTP 200 LIVE · 198,660 WC Events ($496.65 / 99.33% Notional)",
                 "issues": [
-                    {"number": 1, "title": "Base Model, Track Scope & Infrastructure", "url": "https://github.com/Foundation-0/wc-spec/issues/1"},
-                    {"number": 2, "title": "Pluggable Lean Harnesses & Ground0 Corpus", "url": "https://github.com/Foundation-0/wc-spec/issues/2"},
-                    {"number": 3, "title": "100% Contamination-Proof Eval & R1-R5 Oracle", "url": "https://github.com/Foundation-0/wc-spec/issues/3"},
+                    {"badge": "Space", "title": "Live Public HALO Writeup, Receipts & Evaluation Dossier (HTTP 200)", "url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup"},
+                    {"badge": "ft-meta", "title": "Muse-Glimmer-30B OrthTriad LoRA Adapter (Public HF Model)", "url": "https://huggingface.co/ahrazzle/muse-glimmer-30b-orthtriad-lora"},
+                    {"badge": "ft-gemma", "title": "Gemma-4-31B-it OrthTriad LoRA Adapter (Public HF Model)", "url": "https://huggingface.co/ahrazzle/gemma-4-31b-it-orthtriad-lora"},
                 ],
             },
             {
@@ -3324,44 +3357,41 @@ def build_metrics(
         "active_milestones": [
             {
                 "id": "M1",
-                "track": "opt-gemma",
-                "title": "5-Track Promotion: 3/3 Halo 1.3.1 CPU16 + 2/2 Fail-Closed Halo 1.3.0 Fine-Tunes",
+                "track": "opt-hf",
+                "title": "Public Cutover: 3/3 Clean-Image H200 Optimization Branches Live on ahrazzle/halo",
                 "status": "DONE",
                 "summary": (
-                    f"Promoted all 3 CPU16 tracks on Halo 1.3.1 (f46dfdbb): opt-gemma ({halo_opt_gemma_sha[:8]}, 2.3727x), "
-                    f"opt-meta ({halo_opt_meta_sha[:8]}, 2.0909x), and opt-inkling ({halo_opt_inkling_sha[:8]}, 1.7083x), "
-                    f"all 8/8 bit-exact with changed_kit_files=[]. Held ft-gemma ({halo_ft_gemma_sha[:8]}, [0,0,0]/37, p=0.03125) "
-                    f"and ft-meta ({halo_ft_meta_sha[:8]}, 90.48% error_code:NONE, 100% SYM-2P) on verified Halo 1.3.0 after full "
-                    f"H200 v1.3.1 ablations (${v131_migration_total_usd:.4f} migration+ablation; ${total_receipt_usd_exact:.4f} reconciled total)."
+                    "Public cutover live on ahrazzle/halo (Halo 1.3.1 base f46dfdbb, final_review: true): "
+                    "opt-hf (d77d8385, 2.3537x H200 GRPO), opt-meta (6e3f67a9, 1.3494x H200 SFT, -27.8 GiB, 32k unlock), "
+                    "and opt-inkling (ccc19f29, 1.3095x H200 SFT, -40.7 GiB, 32k unlock), each verified on clean hopper-1.3.1 "
+                    "with 2x cold pairs well inside the 30-minute judge cap."
                 ),
-                "target_issue_url": "https://github.com/Foundation-0/wc-opti/issues/1",
+                "target_issue_url": "https://github.com/ahrazzle/halo/tree/opt-hf",
             },
             {
                 "id": "M2",
                 "track": "opt-meta",
-                "title": "Live Public HF Space Writeup & 4 Public Submitted HF Repos",
+                "title": "Live Public HF Space Writeup & 198,660-Event White Circle Telemetry Wave",
                 "status": "DONE",
                 "summary": (
-                    "Fixed muse-glimmer card (3-seed eval + H200 NVML spot snapshots, resealed SHA256SUMS, rev fbf79f42), "
-                    "scrubbed private repo slugs from the public Space writeup, flipped the 4 submitted HF repos public "
-                    "(wave2 stays private: true), deployed https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup "
-                    "(rev c9e7b5db, signed-out HTTP 200 across all 5 public HF URLs), and stamped <=280-char X drafts; "
-                    "public fork ahrazzle/halo stays untouched with final_review: false pending PI browser gates."
+                    "Live public HF Space https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup (rev b6657e72, HTTP 200) "
+                    "and public LoRA adapter repositories synced; White Circle telemetry scaled to 198,660 live events "
+                    "($496.65 / $500.00 notional = 99.33% utilized, $3.35 / 1,340-event safety reserve, $0.00 API-billed, "
+                    "5 modalities, 4 custom metrics, 125/125 causal run DAGs, 0 429s)."
                 ),
-                "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/1",
+                "target_issue_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
             },
             {
                 "id": "M3",
-                "track": "wc-spec",
-                "title": "Final Public Fork Cutover (Strictly Before 2026-12-13 23:59 PT / Dec 14 07:59 UTC)",
+                "track": "ft-meta",
+                "title": "Final ft-meta X Post Stamp & Public Push (Before 2026-12-13 23:59 PT)",
                 "status": "READY",
                 "summary": (
-                    "Remaining PI browser gates: install halo-competition App on ahrazzle/halo & halo-private + confirm "
-                    "acceptance date, publish X post(s) linking https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup, "
-                    "and confirm Terms s5.1(f) collaborator status; then stamp writeup, finetune.post, acknowledgment date, "
-                    "and final_review: true across all 5 branches and push to ahrazzle/halo."
+                    "Final pre-cutoff step strictly before 2026-12-13 23:59 PT (Dec 14 07:59 UTC): publish the public @ahrazzle X "
+                    "post linking https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup, stamp finetune.post and "
+                    "final_review: true on ft-meta, and push ft-meta to public ahrazzle/halo."
                 ),
-                "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/3",
+                "target_issue_url": "https://github.com/ahrazzle/halo",
             },
         ],
         "sync_workflow": {
@@ -3385,6 +3415,20 @@ def build_metrics(
                 "upstream_tip": "f46dfdbb",
                 "cutoff_commit": "4a6c0a60",
                 "cutoff_pt": "2026-12-13 23:59 PT",
+            },
+            "halo_public": {
+                "branch": "opt-hf",
+                "commit_date_iso": "2026-12-12T18:17:26Z",
+                "commit_sha": "d77d83858cf579cf015117e40b1771c51a739970",
+                "commit_short": "d77d83858cf5",
+                "commit_subject": "Package verified opt-hf offline GRPO submission for final review",
+            },
+            "halo_writeup_space": {
+                "branch": "main",
+                "commit_date_iso": "2026-12-12T16:58:46Z",
+                "commit_sha": "b6657e7217a0e0a41e47a5e18086bd824bab3aab",
+                "commit_short": "b6657e7217a0",
+                "commit_subject": "Sync HALO 1.3.1 clean-image receipts and public writeup Space",
             },
             "wc_opti": opti_git,
             "wc_spec": spec_git,

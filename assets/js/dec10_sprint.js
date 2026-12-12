@@ -75,14 +75,20 @@ export function renderDec10HeroStrip(sprint) {
   }
 
   if (docsEl) {
-    setKids(docsEl, arr(sprint.docs_links).map((doc) => h('a', {
-      class: 'doc-pill',
-      href: doc.href,
-      title: doc.desc || doc.label,
-    },
-    h('span', { class: 'doc-pill-k mono' }, doc.href.endsWith('.json') ? 'JSON' : 'PLAYBOOK'),
-    h('span', { class: 'doc-pill-t' }, doc.label),
-    h('span', { class: 'doc-pill-d' }, doc.desc || ''))));
+    setKids(docsEl, arr(sprint.docs_links).map((doc) => {
+      const isExt = /^https?:\/\//i.test(doc.href || '');
+      const kind = doc.kind || (doc.href?.endsWith('.json') ? 'JSON' : (isExt ? 'PUBLIC' : 'PLAYBOOK'));
+      return h('a', {
+        class: 'doc-pill',
+        href: doc.href,
+        target: isExt ? '_blank' : null,
+        rel: isExt ? 'noopener noreferrer' : null,
+        title: doc.desc || doc.label,
+      },
+      h('span', { class: 'doc-pill-k mono' }, kind),
+      h('span', { class: 'doc-pill-t' }, isExt ? `${doc.label} ↗` : doc.label),
+      h('span', { class: 'doc-pill-d' }, doc.desc || ''));
+    }));
   }
 }
 

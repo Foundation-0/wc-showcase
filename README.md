@@ -16,7 +16,19 @@ The competition cutoff is `2026-12-13 23:59 PT` / `2026-12-14 07:59 UTC` (`white
 | **Zero-Overlap CPU16 + GPU Fusion** | **Verified Disjoint Surfaces** | **`0` overlapping files** between `opt-c11-bpe-v2` (`halo/data/**`) and all 4 GPU branches (`halo/{kernels,models,optimizers,trainers}/**`) | Clean merge stacks `25.48x` CPU preprocessing onto official GPU step-time wins, escaping the `85/100` CPU-only rubric cap |
 | **`ft-meta` & `ft-gemma` Alignment** | **`PROMOTE_131` & Fail-Closed `HOLD_130`** | `ft-meta`: **`41/42` (`97.62%`, `+7.14 pp` vs `38/42`; no paired p-value claimed) `NONE`**, `42/42` `SYM-2P`, `51/51` util, `0/51` ref, `[0,0,0]/113` WC, `0.704 J/tok`; `ft-gemma`: `HOLD_130` (`0/37` WC) + 3-run `n=150` RL phase map | `ft-meta-v131-u2@b60c83e9` (`678` live WC calls, `0/226 x3` trunc); `ft-gemma` proved two-sided `min_log_prob` stability window (`-3.0` clip vs `-8.0` fluency collapse) |
 | **`30B/31B` `GI-4` Wishart & Lean `4.36.0`** | **Verified Real-Weight + `leanchecker RC=0`** | `30B L36`: `22.2x` stability, `2.62x/9.95x` KL (`Holm p=0.0036`), `79.53°` angle; `31B L42`: `3.69x` unsafe/util shift selectivity (`Holm p=0.0036`); **`21/21` `[]`-axiom Lean theorems** | `GI4_WISHART_CERT_V131_DEC10.json` (`a17b2a7c`) + `WishartPullbackCert.lean` (`413fdd89`, `21/21 []`, `leanchecker --fresh RC=0`) alongside `38/38` Oracle-Lock certs |
-| **Partner Integrations (`4/4`)** | **Verified Live & Receipts** | **`modal`** (H200 + CPU16), **`white-circle`** (`>2,800` live calls, `10/s`), **`nebius`** (`6,483` OK calls, `$6.3627`, `2,205` Lean items), **`baseten`** (`3` gVisor microVMs, `0.45s` boot) | Reproducible receipts, clean teardown, zero leaked credentials |
+| **Partner Integrations (`4/4`)** | **Verified Live & Receipts** | **`modal`** (H200 + CPU16), **`white-circle`** (`198,660` live events, `$496.65` / `99.33%` notional, `$3.35` safety reserve, `5` modalities, `4` metrics, `125/125` DAGs), **`nebius`** (`6,483` OK calls, `$6.3627`, `2,205` Lean items), **`baseten`** (`3` gVisor microVMs, `0.45s` boot) | Reproducible receipts, clean teardown, zero leaked credentials |
+
+## Public Submissions & Live Artifacts
+
+Three H200 optimization branches are live on the public competition fork (`final_review: true`), verified on clean-image `hopper-1.3.1` alongside the public writeup Space and open LoRA adapters:
+
+- **Public HALO Fork:** [`ahrazzle/halo`](https://github.com/ahrazzle/halo) (`competition` base `f46dfdbb`)
+  - [`opt-hf`](https://github.com/ahrazzle/halo/tree/opt-hf) (`d77d8385`): `qwen3-4b-offline-grpo-1gpu` — `2.3537x` clean H200 speedup (`398/398` params, `final_review: true`)
+  - [`opt-meta`](https://github.com/ahrazzle/halo/tree/opt-meta) (`6e3f67a9`): `muse-glimmer-30b-sft-lora-1gpu` — `1.3494x` clean H200 speedup, `-27.8 GiB`, `32k` unlock (`63/63` checks, `final_review: true`)
+  - [`opt-inkling`](https://github.com/ahrazzle/halo/tree/opt-inkling) (`ccc19f29`): `inkling2-mini-sft-lora-1gpu` — `1.3095x` clean H200 speedup, `-40.7 GiB`, `32k` unlock (`63/63` checks, `final_review: true`)
+- **Public Writeup Space:** [`ahrazzle/halo-orthtriad-writeup`](https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup) (`rev b6657e72`)
+- **Public Fine-Tuning Adapters:** [`ahrazzle/muse-glimmer-30b-orthtriad-lora`](https://huggingface.co/ahrazzle/muse-glimmer-30b-orthtriad-lora) · [`ahrazzle/gemma-4-31b-it-orthtriad-lora`](https://huggingface.co/ahrazzle/gemma-4-31b-it-orthtriad-lora)
+- **Companion Public Research:** [`Moissanite-Labs/transverse-interp`](https://github.com/Moissanite-Labs/transverse-interp) · [`Foundation-0/ground0`](https://github.com/Foundation-0/ground0)
 
 ## Technical & Cross-Project Transfer Playbooks
 

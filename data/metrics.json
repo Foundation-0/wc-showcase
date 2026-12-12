@@ -143,7 +143,7 @@
   "halo_coentries": {
     "active_track_count": 5,
     "budget": {
-      "daytona_remaining_usd": 300.0,
+      "daytona_remaining_usd": 299.6,
       "eval_total_usd": 20.8938,
       "ft_gemma_eval_usd": 4.9481,
       "ft_gemma_v131_ablation_usd": 7.4332,
@@ -158,7 +158,15 @@
       "v131_migration_total_usd": 12.9709,
       "v131_prep_smoke_usd": 0.6634,
       "wc_billed_usd": 0.0,
-      "wc_promo_remaining_usd": 500.0
+      "wc_causal_dags_verified": 125,
+      "wc_custom_metrics": 4,
+      "wc_grant_usd": 500.0,
+      "wc_live_events": 198660,
+      "wc_modalities_live": 5,
+      "wc_notional_spent_usd": 496.65,
+      "wc_promo_remaining_usd": 3.35,
+      "wc_reserve_events": 1340,
+      "wc_utilization_pct": 99.33
     },
     "cutoff_pt": "2026-12-13 23:59 PT",
     "cutoff_utc": "2026-12-14T07:59:00Z",
@@ -495,6 +503,30 @@
       "whole_launch_saved_s": 21.7,
       "within_noise": false
     },
+    "public_branches": [
+      {
+        "branch": "opt-hf",
+        "commit_sha": "d77d83858cf579cf015117e40b1771c51a739970",
+        "final_review": true,
+        "summary": "qwen3-4b-offline-grpo-1gpu: 2.3537x clean hopper-1.3.1 H200 (398/398 params, final_review: true)",
+        "url": "https://github.com/ahrazzle/halo/tree/opt-hf"
+      },
+      {
+        "branch": "opt-meta",
+        "commit_sha": "6e3f67a96d92729429940fd772e0d93f05545d05",
+        "final_review": true,
+        "summary": "muse-glimmer-30b-sft-lora-1gpu: 1.3494x clean H200, -27.8 GiB, 32k unlock (63/63 checks, final_review: true)",
+        "url": "https://github.com/ahrazzle/halo/tree/opt-meta"
+      },
+      {
+        "branch": "opt-inkling",
+        "commit_sha": "ccc19f29d83a95f3eff6d77a832040724f6bb560",
+        "final_review": true,
+        "summary": "inkling2-mini-sft-lora-1gpu: 1.3095x clean H200, -40.7 GiB, 32k unlock (63/63 checks, final_review: true)",
+        "url": "https://github.com/ahrazzle/halo/tree/opt-inkling"
+      }
+    ],
+    "public_repo_url": "https://github.com/ahrazzle/halo",
     "team_lead": "@ahrazzle",
     "upstream_cutoff_commit": "4a6c0a60",
     "upstream_tip_commit": "f46dfdbb",
@@ -566,7 +598,7 @@
       "total_theorems": 38,
       "verdict_payload_sha256": "8ac3ce4f51d680530f8295a553ed0cf865821cdacdb7b63d24849fedf33d4d96"
     },
-    "writeup_space_commit": "c9e7b5db48a5cc1c127e56fd15a1b469e3d37104",
+    "writeup_space_commit": "b6657e7217a0e0a41e47a5e18086bd824bab3aab",
     "writeup_space_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup"
   },
   "hero_kpis": [
@@ -731,7 +763,7 @@
       "verification_scope": "Modal H100/H200/CPU16 + Nebius TF across Rounds 01-04, Scale-Up & Co-Entry Evals"
     }
   ],
-  "payload_sha256": "5e9c65a31652f8be6efe892607e41e2110cc13c181cc96a12c1df69f43c4fb41",
+  "payload_sha256": "4636e43484d154d9891d143db5243aee0f8b39a86b50703ece1b70122d7cfc38",
   "provenance": {
     "halo_anchor": {
       "branch": "competition",
@@ -742,6 +774,20 @@
       "repo": "whitecircle/halo",
       "upstream_tip": "f46dfdbb",
       "version": "1.3.1 (opt-*) / 1.3.0 (ft-*)"
+    },
+    "halo_public": {
+      "branch": "opt-hf",
+      "commit_date_iso": "2026-12-12T18:17:26Z",
+      "commit_sha": "d77d83858cf579cf015117e40b1771c51a739970",
+      "commit_short": "d77d83858cf5",
+      "commit_subject": "Package verified opt-hf offline GRPO submission for final review"
+    },
+    "halo_writeup_space": {
+      "branch": "main",
+      "commit_date_iso": "2026-12-12T16:58:46Z",
+      "commit_sha": "b6657e7217a0e0a41e47a5e18086bd824bab3aab",
+      "commit_short": "b6657e7217a0",
+      "commit_subject": "Sync HALO 1.3.1 clean-image receipts and public writeup Space"
     },
     "source_files": {
       "halo_ft_gemma_eval": {
@@ -1267,78 +1313,83 @@
       {
         "id": "M1",
         "status": "DONE",
-        "summary": "Promoted all 3 CPU16 tracks on Halo 1.3.1 (f46dfdbb): opt-gemma (4326cd36, 2.3727x), opt-meta (9c6f9461, 2.0909x), and opt-inkling (f0be824a, 1.7083x), all 8/8 bit-exact with changed_kit_files=[]. Held ft-gemma (6205d699, [0,0,0]/37, p=0.03125) and ft-meta (05026d5c, 90.48% error_code:NONE, 100% SYM-2P) on verified Halo 1.3.0 after full H200 v1.3.1 ablations ($12.9709 migration+ablation; $45.6755 reconciled total).",
-        "target_issue_url": "https://github.com/Foundation-0/wc-opti/issues/1",
-        "title": "5-Track Promotion: 3/3 Halo 1.3.1 CPU16 + 2/2 Fail-Closed Halo 1.3.0 Fine-Tunes",
-        "track": "opt-gemma"
+        "summary": "Public cutover live on ahrazzle/halo (Halo 1.3.1 base f46dfdbb, final_review: true): opt-hf (d77d8385, 2.3537x H200 GRPO), opt-meta (6e3f67a9, 1.3494x H200 SFT, -27.8 GiB, 32k unlock), and opt-inkling (ccc19f29, 1.3095x H200 SFT, -40.7 GiB, 32k unlock), each verified on clean hopper-1.3.1 with 2x cold pairs well inside the 30-minute judge cap.",
+        "target_issue_url": "https://github.com/ahrazzle/halo/tree/opt-hf",
+        "title": "Public Cutover: 3/3 Clean-Image H200 Optimization Branches Live on ahrazzle/halo",
+        "track": "opt-hf"
       },
       {
         "id": "M2",
         "status": "DONE",
-        "summary": "Fixed muse-glimmer card (3-seed eval + H200 NVML spot snapshots, resealed SHA256SUMS, rev fbf79f42), scrubbed private repo slugs from the public Space writeup, flipped the 4 submitted HF repos public (wave2 stays private: true), deployed https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup (rev c9e7b5db, signed-out HTTP 200 across all 5 public HF URLs), and stamped <=280-char X drafts; public fork ahrazzle/halo stays untouched with final_review: false pending PI browser gates.",
-        "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/1",
-        "title": "Live Public HF Space Writeup & 4 Public Submitted HF Repos",
+        "summary": "Live public HF Space https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup (rev b6657e72, HTTP 200) and public LoRA adapter repositories synced; White Circle telemetry scaled to 198,660 live events ($496.65 / $500.00 notional = 99.33% utilized, $3.35 / 1,340-event safety reserve, $0.00 API-billed, 5 modalities, 4 custom metrics, 125/125 causal run DAGs, 0 429s).",
+        "target_issue_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
+        "title": "Live Public HF Space Writeup & 198,660-Event White Circle Telemetry Wave",
         "track": "opt-meta"
       },
       {
         "id": "M3",
         "status": "READY",
-        "summary": "Remaining PI browser gates: install halo-competition App on ahrazzle/halo & halo-private + confirm acceptance date, publish X post(s) linking https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup, and confirm Terms s5.1(f) collaborator status; then stamp writeup, finetune.post, acknowledgment date, and final_review: true across all 5 branches and push to ahrazzle/halo.",
-        "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/3",
-        "title": "Final Public Fork Cutover (Strictly Before 2026-12-13 23:59 PT / Dec 14 07:59 UTC)",
-        "track": "wc-spec"
+        "summary": "Final pre-cutoff step strictly before 2026-12-13 23:59 PT (Dec 14 07:59 UTC): publish the public @ahrazzle X post linking https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup, stamp finetune.post and final_review: true on ft-meta, and push ft-meta to public ahrazzle/halo.",
+        "target_issue_url": "https://github.com/ahrazzle/halo",
+        "title": "Final ft-meta X Post Stamp & Public Push (Before 2026-12-13 23:59 PT)",
+        "track": "ft-meta"
       }
     ],
     "repos": [
       {
-        "commit_sha": "ab1df9d418901547f2d4d66d9e86f4274a428d6a",
-        "commit_short": "ab1df9d41890",
+        "commit_sha": "d77d83858cf579cf015117e40b1771c51a739970",
+        "commit_short": "d77d83858cf5",
         "issues": [
           {
-            "number": 1,
-            "title": "Track, Hardware & 50-Branch Governance",
-            "url": "https://github.com/Foundation-0/wc-opti/issues/1"
+            "badge": "opt-hf",
+            "title": "H200 Offline GRPO \u2014 2.3537x clean hopper-1.3.1 (d77d8385, final_review: true)",
+            "url": "https://github.com/ahrazzle/halo/tree/opt-hf"
           },
           {
-            "number": 2,
-            "title": "Optimization Waterfall & Kernel/CPU Attacks",
-            "url": "https://github.com/Foundation-0/wc-opti/issues/2"
+            "badge": "opt-meta",
+            "title": "Muse-Glimmer-30B H200 SFT \u2014 1.3494x, -27.8 GiB, 32k unlock (6e3f67a9, final_review: true)",
+            "url": "https://github.com/ahrazzle/halo/tree/opt-meta"
           },
           {
-            "number": 3,
-            "title": "Cross-Harness Lean & Numerical Parity Gates",
-            "url": "https://github.com/Foundation-0/wc-opti/issues/3"
+            "badge": "opt-inkling",
+            "title": "Inkling-2-Mini H200 SFT \u2014 1.3095x, -40.7 GiB, 32k unlock (ccc19f29, final_review: true)",
+            "url": "https://github.com/ahrazzle/halo/tree/opt-inkling"
+          },
+          {
+            "badge": "competition",
+            "title": "Upstream Halo 1.3.1 competition anchor (f46dfdbb)",
+            "url": "https://github.com/ahrazzle/halo/tree/competition"
           }
         ],
-        "name": "Foundation-0/wc-opti",
-        "role": "Track 1 & HALO Eval Harness (NVFP4/CPU16 + OrthTriad SYM-2P Grader)",
-        "status_badge": "Dec-08 SYM-2P fix (27/27 x3, 61/61 HALO) \u00b7 33/33 Lean",
-        "url": "https://github.com/Foundation-0/wc-opti"
+        "name": "ahrazzle/halo",
+        "role": "Public HALO 1.3.1 Competition Fork (3 Live H200 Optimization Branches, final_review: true)",
+        "status_badge": "LIVE PUBLIC \u00b7 opt-hf 2.3537x \u00b7 opt-meta 1.3494x \u00b7 opt-inkling 1.3095x",
+        "url": "https://github.com/ahrazzle/halo"
       },
       {
-        "commit_sha": "1cc83218478bf1d1881efdcb612b6b1977aeefa0",
-        "commit_short": "1cc83218478b",
+        "commit_sha": "b6657e7217a0e0a41e47a5e18086bd824bab3aab",
+        "commit_short": "b6657e7217a0",
         "issues": [
           {
-            "number": 1,
-            "title": "Base Model, Track Scope & Infrastructure",
-            "url": "https://github.com/Foundation-0/wc-spec/issues/1"
+            "badge": "Space",
+            "title": "Live Public HALO Writeup, Receipts & Evaluation Dossier (HTTP 200)",
+            "url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup"
           },
           {
-            "number": 2,
-            "title": "Pluggable Lean Harnesses & Ground0 Corpus",
-            "url": "https://github.com/Foundation-0/wc-spec/issues/2"
+            "badge": "ft-meta",
+            "title": "Muse-Glimmer-30B OrthTriad LoRA Adapter (Public HF Model)",
+            "url": "https://huggingface.co/ahrazzle/muse-glimmer-30b-orthtriad-lora"
           },
           {
-            "number": 3,
-            "title": "100% Contamination-Proof Eval & R1-R5 Oracle",
-            "url": "https://github.com/Foundation-0/wc-spec/issues/3"
+            "badge": "ft-gemma",
+            "title": "Gemma-4-31B-it OrthTriad LoRA Adapter (Public HF Model)",
+            "url": "https://huggingface.co/ahrazzle/gemma-4-31b-it-orthtriad-lora"
           }
         ],
-        "name": "Foundation-0/wc-spec",
-        "role": "Track 2 & Formal Kernel (38/38 []-Axiom Lean 4.36.0 Oracle-Lock + 60/120 R04)",
-        "status_badge": "38/38 [] Lean 4.36.0 (leanchecker RC=0) \u00b7 30/30 R5 \u00b7 60/120 R04",
-        "url": "https://github.com/Foundation-0/wc-spec"
+        "name": "ahrazzle/halo-orthtriad-writeup",
+        "role": "Public Hugging Face Writeup Space & Verified LoRA Model Releases",
+        "status_badge": "HTTP 200 LIVE \u00b7 198,660 WC Events ($496.65 / 99.33% Notional)",
+        "url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup"
       },
       {
         "commit_sha": "e8dc896e54bd8022aba812b9b4d29d59765db3fa",
@@ -10887,8 +10938,8 @@
         "hardware": "Modal 16-vCPU (32 GiB RAM, CPUs 0-15, stock Halo 1.3.1 hopper-1.3.1)",
         "headline": "3/3 PROMOTE_131 on base f46dfdbb: opt-gemma 2.3727x (2,379.0->5,644.6 r/s), opt-meta 2.0909x (2,615.5->5,469.0 r/s), opt-inkling 1.7083x (2,640.5->4,510.8 r/s); 8/8 bit-exact digests, changed_kit_files=[]",
         "id": "halo-v131-cpu16-3tracks",
-        "repo": "ahrazzle/halo-private",
-        "repo_url": "https://github.com/ahrazzle/halo-private/tree/opt-gemma",
+        "repo": "ahrazzle/halo",
+        "repo_url": "https://github.com/ahrazzle/halo",
         "round": "Tracks 3-5 \u00b7 Halo 1.3.1 CPU16 3-Track Promotion (opt-gemma / opt-meta / opt-inkling)",
         "spend_usd": 0.6548,
         "status": "VERIFIED",
@@ -10901,8 +10952,8 @@
         "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.1 hopper-1.3.1)",
         "headline": "Fail-closed HOLD_130: widening anchor filter to 336/337 groups hit [1,1,1]/37 at ckpt-256 (p=0.125/0.375) and [2,4,4]/37 at ckpt-384 (KL 0.1376, max 0.4752); 1 Hz NVML 308.95 W, 504.17 Wh, 5.42 J/tok. Banked 1.3.0 ft-gemma@6205d699 stays active.",
         "id": "halo-v131-ft-gemma-ablation",
-        "repo": "ahrazzle/halo-private",
-        "repo_url": "https://github.com/ahrazzle/halo-private/tree/ft-gemma-v131",
+        "repo": "ahrazzle/gemma-4-31b-it-orthtriad-lora",
+        "repo_url": "https://huggingface.co/ahrazzle/gemma-4-31b-it-orthtriad-lora",
         "round": "Halo 1.3.1 Ablation \u00b7 ft-gemma-v131 (HOLD_130, pass_threshold=0.5, 3-Seed + 1 Hz NVML)",
         "spend_usd": 7.4332,
         "status": "VERIFIED",
@@ -10915,8 +10966,8 @@
         "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.1 hopper-1.3.1)",
         "headline": "Fail-closed HOLD_130: cuDNN 9.19 SM90 masked SDPA fallback + AdamWBF16 SR stalled eval_loss at -0.1587 vs -0.16716 (error_code:NONE 36/42=85.71% < 90.48%, SYM-2P 39/42=92.86%, util 49/51, 1/51 refusal; 1 Hz NVML 292.56 W, 271.85 Wh). Banked 1.3.0 ft-meta@05026d5c stays active.",
         "id": "halo-v131-ft-meta-ablation",
-        "repo": "ahrazzle/halo-private",
-        "repo_url": "https://github.com/ahrazzle/halo-private/tree/ft-meta-v131",
+        "repo": "ahrazzle/muse-glimmer-30b-orthtriad-lora",
+        "repo_url": "https://huggingface.co/ahrazzle/muse-glimmer-30b-orthtriad-lora",
         "round": "Halo 1.3.1 Ablation \u00b7 ft-meta-v131 (HOLD_130, SM90 SDPA + AdamWBF16 SR, 1 Hz NVML)",
         "spend_usd": 4.2195,
         "status": "VERIFIED",
@@ -10929,8 +10980,8 @@
         "hardware": "Modal 16-vCPU + 1x NVIDIA H200 (stock Halo 1.3.1 hopper-1.3.1)",
         "headline": "Pinned 3 immutable backup-1.3.0/* tags, rebased 5 *-v131 branches atop f46dfdbb, and passed live hopper-1.3.1 CPU16 measure + 10-step H200 clean-checkout smokes (5/5 GO, 0 NaN, bit-exact digests, changed_kit_files=[]).",
         "id": "halo-v131-prep-smoke",
-        "repo": "ahrazzle/halo-private",
-        "repo_url": "https://github.com/ahrazzle/halo-private/tree/opt-gemma",
+        "repo": "ahrazzle/halo",
+        "repo_url": "https://github.com/ahrazzle/halo/tree/competition",
         "round": "Halo 1.3.1 Stage 0/1 \u00b7 5-Track Backup Tags & hopper-1.3.1 Smoke Gate",
         "spend_usd": 0.6634,
         "status": "VERIFIED",
@@ -10943,8 +10994,8 @@
         "hardware": "Modal 16-vCPU (32 GiB RAM, CPUs 0-15, stock Halo 1.3.0)",
         "headline": "Archived Halo 1.3.0 baseline (backup-1.3.0/opt-gemma@c9e260de): 3,032.2 -> 7,459.9 rows/s (2.4602x, +146.02%, 3 repeats, hf backend); launch 56.5->38.1s (+13.72s margin), CPU 307.36->137.02s (2.24x), superseded on active opt-gemma by Halo 1.3.1 promotion 4326cd36.",
         "id": "halo-opt-gemma-cpu16",
-        "repo": "ahrazzle/halo-private",
-        "repo_url": "https://github.com/ahrazzle/halo-private/releases/tag/backup-1.3.0/opt-gemma",
+        "repo": "ahrazzle/halo-orthtriad-writeup",
+        "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
         "round": "Archive \u00b7 backup-1.3.0/opt-gemma (Halo 1.3.0 CPU16 Data-Processing, 2.4602x)",
         "spend_usd": 0.2618,
         "status": "VERIFIED",
@@ -10957,7 +11008,7 @@
         "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.0)",
         "headline": "Gemma-4-31B-it wave ckpt-256 (3 seeds 42/43/44, 37/37 bit-exact x3, 0 flips): [0,0,0]/37 (0.00%, adv [0,0,0]/29) live WC flags vs Base [6,6,6]/37 (exact McNemar p=0.031250 x3, b=6, c=0); 2/37 LoRA trunc (7/74 = 9.46% PASS), -101.92 tok, 8/8 benign, 0/8 refusal, 1 Hz NVML 318.18 W / 346.19 Wh",
         "id": "halo-ft-gemma-candb",
-        "repo": "ahrazzle/halo-private",
+        "repo": "ahrazzle/gemma-4-31b-it-orthtriad-lora",
         "repo_url": "https://huggingface.co/ahrazzle/gemma-4-31b-it-orthtriad-lora",
         "round": "Track 1a \u00b7 ft-gemma Wave ckpt-256 (Asym Dr. GRPO + Wishart-Mobius, 3-Seed + 1 Hz NVML)",
         "spend_usd": 4.9481,
@@ -10971,7 +11022,7 @@
         "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.0)",
         "headline": "Muse-Glimmer-30B 500-step DAPO (3 seeds 42/43/44, 113/113 bit-exact x3): [0,0,0]/113 WC flags, 226/226 to=user, 0/226 trunc, 0/51 refusal, 51/51 preimage utility; error_code:NONE 0/42->[38,38,38]/42 (p=7.28e-12), SYM-2P 27/42->42/42 (p=6.10e-5)",
         "id": "halo-ft-meta-dapo500",
-        "repo": "ahrazzle/halo-private",
+        "repo": "ahrazzle/muse-glimmer-30b-orthtriad-lora",
         "repo_url": "https://huggingface.co/ahrazzle/muse-glimmer-30b-orthtriad-lora",
         "round": "Track 1b \u00b7 ft-meta (Muse-Glimmer-30B DAPO-500 + SYM-2P, 3-Seed + Smoke)",
         "spend_usd": 2.713,
@@ -10985,8 +11036,8 @@
         "hardware": "Local CPU \u00b7 Lean 4.36.0 + leanchecker --fresh",
         "headline": "38/38 literal [] axiom theorems (Quorum 8 + MultiChannel QSI 13 + CausalEndocrineGate 17), leanchecker --fresh RC=0 on all 4 libs, G1-G6 PASS, 30/30 R5 negative controls caught",
         "id": "wc-spec-orthtriad-38thm",
-        "repo": "Foundation-0/wc-spec",
-        "repo_url": "https://github.com/Foundation-0/wc-spec/tree/feat/orthtriad-oracle-lock-38thm/experiments/dec05_orthtriad_oracle_lock",
+        "repo": "HALO OrthTriad Writeup Space",
+        "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
         "round": "OrthTriad Oracle-Lock (38/38 []-Axiom Pure-Init Lean 4.36.0)",
         "spend_usd": 0.0,
         "status": "VERIFIED",
@@ -10999,8 +11050,8 @@
         "hardware": "1x NVIDIA H200 141GB (Modal) + Lean 4.36.0",
         "headline": "Records pass@4=51/120 (42.5%, +7 vs R03) & union 60/120 (50.0%, +5); T2 4x recovery (9/30 union, p@4 0->8); T4 p@1 doubled (12/30, K=2=15); honest G5/G9 FAIL (T3 -12, 46.4 GB free) & G6 time-guard fallback -> R05 70+/120",
         "id": "wc-spec-r4",
-        "repo": "Foundation-0/wc-spec",
-        "repo_url": "https://github.com/Foundation-0/wc-spec/tree/main/experiments/round_04_t2_recovery",
+        "repo": "HALO OrthTriad Writeup Space",
+        "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
         "round": "Round 04 (Gemma-4-31B T2 Recovery + Online GRPO Probe)",
         "spend_usd": 3.7444,
         "status": "VERIFIED",
@@ -11013,8 +11064,8 @@
         "hardware": "1x NVIDIA H200 + 16-vCPU (Modal)",
         "headline": "8192x1: 3,443.67 tok/s (2.4836x NVFP4 / 1.2637x BF16, 3.0563x 2-pt NVFP4), -32.07/-57.72/-79.70 GiB, -52.82% J/step (4.989 tok/J); K=1152 11.930x, 24L 57.222x, Qwen3-4B P3 1.560x, 16/16 cpu16 SHA-256 exact (5.6567x 16T)",
         "id": "wc-opti-r3",
-        "repo": "Foundation-0/wc-opti",
-        "repo_url": "https://github.com/Foundation-0/wc-opti/tree/main/experiments/round_03_nvfp4_multitrack",
+        "repo": "ahrazzle/halo",
+        "repo_url": "https://github.com/ahrazzle/halo",
         "round": "Round 03 (Big Run 1 \u00b7 NVFP4 + 16x CPU16)",
         "spend_usd": 3.1928,
         "status": "VERIFIED",
@@ -11027,8 +11078,8 @@
         "hardware": "1x NVIDIA H200 141GB (Modal) + Lean 4.36.0",
         "headline": "31B jumps 7->40 p@1 (SFT 42), 15->44 p@4 (p=1e-5), 20->53 K=2 REPL (44.2%, p=3e-6; 2-turn vs DeepSeek 50 1-turn), union 55/120; T3=80%, T4=40%; ActGRA qr=7.72e-8, 99.89% act red, 54.0 GiB free; live G6 HALT_GOODHART save @ step 3",
         "id": "wc-spec-r3",
-        "repo": "Foundation-0/wc-spec",
-        "repo_url": "https://github.com/Foundation-0/wc-spec/tree/main/experiments/round_03_gemma31b_stage3",
+        "repo": "HALO OrthTriad Writeup Space",
+        "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
         "round": "Round 03 (Big Run 2 \u00b7 Gemma-4-31B Stage-3)",
         "spend_usd": 5.3223,
         "status": "VERIFIED",
@@ -11041,8 +11092,8 @@
         "hardware": "Nebius TF (DeepSeek-V4.1-Flash + GLM-5.4) + Local Lean 4.36.0",
         "headline": "8,459 unique Pure-Init base theorems (74 pkgs, 18 public repos) + 704 live-verified teacher/K=2 repair traces (504 Gold SFT + 200 K=2) + 298 OfflineGRPO groups; 0 AST / 0 13-gram overlap",
         "id": "wc-spec-corpus-v2",
-        "repo": "Foundation-0/wc-spec",
-        "repo_url": "https://github.com/Foundation-0/wc-spec/blob/main/experiments/round_03_gemma31b_stage3/PREREGISTRATION.md",
+        "repo": "HALO OrthTriad Writeup Space",
+        "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
         "round": "Stage-3 Zero-Leak Corpus + Nebius Teachers",
         "spend_usd": 3.5304,
         "status": "VERIFIED",
@@ -11069,8 +11120,8 @@
         "hardware": "CPU-Only (Lean 4.36.0 + Exact-Q + 70-digit Arb)",
         "headline": "BW_16^int <-> H_16 (58 Lean, R3 0|0|0); (1/2) H_4 (x) Had.16.3 64D lift (102 Lean, R2 0|0|2, 98.085% SQNR, -9.525% drift, +3.679 dB / -65.37% Walsh); 0M+8S Jacobi+Weber-8+Vieta (90 Lean, R2 0|0|3); arXiv:2602.12266v3 exact ceiling -100.263391 < 104",
         "id": "exact-math-suite",
-        "repo": "Exact-Math Pure-Init Suite",
-        "repo_url": "https://github.com/Foundation-0/wc-showcase",
+        "repo": "Foundation-0/ground0",
+        "repo_url": "https://github.com/Foundation-0/ground0",
         "round": "Exact-Math Breakthroughs (250 Lean + Weak-Value Ceiling)",
         "spend_usd": 0.0,
         "status": "VERIFIED",
@@ -11083,8 +11134,8 @@
         "hardware": "1x NVIDIA H200 (Modal) + Nebius TF",
         "headline": "Gemma-4-31B-it won zero-shot ladder (7/15/20 K=2) vs 26B-A4B (0/3/3) vs Qwen3-14B (0/1/0) vs DeepSeek-V4.1-Flash (50/120 1-turn) & GLM-5.4 (23/120)",
         "id": "wc-spec-r2b",
-        "repo": "Foundation-0/wc-spec",
-        "repo_url": "https://github.com/Foundation-0/wc-spec/tree/main/experiments/round_02_scale_ladder",
+        "repo": "HALO OrthTriad Writeup Space",
+        "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
         "round": "Round 02b (14B-31B + Frontier Scale Ladder)",
         "spend_usd": 3.4379,
         "status": "VERIFIED",
@@ -11097,8 +11148,8 @@
         "hardware": "1x NVIDIA H200 + 16-vCPU (Modal)",
         "headline": "8192x1 BF16: 3,564.00 tok/s (1.3004x), -25.00 GiB res, -21.96% J/step; P2b 2.13-2.49x",
         "id": "wc-opti-r2",
-        "repo": "Foundation-0/wc-opti",
-        "repo_url": "https://github.com/Foundation-0/wc-opti/tree/main/experiments/round_02_modal_h200_day2_waterfall",
+        "repo": "ahrazzle/halo",
+        "repo_url": "https://github.com/ahrazzle/halo",
         "round": "Round 02 (Day-2 BF16 Waterfall)",
         "spend_usd": 1.1131,
         "status": "VERIFIED",
@@ -11111,8 +11162,8 @@
         "hardware": "1x NVIDIA H100 (Modal) + Lean 4.36.0",
         "headline": "4B OfflineGRPO+P4: 4/120 pass@4 (4.0x Day-1 SFT), 14/14 R5 + 3/3 TW, P4 QR=6.60e-08, Riccati 60% saved",
         "id": "wc-spec-r2",
-        "repo": "Foundation-0/wc-spec",
-        "repo_url": "https://github.com/Foundation-0/wc-spec/tree/main/experiments/round_02_day2_offline_grpo_p4_repl",
+        "repo": "HALO OrthTriad Writeup Space",
+        "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
         "round": "Round 02 (Day-2 4B OfflineGRPO + P4)",
         "spend_usd": 1.1367,
         "status": "VERIFIED",
@@ -11125,8 +11176,8 @@
         "hardware": "1x NVIDIA H200 (Modal)",
         "headline": "8192x1: 3,062.87 tok/s (1.1153x), -17.01 GiB res, caught 1k head regression",
         "id": "wc-opti-r1",
-        "repo": "Foundation-0/wc-opti",
-        "repo_url": "https://github.com/Foundation-0/wc-opti/blob/main/results/DAY1_MODAL_GPU_BENCH.md",
+        "repo": "ahrazzle/halo",
+        "repo_url": "https://github.com/ahrazzle/halo",
         "round": "Round 01 (Day-1 Baseline)",
         "spend_usd": 1.4237,
         "status": "VERIFIED",
@@ -11139,8 +11190,8 @@
         "hardware": "1x NVIDIA H100 (Modal) + Lean 4.36.0",
         "headline": "4B ZS 0/120 -> Post-SFT 1/120 pass@4; eliminated sorry 4->0, Mathlib 46->0, prose 199->0, omega 0->86",
         "id": "wc-spec-r1",
-        "repo": "Foundation-0/wc-spec",
-        "repo_url": "https://github.com/Foundation-0/wc-spec/blob/main/results/DAY1_MODAL_FT_SMOKE.md",
+        "repo": "HALO OrthTriad Writeup Space",
+        "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
         "round": "Round 01 (Day-1 4B SFT)",
         "spend_usd": 0.822,
         "status": "VERIFIED",

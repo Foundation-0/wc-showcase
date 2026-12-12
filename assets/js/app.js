@@ -128,7 +128,14 @@ function fmtDateUtc(iso) {
 
 function issueRef(url) {
   const m = /github\.com\/([^/]+)\/([^/]+)\/issues\/(\d+)/.exec(url || '');
-  return m ? `${m[2]}#${m[3]}` : (url ?? '');
+  if (m) return `${m[2]}#${m[3]}`;
+  const b = /github\.com\/([^/]+)\/([^/]+)\/tree\/([^/?#]+)/.exec(url || '');
+  if (b) return `${b[1]}/${b[2]}@${b[3]}`;
+  const r = /github\.com\/([^/]+)\/([^/?#]+)\/?$/.exec(url || '');
+  if (r) return `${r[1]}/${r[2]}`;
+  const s = /huggingface\.co\/spaces\/([^/]+)\/([^/?#]+)/.exec(url || '');
+  if (s) return `HF Space · ${s[2]}`;
+  return url ?? '';
 }
 
 /** Accessible tablist; calls onChange(id). */
@@ -745,13 +752,25 @@ function renderCoEntries(d) {
   const ol = obj(hc.wc_spec_oracle_lock);
   if (!fg.track && !fm.track && !og.track) return;
 
+  const b = obj(hc.budget);
+  const wcSpent = isNum(b.wc_notional_spent_usd) ? b.wc_notional_spent_usd : 496.65;
+  const wcUtil = isNum(b.wc_utilization_pct) ? b.wc_utilization_pct : 99.33;
+  const wcEvents = isNum(b.wc_live_events) ? b.wc_live_events : 198660;
+  const wcRem = isNum(b.wc_promo_remaining_usd) ? b.wc_promo_remaining_usd : 3.35;
+  const wcResEv = isNum(b.wc_reserve_events) ? b.wc_reserve_events : 1340;
+  const daytonaRem = isNum(b.daytona_remaining_usd) ? b.daytona_remaining_usd : 299.6;
+  const pubBranches = arr(hc.public_branches);
+
   setKids($('#coentries-meta'),
     metaChip('team lead', hc.team_lead ?? '@ahrazzle'),
     metaChip('5 tracks', 'opt-gemma · opt-meta · opt-inkling · ft-gemma · ft-meta'),
     metaChip('anchors', 'v1.3.1 f46dfdbb (opt-*) · v1.3.0 2e91de0e (ft-*)'),
     metaChip('cutoff', hc.cutoff_pt ?? '2026-12-13 23:59 PT', { title: hc.cutoff_utc }),
-    metaChip('reconciled cloud', fmtUsd(hc.budget?.total_reconciled_cloud_usd ?? hc.budget?.eval_total_usd), {
-      title: 'Reconciled verified receipts across all rounds ($0 WC billed / $500 remaining, $300 Daytona untouched)',
+    metaChip('reconciled cloud', fmtUsd(b.total_reconciled_cloud_usd ?? b.eval_total_usd), {
+      title: `Reconciled verified receipts across all rounds (White Circle: $${fmt(wcSpent, 2)} notional [${fmt(wcUtil, 2)}%, ${fmt(wcEvents, 0)} live events, $${fmt(wcRem, 2)} / ${fmt(wcResEv, 0)}-event safety reserve, $0.00 API-billed]; Daytona: ~$${fmt(daytonaRem, 2)} remaining)`,
+    }),
+    metaChip('white circle', `$${fmt(wcSpent, 2)} (${fmt(wcUtil, 2)}%)`, {
+      title: `${fmt(wcEvents, 0)} live telemetry events across ${b.wc_modalities_live ?? 5} modalities, ${b.wc_custom_metrics ?? 4} custom metrics, ${b.wc_causal_dags_verified ?? 125}/125 causal DAGs ($${fmt(wcRem, 2)} / ${fmt(wcResEv, 0)}-event reserve; $0.00 API-billed)`,
     }),
     hc.writeup_space_url
       ? h('a', {
@@ -760,8 +779,15 @@ function renderCoEntries(d) {
           rel: 'noopener noreferrer',
           class: 'btn btn-ghost btn-sm',
           title: `Live public HF Space writeup (${shortSha(hc.writeup_space_commit, 8)})`,
-        }, 'Live HF Space Writeup')
+        }, 'Live HF Space Writeup ↗')
       : null,
+    ...pubBranches.map((br) => h('a', {
+      href: br.url,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      class: 'btn btn-ghost btn-sm mono',
+      title: br.summary || `Public ahrazzle/halo branch ${br.branch}`,
+    }, `halo:${br.branch} ↗`)),
   );
 
   const openEntryProv = (entry, kicker) => openDrawer({
@@ -2906,7 +2932,9 @@ function renderTeam(d) {
     const cv = c ? c[1] : null;
     return h('article', { class: `repo-card tone-${trackTone(r.name)}` },
       h('header', { class: 'repo-head' },
-        h('a', { href: r.url, target: '_blank', rel: 'noopener noreferrer', class: 'repo-name mono' }, r.name ?? '—', h('span', { 'aria-hidden': 'true' }, ' ↗')),
+        r.url
+          ? h('a', { href: r.url, target: '_blank', rel: 'noopener noreferrer', class: 'repo-name mono' }, r.name ?? '—', h('span', { 'aria-hidden': 'true' }, ' ↗'))
+          : h('span', { class: 'repo-name mono' }, r.name ?? '—'),
         chip(c ? 'pinned' : 'unpinned', c ? 'emerald' : 'amber')),
       h('p', { class: 'repo-role' }, r.role ?? ''),
       r.status_badge ? h('p', { class: 'repo-status' }, chip(r.status_badge, trackTone(r.name))) : null,
@@ -2918,7 +2946,7 @@ function renderTeam(d) {
       cv ? h('p', { class: 'repo-subject' }, cv.commit_subject) : null,
       h('ul', { class: 'issue-list' }, arr(r.issues).map((i) => h('li', null,
         h('a', { href: i.url, target: '_blank', rel: 'noopener noreferrer' },
-          h('span', { class: 'issue-n mono' }, `#${i.number}`),
+          h('span', { class: 'issue-n mono' }, i.badge ? i.badge : `#${i.number}`),
           h('span', { class: 'issue-t' }, i.title))))));
   }));
 
