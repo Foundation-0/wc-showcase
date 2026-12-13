@@ -439,7 +439,18 @@ export function renderRounds(el, rounds, { onTrace, isKnown } = {}) {
         header: true,
         render: (r) => h('div', { class: 'stage-cell' },
           h('span', { class: 'stage-label' }, r.round ?? '—'),
-          r.repo_url ? h('a', { class: 'stage-day', href: r.repo_url, target: '_blank', rel: 'noopener noreferrer' }, r.repo ?? r.repo_url) : h('span', { class: 'stage-day' }, r.repo ?? ''),
+          r.repo_url && r.artifact_access === 'public'
+            ? h('a', {
+                class: 'stage-day',
+                href: r.repo_url,
+                target: '_blank',
+                rel: 'noopener noreferrer',
+                title: 'Exact SHA-matched public verification artifact',
+              }, `${r.repo ?? r.repo_url} (exact public artifact ↗)`)
+            : h('span', {
+                class: 'stage-day',
+                title: r.related_public_url ? `Private archive receipt; related destination: ${r.related_public_url}` : 'Private archive receipt (not publicly accessible)',
+              }, r.repo ?? 'Private archive (not publicly accessible)'),
           h('code', { class: 'stage-code team-only' }, r.id ?? '')),
       },
       { label: 'Audit', render: (r) => (r.audit_badge ? h('span', { class: 'audit-badge' }, chip(r.audit_badge, badgeTone(r.audit_badge))) : na()) },

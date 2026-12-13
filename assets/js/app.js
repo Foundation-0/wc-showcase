@@ -402,9 +402,11 @@ function manifestRows(entry) {
   const [key, f] = entry;
   return [
     ['manifest key', key, { mono: true }],
+    ['artifact access', f.access === 'public' ? 'Public exact artifact' : 'Private archive (not publicly accessible)'],
     ['manifest path', `${f.repo}/${f.path}`, { mono: true }],
+    f.public_url ? ['exact public URL', f.public_url, { mono: true, href: f.public_url }] : null,
     ['manifest bytes', fmt(f.bytes, 0), { mono: true }],
-  ];
+  ].filter(Boolean);
 }
 
 function commitRows(sha) {
@@ -489,6 +491,7 @@ function openNodeProvenance(n) {
 function openRoundProvenance(r) {
   const m = manifestBySha(r.artifact_sha256);
   const pathOk = !!m && m[1].path === r.artifact_path;
+  const isPublic = r.artifact_access === 'public' && !!r.repo_url;
   openDrawer({
     kicker: 'Artifact verification',
     title: `${r.round} · ${r.repo}`,
@@ -499,14 +502,20 @@ function openRoundProvenance(r) {
     ],
     rows: [
       ['audit badge', r.audit_badge],
+      ['artifact access', isPublic ? 'Public exact artifact' : 'Private archive (not publicly accessible)'],
       ['artifact_path', r.artifact_path, { mono: true }],
       ['artifact_sha256', r.artifact_sha256, { mono: true, sha: true, copy: true }],
       ...manifestRows(m),
       ['hardware', r.hardware],
       ['spend', fmtUsd(r.spend_usd), { mono: true }],
       ['verify command', r.verify_cmd, { mono: true, copy: true }],
-      ['repository', r.repo_url, { mono: true, href: r.repo_url }],
-    ],
+      isPublic
+        ? ['exact public artifact', r.repo_url, { mono: true, href: r.repo_url }]
+        : ['exact receipt', 'Private archive (not publicly accessible)'],
+      r.related_public_url
+        ? ['related destination (not exact receipt)', r.related_public_url, { mono: true, href: r.related_public_url }]
+        : null,
+    ].filter(Boolean),
     note: r.headline,
   });
 }
@@ -687,16 +696,18 @@ function renderHero(d) {
   const hc = obj(d.halo_coentries);
   const a = obj(d.provenance?.halo_anchor);
   const totalLean = d.verification_ledger?.lean_pure_init_all?.total_audited;
+  const pubBranches = arr(hc.public_branches);
+  const pubBranchNames = pubBranches.map((br) => br.branch).join(', ') || 'opt-hf, opt-meta, opt-inkling';
   setKids($('#hero-sub'),
-    'Five verified HALO tracks: ',
-    h('code', null, 'opt-gemma'), ' (', h('strong', null, `${fmt(hc.opt_gemma?.speedup_x, 4)}x`), '), ',
-    h('code', null, 'opt-meta'), ' (', h('strong', null, `${fmt(hc.opt_meta?.speedup_x, 4)}x`), '), and ',
-    h('code', null, 'opt-inkling'), ' (', h('strong', null, `${fmt(hc.opt_inkling?.speedup_x, 4)}x`), ') on ',
-    h('code', null, 'Halo 1.3.1'), ' (', h('code', null, 'f46dfdbb'), ', 8/8 bit-exact CPU16), paired with ',
-    h('code', null, 'ft-gemma'), ' (', h('code', null, hc.ft_gemma?.base_model ?? 'google/gemma-4-31B-it'),
-    ', 0/37 flags) and ', h('code', null, 'ft-meta'), ' (', h('code', null, hc.ft_meta?.base_model ?? 'meta-models/Muse-Glimmer-30B'),
-    ', 90.48% schema) held on verified ', h('code', null, 'Halo 1.3.0'), ' (cutoff ', h('strong', null, a.cutoff_pt ?? '2026-12-13 23:59 PT'),
-    '). Beneath them sit ', h('strong', null, `${fmt(hc.wc_spec_oracle_lock?.total_theorems, 0)}/38 []-axiom`),
+    'Public telemetry and documentation (not a competition submission itself): ',
+    h('strong', null, `${pubBranches.length || 3} live public branches`), ' (', h('code', null, pubBranchNames),
+    ', ', h('code', null, 'final_review: true'), ') on ', h('code', null, 'Halo 1.3.1'), ' (', h('code', null, 'f46dfdbb'),
+    '), alongside documented telemetry for ', h('code', null, 'opt-gemma'), ' (', h('strong', null, `${fmt(hc.opt_gemma?.speedup_x, 4)}x`),
+    ' CPU16), ', h('code', null, 'ft-gemma'), ' (', h('code', null, hc.ft_gemma?.base_model ?? 'google/gemma-4-31B-it'),
+    ', 0/37 flags), and ', h('code', null, 'ft-meta'), ' (', h('code', null, hc.ft_meta?.base_model ?? 'meta-models/Muse-Glimmer-30B'),
+    ', 90.48% schema) whose public cutover stays decoupled (', h('code', null, 'final_review: false'),
+    '; cutoff ', h('strong', null, a.cutoff_pt ?? '2026-12-13 23:59 PT'),
+    '). Beneath them sit ', h('strong', null, `${fmt(hc.oracle_lock?.total_theorems, 0)}/38 []-axiom`),
     ' Pure-Init Lean ', h('strong', null, leanVersion(d)), ' oracle-lock proofs (',
     h('strong', null, `${fmt(totalLean, 0)} total`), ' certs), ', h('code', null, to.model_id ?? '—'),
     ' kernels, and ', h('code', null, ti.repo ?? 'transverse-interp'), ' at 14B–31B scale.',
@@ -749,7 +760,7 @@ function renderCoEntries(d) {
   const om = obj(hc.opt_meta);
   const oi = obj(hc.opt_inkling);
   const va = obj(hc.v131_ablation);
-  const ol = obj(hc.wc_spec_oracle_lock);
+  const ol = obj(hc.oracle_lock);
   if (!fg.track && !fm.track && !og.track) return;
 
   const b = obj(hc.budget);
@@ -760,10 +771,20 @@ function renderCoEntries(d) {
   const wcResEv = isNum(b.wc_reserve_events) ? b.wc_reserve_events : 1340;
   const daytonaRem = isNum(b.daytona_remaining_usd) ? b.daytona_remaining_usd : 299.6;
   const pubBranches = arr(hc.public_branches);
+  const unsubTracks = arr(hc.unsubmitted_tracks);
 
   setKids($('#coentries-meta'),
     metaChip('team lead', hc.team_lead ?? '@ahrazzle'),
-    metaChip('5 tracks', 'opt-gemma · opt-meta · opt-inkling · ft-gemma · ft-meta'),
+    pubBranches.length
+      ? metaChip(`${pubBranches.length} public branches`, pubBranches.map((br) => br.branch).join(' · '), {
+          title: 'Live public ahrazzle/halo branches with final_review: true',
+        })
+      : null,
+    unsubTracks.length
+      ? metaChip('not yet submitted', unsubTracks.map((t) => t.track).join(' · '), {
+          title: hc.showcase_scope_note || 'Decoupled from public cutover (final_review: false)',
+        })
+      : null,
     metaChip('anchors', 'v1.3.1 f46dfdbb (opt-*) · v1.3.0 2e91de0e (ft-*)'),
     metaChip('cutoff', hc.cutoff_pt ?? '2026-12-13 23:59 PT', { title: hc.cutoff_utc }),
     metaChip('reconciled cloud', fmtUsd(b.total_reconciled_cloud_usd ?? b.eval_total_usd), {
@@ -797,7 +818,7 @@ function renderCoEntries(d) {
       entry.halo_release ? ['HALO release', entry.halo_release, { mono: true }] : null,
       entry.base_model ? ['Base model', `${entry.base_model}@${shortSha(entry.base_revision, 8)}`, { mono: true }] : null,
       entry.reference_row ? ['Reference row', entry.reference_row, { mono: true }] : null,
-      entry.branch_commit_sha ? ['Private branch commit', entry.branch_commit_sha, { mono: true, copy: true }] : null,
+      entry.branch_commit_sha ? ['Archive commit (not publicly accessible)', entry.branch_commit_sha, { mono: true, copy: true }] : null,
       entry.head_commit ? ['Benchmarked head commit', entry.head_commit, { mono: true, copy: true }] : null,
       entry.base_commit ? ['Benchmarked base commit', entry.base_commit, { mono: true, copy: true }] : null,
       entry.adapter_repo ? ['Adapter repo (public)', entry.adapter_repo, { mono: true }] : null,
@@ -914,8 +935,8 @@ function renderCoEntries(d) {
       traceBtn('Trace SHA', () => openEntryProv(ol, 'Formal Kernel · Lean 4.36.0'), 'Trace SHA for Lean 4.36.0 oracle-lock')),
   );
 
-  renderDisclosures($('#coentries-disclosures'), [va.summary, fg.disclosure, fm.disclosure, og.disclosure, om.disclosure, oi.disclosure].filter(Boolean), {
-    title: 'Five-Track Scope & Halo v1.3.1 vs v1.3.0 Fail-Closed Ablation Disclosures',
+  renderDisclosures($('#coentries-disclosures'), [hc.showcase_scope_note, va.summary, fg.disclosure, fm.disclosure, og.disclosure, om.disclosure, oi.disclosure].filter(Boolean), {
+    title: 'Telemetry Scope, Decoupled Fine-Tuning Cutover & Halo v1.3.1 vs v1.3.0 Disclosures',
     tone: 'amber',
   });
 }
@@ -2768,7 +2789,7 @@ function sourceRefs(d, f) {
     if (c && typeof c === 'object' && c.source_sha256 === f.sha256) out.push(`math ${c.source_key || k}`);
   });
   if (d.track_spec?.round3?.corpus_v2?.manifest_sha256 === f.sha256) out.push('corpus_v2');
-  ['ft_gemma', 'ft_meta', 'opt_gemma', 'opt_meta', 'opt_inkling', 'wc_spec_oracle_lock'].forEach((k) => {
+  ['ft_gemma', 'ft_meta', 'opt_gemma', 'opt_meta', 'opt_inkling', 'oracle_lock'].forEach((k) => {
     if (d.halo_coentries?.[k]?.source_sha256 === f.sha256) out.push(`coentry ${k}`);
   });
   ['ft_gemma_v131', 'ft_meta_v131'].forEach((k) => {
@@ -2782,8 +2803,8 @@ function renderLedger(d) {
   const rounds = arr(L.rounds);
   const sumRounds = rounds.map((r) => r.spend_usd).filter(isNum).reduce((a, b) => a + b, 0);
   const budgets = [
-    ['wc-opti', d.track_opti?.budget?.total_usd],
-    ['wc-spec', d.track_spec?.budget?.total_usd],
+    ['opt-suite', d.track_opti?.budget?.total_usd],
+    ['ft-suite', d.track_spec?.budget?.total_usd],
     ['halo-coentries', d.halo_coentries?.budget?.eval_total_usd],
     ['transverse-interp', d.transverse_interp?.budget?.run_usd],
     ['exact-math', d.exact_math_breakthroughs?.gpu_spend_usd],
@@ -2820,6 +2841,13 @@ function renderLedger(d) {
     initialSort: { index: 1, dir: 'asc' },
     columns: [
       { label: 'Key', header: true, sortVal: ([k]) => k, render: ([k]) => h('code', null, k) },
+      {
+        label: 'Access',
+        sortVal: ([, f]) => f.access || 'private',
+        render: ([, f]) => (f.access === 'public' && f.public_url
+          ? h('a', { href: f.public_url, target: '_blank', rel: 'noopener noreferrer', class: 'mono' }, chip('public ↗', 'emerald', 'mono'))
+          : chip('private archive', 'slate', 'mono')),
+      },
       { label: 'Repo', sortVal: ([, f]) => f.repo, render: ([, f]) => chip(f.repo ?? '—', trackTone(f.repo), 'mono') },
       { label: 'Path', sortVal: ([, f]) => f.path, render: ([, f]) => h('code', null, f.path) },
       { label: 'Bytes', num: true, sortVal: ([, f]) => f.bytes, render: ([, f]) => fmt(f.bytes, 0) },
@@ -2917,11 +2945,11 @@ function renderTheoremBrowser(d) {
 /* ======================================================= 07 team */
 
 const STATUS_TONE = {
-  ACTIVE: 'emerald', READY: 'cyan', QUEUED: 'amber', PLANNED: 'slate',
+  ACTIVE: 'emerald', DONE: 'emerald', READY: 'cyan', QUEUED: 'amber', DECOUPLED: 'amber', PLANNED: 'slate',
 };
 const WORKFLOW_DESC = {
-  sync_cmd: 'Regenerate data/metrics.json from the pinned experiment receipts.',
-  verify_cmd: 'Run the sync script in --check mode against the committed payload.',
+  sync_cmd: 'Regenerate data/metrics.json from the pinned experiment receipts with automatic public sanitization.',
+  verify_cmd: 'Run the fail-closed public bundle audit (--audit-public) across metrics, JS, HTML, docs, and README.',
   preview_cmd: 'Serve this static site locally — no build step, no network.',
 };
 
