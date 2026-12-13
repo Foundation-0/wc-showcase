@@ -784,7 +784,7 @@
       "verification_scope": "Modal H100/H200/CPU16 + Nebius TF across Rounds 01-04, Scale-Up & Co-Entry Evals"
     }
   ],
-  "payload_sha256": "e6e5bc593bff2c9889fd20a43dff05b0d35894206f4d683376816fba3f18eba8",
+  "payload_sha256": "7288b46ab563cd626d21980f66d4c286ac30a6b04e1c4171f9a2c933324044d7",
   "provenance": {
     "ft_archive": {
       "branch": "feat/orthtriad-oracle-lock-38thm",
@@ -829,7 +829,7 @@
         "access": "public",
         "bytes": 18380,
         "path": "receipts/ft_gemma_3seed_receipt.json",
-        "public_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup/blob/main/receipts/ft_gemma_3seed_receipt.json",
+        "public_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup/blob/2322c4133c6ee5d5477ea545557f5c7f41a10d67/receipts/ft_gemma_3seed_receipt.json",
         "repo": "ahrazzle/halo-orthtriad-writeup",
         "sha256": "7da6484edfc267bbf34b48ceeeb647c00d4a698ff6c5134234b917df3644fd42"
       },
@@ -11085,7 +11085,7 @@
         "id": "halo-ft-gemma-candb",
         "related_public_url": "https://huggingface.co/ahrazzle/gemma-4-31b-it-orthtriad-lora",
         "repo": "ahrazzle/halo-orthtriad-writeup",
-        "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup/blob/main/receipts/ft_gemma_3seed_receipt.json",
+        "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup/blob/2322c4133c6ee5d5477ea545557f5c7f41a10d67/receipts/ft_gemma_3seed_receipt.json",
         "round": "Track 1a \u00b7 ft-gemma Wave ckpt-256 (Asym Dr. GRPO + Wishart-Mobius, 3-Seed + 1 Hz NVML)",
         "spend_usd": 4.9481,
         "status": "VERIFIED",

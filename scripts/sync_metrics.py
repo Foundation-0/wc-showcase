@@ -3462,7 +3462,7 @@ PUBLIC_EXACT_ARTIFACTS: dict[str, dict[str, str]] = {
     "halo_ft_gemma_eval": {
         "repo": "ahrazzle/halo-orthtriad-writeup",
         "path": "receipts/ft_gemma_3seed_receipt.json",
-        "public_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup/blob/main/receipts/ft_gemma_3seed_receipt.json",
+        "public_url": f"https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup/blob/{PUBLIC_WRITEUP_SPACE_SHA}/receipts/ft_gemma_3seed_receipt.json",
         "related_public_url": "https://huggingface.co/ahrazzle/gemma-4-31b-it-orthtriad-lora",
     },
     "ti_scale_14b_31b": {
@@ -3838,8 +3838,8 @@ def audit_public_payload(payload: dict[str, Any], showcase_root: Path | None = N
                 errors.append(f"source_files.{key}: private entry path must be 'private-receipt/{key}', got {f.get('path')!r}")
         elif access == "public":
             purl = str(f.get("public_url", ""))
-            if "/blob/" not in purl:
-                errors.append(f"source_files.{key}: public entry must link exact /blob/ artifact, got {purl!r}")
+            if "/blob/" not in purl or "/blob/main/" in purl or "/blob/master/" in purl:
+                errors.append(f"source_files.{key}: public entry must link exact pinned-SHA /blob/ artifact, got {purl!r}")
         else:
             errors.append(f"source_files.{key}: missing/invalid access={access!r}")
         sha_to_sf[sha] = (key, f)
@@ -3866,7 +3866,7 @@ def audit_public_payload(payload: dict[str, Any], showcase_root: Path | None = N
         elif access == "public":
             public_rounds += 1
             rurl = str(r.get("repo_url") or "")
-            if "/blob/" not in rurl or rurl != sentry.get("public_url"):
+            if "/blob/" not in rurl or "/blob/main/" in rurl or "/blob/master/" in rurl or rurl != sentry.get("public_url"):
                 errors.append(f"round {rid}: public round repo_url {rurl!r} must match exact public /blob/ artifact {sentry.get('public_url')!r}")
         else:
             errors.append(f"round {rid}: missing/invalid artifact_access={access!r}")
