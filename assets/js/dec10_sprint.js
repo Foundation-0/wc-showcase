@@ -573,6 +573,32 @@ export function renderDec10ImpactAndArch(sprint) {
       h('p', { class: 'lineage-ops mono' }, item.operators),
       h('p', { class: 'lineage-impact' }, item.impact))));
   }
+
+  const adjBox = $('#dec10-adjacent-foundations');
+  const adj = obj(sprint.adjacent_foundations);
+  if (adjBox && arr(adj.items).length) {
+    setKids(adjBox,
+      h('div', { class: 'panel-head' },
+        h('div', null,
+          h('p', { class: 'eyebrow eyebrow-amber' }, 'ADJACENT OPEN SCIENCE · SEPARATE FROM HALO COMPETITION SCORES'),
+          h('h3', null, adj.title || 'Adjacent Formal & Sleep-Operator Foundations')),
+        chip(adj.badge || 'Separate open science', 'amber', 'mono')),
+      adj.scope_note ? h('p', { class: 'panel-sub' }, adj.scope_note) : null,
+      h('div', { class: 'lineage-grid' }, arr(adj.items).map((item) => h('article', { class: `lineage-card tone-${item.tone || 'slate'}` },
+        h('div', { class: 'kpi-top' },
+          chip(item.tag || 'Public artefact', item.tone || 'slate', 'mono'),
+          chip(item.metric || '—', item.tone || 'slate', 'mono')),
+        h('h4', null, item.title || '—'),
+        h('p', { class: 'lineage-impact' }, item.body || ''),
+        arr(item.links).length
+          ? h('div', { class: 'meta-row' }, arr(item.links).map((lk) => h('a', {
+              href: lk.href,
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              class: 'btn btn-ghost btn-sm mono',
+            }, `${lk.label} ↗`)))
+          : null))));
+  }
 }
 
 export function renderDec10Sprint(sprint) {

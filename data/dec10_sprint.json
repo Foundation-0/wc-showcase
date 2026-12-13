@@ -1,6 +1,6 @@
 {
   "schema": "wc_showcase.dec10_sprint.v2",
-  "updated_utc": "2026-12-12T21:15:00Z",
+  "updated_utc": "2026-12-13T18:00:00Z",
   "wave_status": "All 11 CPU16 + H200 GPU official 3-repeat compare.py sweeps, promoted ft-meta v1.3.1, 3-run ft-gemma RL phase diagram, and real-weight 30B/31B GI-4 Wishart + 21/21 []-axiom Lean 4.36.0 certificates verified.",
   "hot_swap_note": "Single structured telemetry manifest powering all Dec-10/11 interactive charts, tables, and impact views without modifying HTML/CSS layout.",
   "halo_anchor": {
@@ -33,7 +33,7 @@
       "kind": "HF SPACE",
       "label": "Live Writeup Space",
       "href": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
-      "desc": "Public HALO writeup, verification receipts, and public LoRA links (rev b6657e72, HTTP 200)"
+      "desc": "Public HALO writeup, verification receipts, and public LoRA links (rev 2322c413, HTTP 200)"
     },
     {
       "kind": "PLAYBOOK",
@@ -664,5 +664,55 @@
       "operators": "Two-sided min_log_prob RL stability gate (−3.0 vs −8.0) · 1-ULP router-tie parity oracle · Init-only Lean 4.36.0 []-axiom real-weight certificate template (21/21)",
       "impact": "Codifies repeatable RL clipping diagnostics, compiler-IR parity checks (PTX/TTGIR), and dependency-free Lean 4.36.0 certificate templates binding real-weight empirical witnesses."
     }
-  ]
+  ],
+  "adjacent_foundations": {
+    "title": "Adjacent Formal & Sleep-Operator Foundations",
+    "badge": "Separate open science · excluded from competition scores",
+    "scope_note": "The public artefacts below are adjacent open-science work developed alongside the sprint. They are strictly separate from the frozen HALO competition submissions and do not enter any competition score; this showcase repository is telemetry and documentation rather than a submission itself.",
+    "items": [
+      {
+        "title": "Foundation-0/bi0 · 246 Zero-Axiom Lean 4.36.0 Theorems",
+        "tag": "Formal Proofs",
+        "tone": "emerald",
+        "metric": "106 [] + 140 [] = 246 []",
+        "body": "Two Init-only Lean 4.36.0 formalisations checked with leanchecker --fresh (RC=0): bi0#4 (merged, 106 [] theorems) formalises protected-subspace downscaling, anti-Hebbian unlearning with its exact 1/2 < p/q < 2 overdose boundary, nested 1:r:r^2 phase gating, and Woodbury-Tikhonov unification; bi0#5 (open PR, 140 [] theorems) extends the library to five comparative-sleep families, including variational WT-NREM optimality, unihemispheric block-Schur gating, microsleep resolvents, torpor active-replay necessity barriers, and Schmitt-trigger hysteresis. These proofs certify finite algebraic identities over discrete operators rather than biological calibration.",
+        "links": [
+          { "label": "Foundation-0/bi0#4 (merged, 106 [])", "href": "https://github.com/Foundation-0/bi0/pull/4" },
+          { "label": "Foundation-0/bi0#5 (open PR, 140 [])", "href": "https://github.com/Foundation-0/bi0/pull/5" }
+        ]
+      },
+      {
+        "title": "Moissanite-Labs/siliquant · Live Nanbeige4.3-3B Sleep Window & Overdose Cliff",
+        "tag": "Empirical Receipts",
+        "tone": "violet",
+        "metric": "eps*=0.30 · 11.01x cliff",
+        "body": "Public receipts on Nanbeige/Nanbeige4.3-3B (#164, #165, #168, open PRs) locate the predicted two-sided REM window at eps*=0.30 (held-out WikiText-2 PPL 31.2269 vs 31.7334 BF16 base, KLD 0.022246 <= 0.05, 9/16 prompts, DreamAmp -9.58%, AdvAmp -10.71%, beating matched rank-64 nulls) and the 11.01x overdose cliff past eps=1.00 -> 2.50 (KLD 0.1391 -> 1.5312, PPL 92.88, 2/16 prompts, AdvAmp -46.1% -> +363.5%). Negative findings remain intact: pre-quantisation WT-NREM helps uncompensated 3-bit RTN (2.2396 vs 3.5907 KLD) yet underperforms ahead of PC-WSC+DRQ (0.2011 vs 0.1945 at 4-bit; 1.6641 vs 1.1570 at 3-bit), and the WT-NREM x REM braid commutes to 0.158% rel-Frob yet misses the 0.06 KLD gate (0.0703), whereas standalone REM before 4-bit PC-WSC+DRQ costs +0.0028 KLD (0.1974 vs 0.1945) while keeping DreamAmp -10.0% and AdvAmp -3.6%.",
+        "links": [
+          { "label": "siliquant#164", "href": "https://github.com/Moissanite-Labs/siliquant/pull/164" },
+          { "label": "siliquant#165", "href": "https://github.com/Moissanite-Labs/siliquant/pull/165" },
+          { "label": "siliquant#168", "href": "https://github.com/Moissanite-Labs/siliquant/pull/168" }
+        ]
+      },
+      {
+        "title": "Public 4-Bit Flagship Checkpoint · DualLoop PC-WSC + DRQ",
+        "tag": "Hugging Face Model",
+        "tone": "cyan",
+        "metric": "4.125 bpw · 3.67 GB · 13.64 tok/s",
+        "body": "Live public 4-bit checkpoint at ahrazzle/Nanbeige4.3-3B-DualLoop-PCWSC-DRQ-4bit (dualloop-sym-int4-v1): 154/154 decoder projections quantised at 4.125 bpw (3.67 GB vs 8.34 GB BF16), holding 31.8153 held-out WikiText-2 perplexity, 9/16 prompts, and 13.64 tok/s fused Triton W4A16 on L4.",
+        "links": [
+          { "label": "ahrazzle/Nanbeige4.3-3B-DualLoop-PCWSC-DRQ-4bit", "href": "https://huggingface.co/ahrazzle/Nanbeige4.3-3B-DualLoop-PCWSC-DRQ-4bit" }
+        ]
+      },
+      {
+        "title": "Opt-In Control Principle · Schmitt-Trigger Hysteresis (bi0#5 Family 7)",
+        "tag": "Formal Principle Only",
+        "tone": "amber",
+        "metric": "theta_low < theta_high",
+        "body": "Replacing a single chatter-prone threshold with a dual-threshold Schmitt trigger (theta_low < theta_high, motivated by Drosophila dFB sleep gating) eliminates single-step boundary oscillation and enforces a sharp minimum dwell ceil((theta_high - theta_low) / Delta_max) with single-flip latching, trading a bounded response lag on transient spikes. Documented strictly as an opt-in formal operator principle and not active inside any frozen HALO competition loop.",
+        "links": [
+          { "label": "bi0#5 Family 7 formalisation", "href": "https://github.com/Foundation-0/bi0/pull/5" }
+        ]
+      }
+    ]
+  }
 }
