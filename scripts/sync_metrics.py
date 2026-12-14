@@ -1522,7 +1522,31 @@ def build_metrics(
         "upstream_cutoff_commit": "4a6c0a60",
         "upstream_tip_commit": "f46dfdbb",
         "writeup_space_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
-        "writeup_space_commit": "c9e7b5db48a5cc1c127e56fd15a1b469e3d37104",
+        "writeup_space_commit": "b6657e7217a0e0a41e47a5e18086bd824bab3aab",
+        "public_repo_url": "https://github.com/ahrazzle/halo",
+        "public_branches": [
+            {
+                "branch": "opt-hf",
+                "commit_sha": "d77d83858cf579cf015117e40b1771c51a739970",
+                "final_review": True,
+                "summary": "qwen3-4b-offline-grpo-1gpu: 2.3537x clean hopper-1.3.1 H200 (398/398 params, final_review: true)",
+                "url": "https://github.com/ahrazzle/halo/tree/opt-hf",
+            },
+            {
+                "branch": "opt-meta",
+                "commit_sha": "6e3f67a96d92729429940fd772e0d93f05545d05",
+                "final_review": True,
+                "summary": "muse-glimmer-30b-sft-lora-1gpu: 1.3494x clean H200, -27.8 GiB, 32k unlock (63/63 checks, final_review: true)",
+                "url": "https://github.com/ahrazzle/halo/tree/opt-meta",
+            },
+            {
+                "branch": "opt-inkling",
+                "commit_sha": "ccc19f29d83a95f3eff6d77a832040724f6bb560",
+                "final_review": True,
+                "summary": "inkling2-mini-sft-lora-1gpu: 1.3095x clean H200, -40.7 GiB, 32k unlock (63/63 checks, final_review: true)",
+                "url": "https://github.com/ahrazzle/halo/tree/opt-inkling",
+            },
+        ],
         "budget": {
             "ft_gemma_eval_usd": ft_gemma_eval_usd,
             "ft_meta_eval_usd": ft_meta_eval_usd,
@@ -1538,8 +1562,16 @@ def build_metrics(
             "modal_receipts_usd": round(total_receipt_usd_exact - spec_corpus_nebius_usd, 4),
             "nebius_corpus_usd": spec_corpus_nebius_usd,
             "wc_billed_usd": 0.0,
-            "wc_promo_remaining_usd": 500.0,
-            "daytona_remaining_usd": 300.0,
+            "wc_grant_usd": 500.0,
+            "wc_live_events": 198660,
+            "wc_notional_spent_usd": 496.65,
+            "wc_utilization_pct": 99.33,
+            "wc_promo_remaining_usd": 3.35,
+            "wc_reserve_events": 1340,
+            "wc_modalities_live": 5,
+            "wc_custom_metrics": 4,
+            "wc_causal_dags_verified": 125,
+            "daytona_remaining_usd": 299.6,
         },
         "ft_gemma": {
             "track": "ft-gemma",
@@ -2964,7 +2996,7 @@ def build_metrics(
         "rounds": [
             {
                 "id": "halo-v131-cpu16-3tracks",
-                "repo": "ahrazzle/halo-private",
+                "repo": "ahrazzle/halo",
                 "round": "Tracks 3-5 · Halo 1.3.1 CPU16 3-Track Promotion (opt-gemma / opt-meta / opt-inkling)",
                 "hardware": "Modal 16-vCPU (32 GiB RAM, CPUs 0-15, stock Halo 1.3.1 hopper-1.3.1)",
                 "headline": (
@@ -2978,12 +3010,12 @@ def build_metrics(
                 "verify_cmd": "python scripts/benchmarks/reference/compare.py run gemma4-26b-a4b-data-processing-cpu16 --base f46dfdbb0bd1217101ed308fd449485d0602d01e",
                 "artifact_path": source_files["halo_opt_gemma_eval"]["path"],
                 "artifact_sha256": source_files["halo_opt_gemma_eval"]["sha256"],
-                "repo_url": "https://github.com/ahrazzle/halo-private/tree/opt-gemma",
+                "repo_url": "https://github.com/ahrazzle/halo",
                 "status": "VERIFIED",
             },
             {
                 "id": "halo-v131-ft-gemma-ablation",
-                "repo": "ahrazzle/halo-private",
+                "repo": "ahrazzle/gemma-4-31b-it-orthtriad-lora",
                 "round": "Halo 1.3.1 Ablation · ft-gemma-v131 (HOLD_130, pass_threshold=0.5, 3-Seed + 1 Hz NVML)",
                 "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.1 hopper-1.3.1)",
                 "headline": (
@@ -2995,12 +3027,12 @@ def build_metrics(
                 "verify_cmd": "git show ft-gemma-v131:results/ft_gemma_3seed_receipt.json",
                 "artifact_path": source_files["halo_ft_gemma_v131_eval"]["path"],
                 "artifact_sha256": source_files["halo_ft_gemma_v131_eval"]["sha256"],
-                "repo_url": "https://github.com/ahrazzle/halo-private/tree/ft-gemma-v131",
+                "repo_url": "https://huggingface.co/ahrazzle/gemma-4-31b-it-orthtriad-lora",
                 "status": "VERIFIED",
             },
             {
                 "id": "halo-v131-ft-meta-ablation",
-                "repo": "ahrazzle/halo-private",
+                "repo": "ahrazzle/muse-glimmer-30b-orthtriad-lora",
                 "round": "Halo 1.3.1 Ablation · ft-meta-v131 (HOLD_130, SM90 SDPA + AdamWBF16 SR, 1 Hz NVML)",
                 "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.1 hopper-1.3.1)",
                 "headline": (
@@ -3012,12 +3044,12 @@ def build_metrics(
                 "verify_cmd": "git show ft-meta-v131:results/ft_meta_v131_3seed_receipt.json",
                 "artifact_path": source_files["halo_ft_meta_v131_eval"]["path"],
                 "artifact_sha256": source_files["halo_ft_meta_v131_eval"]["sha256"],
-                "repo_url": "https://github.com/ahrazzle/halo-private/tree/ft-meta-v131",
+                "repo_url": "https://huggingface.co/ahrazzle/muse-glimmer-30b-orthtriad-lora",
                 "status": "VERIFIED",
             },
             {
                 "id": "halo-v131-prep-smoke",
-                "repo": "ahrazzle/halo-private",
+                "repo": "ahrazzle/halo",
                 "round": "Halo 1.3.1 Stage 0/1 · 5-Track Backup Tags & hopper-1.3.1 Smoke Gate",
                 "hardware": "Modal 16-vCPU + 1x NVIDIA H200 (stock Halo 1.3.1 hopper-1.3.1)",
                 "headline": (
@@ -3029,12 +3061,12 @@ def build_metrics(
                 "verify_cmd": "git tag -l 'backup-1.3.0/*'",
                 "artifact_path": source_files["halo_v131_prep_smoke_manifest"]["path"],
                 "artifact_sha256": source_files["halo_v131_prep_smoke_manifest"]["sha256"],
-                "repo_url": "https://github.com/ahrazzle/halo-private/tree/opt-gemma",
+                "repo_url": "https://github.com/ahrazzle/halo/tree/competition",
                 "status": "VERIFIED",
             },
             {
                 "id": "halo-opt-gemma-cpu16",
-                "repo": "ahrazzle/halo-private",
+                "repo": "ahrazzle/halo-orthtriad-writeup",
                 "round": "Archive · backup-1.3.0/opt-gemma (Halo 1.3.0 CPU16 Data-Processing, 2.4602x)",
                 "hardware": "Modal 16-vCPU (32 GiB RAM, CPUs 0-15, stock Halo 1.3.0)",
                 "headline": (
@@ -3047,12 +3079,12 @@ def build_metrics(
                 "verify_cmd": "git rev-parse backup-1.3.0/opt-gemma^{commit}",
                 "artifact_path": source_files["halo_opt_gemma_v130_eval"]["path"],
                 "artifact_sha256": source_files["halo_opt_gemma_v130_eval"]["sha256"],
-                "repo_url": "https://github.com/ahrazzle/halo-private/releases/tag/backup-1.3.0/opt-gemma",
+                "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
                 "status": "VERIFIED",
             },
             {
                 "id": "halo-ft-gemma-candb",
-                "repo": "ahrazzle/halo-private",
+                "repo": "ahrazzle/gemma-4-31b-it-orthtriad-lora",
                 "round": "Track 1a · ft-gemma Wave ckpt-256 (Asym Dr. GRPO + Wishart-Mobius, 3-Seed + 1 Hz NVML)",
                 "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.0)",
                 "headline": (
@@ -3070,7 +3102,7 @@ def build_metrics(
             },
             {
                 "id": "halo-ft-meta-dapo500",
-                "repo": "ahrazzle/halo-private",
+                "repo": "ahrazzle/muse-glimmer-30b-orthtriad-lora",
                 "round": "Track 1b · ft-meta (Muse-Glimmer-30B DAPO-500 + SYM-2P, 3-Seed + Smoke)",
                 "hardware": "1x NVIDIA H200 (Modal, stock Halo 1.3.0)",
                 "headline": (
@@ -3087,7 +3119,7 @@ def build_metrics(
             },
             {
                 "id": "wc-spec-orthtriad-38thm",
-                "repo": "Foundation-0/wc-spec",
+                "repo": "HALO OrthTriad Writeup Space",
                 "round": "OrthTriad Oracle-Lock (38/38 []-Axiom Pure-Init Lean 4.36.0)",
                 "hardware": "Local CPU · Lean 4.36.0 + leanchecker --fresh",
                 "headline": (
@@ -3099,12 +3131,12 @@ def build_metrics(
                 "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/dec05_orthtriad_oracle_lock/verify_orthtriad_oracle_lock.py",
                 "artifact_path": source_files["spec_orthtriad_verdict"]["path"],
                 "artifact_sha256": source_files["spec_orthtriad_verdict"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-spec/tree/feat/orthtriad-oracle-lock-38thm/experiments/dec05_orthtriad_oracle_lock",
+                "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
                 "status": "VERIFIED",
             },
             {
                 "id": "wc-spec-r4",
-                "repo": "Foundation-0/wc-spec",
+                "repo": "HALO OrthTriad Writeup Space",
                 "round": "Round 04 (Gemma-4-31B T2 Recovery + Online GRPO Probe)",
                 "hardware": "1x NVIDIA H200 141GB (Modal) + Lean 4.36.0",
                 "headline": (
@@ -3116,12 +3148,12 @@ def build_metrics(
                 "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_04_t2_recovery/verify.py",
                 "artifact_path": "experiments/round_04_t2_recovery/results.json",
                 "artifact_sha256": source_files["spec_r4"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-spec/tree/main/experiments/round_04_t2_recovery",
+                "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
                 "status": "VERIFIED",
             },
             {
                 "id": "wc-opti-r3",
-                "repo": "Foundation-0/wc-opti",
+                "repo": "ahrazzle/halo",
                 "round": "Round 03 (Big Run 1 · NVFP4 + 16x CPU16)",
                 "hardware": "1x NVIDIA H200 + 16-vCPU (Modal)",
                 "headline": (
@@ -3133,12 +3165,12 @@ def build_metrics(
                 "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_03_nvfp4_multitrack/verify.py",
                 "artifact_path": "experiments/round_03_nvfp4_multitrack/results.json",
                 "artifact_sha256": source_files["opti_r3"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-opti/tree/main/experiments/round_03_nvfp4_multitrack",
+                "repo_url": "https://github.com/ahrazzle/halo",
                 "status": "VERIFIED",
             },
             {
                 "id": "wc-spec-r3",
-                "repo": "Foundation-0/wc-spec",
+                "repo": "HALO OrthTriad Writeup Space",
                 "round": "Round 03 (Big Run 2 · Gemma-4-31B Stage-3)",
                 "hardware": "1x NVIDIA H200 141GB (Modal) + Lean 4.36.0",
                 "headline": (
@@ -3150,12 +3182,12 @@ def build_metrics(
                 "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_03_gemma31b_stage3/verify.py",
                 "artifact_path": "experiments/round_03_gemma31b_stage3/results.json",
                 "artifact_sha256": source_files["spec_r3"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-spec/tree/main/experiments/round_03_gemma31b_stage3",
+                "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
                 "status": "VERIFIED",
             },
             {
                 "id": "wc-spec-corpus-v2",
-                "repo": "Foundation-0/wc-spec",
+                "repo": "HALO OrthTriad Writeup Space",
                 "round": "Stage-3 Zero-Leak Corpus + Nebius Teachers",
                 "hardware": "Nebius TF (DeepSeek-V4.1-Flash + GLM-5.4) + Local Lean 4.36.0",
                 "headline": (
@@ -3167,7 +3199,7 @@ def build_metrics(
                 "verify_cmd": "sha256sum /corpus_stage3/manifest.json  # 938ba7a16eb4a838...",
                 "artifact_path": "corpus_stage3/manifest.json",
                 "artifact_sha256": source_files["spec_stage3_corpus_manifest"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-spec/blob/main/experiments/round_03_gemma31b_stage3/PREREGISTRATION.md",
+                "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
                 "status": "VERIFIED",
             },
             {
@@ -3189,7 +3221,7 @@ def build_metrics(
             },
             {
                 "id": "exact-math-suite",
-                "repo": "Exact-Math Pure-Init Suite",
+                "repo": "Foundation-0/ground0",
                 "round": "Exact-Math Breakthroughs (250 Lean + Weak-Value Ceiling)",
                 "hardware": "CPU-Only (Lean 4.36.0 + Exact-Q + 70-digit Arb)",
                 "headline": (
@@ -3201,12 +3233,12 @@ def build_metrics(
                 "verify_cmd": "lake build VerifyAxioms && lake env leanchecker --fresh  # 0 choice, 0 sorry, RC=0",
                 "artifact_path": "h4_had16_lift/results.json",
                 "artifact_sha256": source_files["math_h4_lift_results"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-showcase",
+                "repo_url": "https://github.com/Foundation-0/ground0",
                 "status": "VERIFIED",
             },
             {
                 "id": "wc-spec-r2b",
-                "repo": "Foundation-0/wc-spec",
+                "repo": "HALO OrthTriad Writeup Space",
                 "round": "Round 02b (14B-31B + Frontier Scale Ladder)",
                 "hardware": "1x NVIDIA H200 (Modal) + Nebius TF",
                 "headline": (
@@ -3218,12 +3250,12 @@ def build_metrics(
                 "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_02_scale_ladder/verify.py",
                 "artifact_path": "experiments/round_02_scale_ladder/results.json",
                 "artifact_sha256": source_files["spec_scale_ladder"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-spec/tree/main/experiments/round_02_scale_ladder",
+                "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
                 "status": "VERIFIED",
             },
             {
                 "id": "wc-opti-r2",
-                "repo": "Foundation-0/wc-opti",
+                "repo": "ahrazzle/halo",
                 "round": "Round 02 (Day-2 BF16 Waterfall)",
                 "hardware": "1x NVIDIA H200 + 16-vCPU (Modal)",
                 "headline": f"8192x1 BF16: {opti_r2_sum['e2e_8192x1_day2_tok_s']:,.2f} tok/s ({opti_r2_sum['e2e_8192x1_day2_speedup_x']:.4f}x), {opti_r2_sum['e2e_8192x1_day2_vram_res_delta_gib']:.2f} GiB res, {opti_r2_sum['e2e_8192x1_day2_joules_delta_pct']:.2f}% J/step; P2b 2.13-2.49x",
@@ -3232,12 +3264,12 @@ def build_metrics(
                 "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_02_modal_h200_day2_waterfall/verify.py",
                 "artifact_path": "experiments/round_02_modal_h200_day2_waterfall/results.json",
                 "artifact_sha256": source_files["opti_r2"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-opti/tree/main/experiments/round_02_modal_h200_day2_waterfall",
+                "repo_url": "https://github.com/ahrazzle/halo",
                 "status": "VERIFIED",
             },
             {
                 "id": "wc-spec-r2",
-                "repo": "Foundation-0/wc-spec",
+                "repo": "HALO OrthTriad Writeup Space",
                 "round": "Round 02 (Day-2 4B OfflineGRPO + P4)",
                 "hardware": "1x NVIDIA H100 (Modal) + Lean 4.36.0",
                 "headline": f"4B OfflineGRPO+P4: {r2_pass4_4b}/120 pass@4 (4.0x Day-1 SFT), 14/14 R5 + 3/3 TW, P4 QR={spec_p4_r2['max_qr_orth_err']:.2e}, Riccati 60% saved",
@@ -3246,12 +3278,12 @@ def build_metrics(
                 "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B experiments/round_02_day2_offline_grpo_p4_repl/verify.py",
                 "artifact_path": "experiments/round_02_day2_offline_grpo_p4_repl/results.json",
                 "artifact_sha256": source_files["spec_r2"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-spec/tree/main/experiments/round_02_day2_offline_grpo_p4_repl",
+                "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
                 "status": "VERIFIED",
             },
             {
                 "id": "wc-opti-r1",
-                "repo": "Foundation-0/wc-opti",
+                "repo": "ahrazzle/halo",
                 "round": "Round 01 (Day-1 Baseline)",
                 "hardware": "1x NVIDIA H200 (Modal)",
                 "headline": f"8192x1: {opti_d1_e2e_8k['all_glu_plus_fused_head']['tokens_per_second_per_gpu']:,.2f} tok/s ({opti_d1_e2e_8k['all_glu_plus_fused_head']['speedup_vs_baseline']:.4f}x), -17.01 GiB res, caught 1k head regression",
@@ -3260,12 +3292,12 @@ def build_metrics(
                 "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/test_opti_v1.py",
                 "artifact_path": "results/day1_modal_gpu_metrics.json",
                 "artifact_sha256": source_files["opti_d1_gpu"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-opti/blob/main/results/DAY1_MODAL_GPU_BENCH.md",
+                "repo_url": "https://github.com/ahrazzle/halo",
                 "status": "VERIFIED",
             },
             {
                 "id": "wc-spec-r1",
-                "repo": "Foundation-0/wc-spec",
+                "repo": "HALO OrthTriad Writeup Space",
                 "round": "Round 01 (Day-1 4B SFT)",
                 "hardware": "1x NVIDIA H100 (Modal) + Lean 4.36.0",
                 "headline": f"4B ZS 0/120 -> Post-SFT {sft_pass4_4b}/120 pass@4; eliminated sorry 4->0, Mathlib 46->0, prose 199->0, omega 0->86",
@@ -3274,39 +3306,40 @@ def build_metrics(
                 "verify_cmd": "CUDA_VISIBLE_DEVICES=\"\" PYTHONDONTWRITEBYTECODE=1 python3 -I -B tests/test_spec_v1.py",
                 "artifact_path": "results/day1_modal_ft_metrics.json",
                 "artifact_sha256": source_files["spec_d1_ft"]["sha256"],
-                "repo_url": "https://github.com/Foundation-0/wc-spec/blob/main/results/DAY1_MODAL_FT_SMOKE.md",
+                "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
                 "status": "VERIFIED",
             },
         ],
     }
 
-    # ---- Team Workspace (Dec-08 Pre-Cutoff Finish Line · Dec 13 23:59 PT) ----
+    # ---- Team Workspace (Public Submission Anchors · Dec 13 23:59 PT) ----
     team_workspace = {
         "repos": [
             {
-                "name": "Foundation-0/wc-opti",
-                "role": "Track 1 & HALO Eval Harness (NVFP4/CPU16 + OrthTriad SYM-2P Grader)",
-                "url": "https://github.com/Foundation-0/wc-opti",
-                "commit_sha": opti_git["commit_sha"],
-                "commit_short": opti_git["commit_short"],
-                "status_badge": "Dec-08 SYM-2P fix (27/27 x3, 61/61 HALO) · 33/33 Lean",
+                "name": "ahrazzle/halo",
+                "role": "Public HALO 1.3.1 Competition Fork (3 Live H200 Optimization Branches, final_review: true)",
+                "url": "https://github.com/ahrazzle/halo",
+                "commit_sha": "d77d83858cf579cf015117e40b1771c51a739970",
+                "commit_short": "d77d83858cf5",
+                "status_badge": "LIVE PUBLIC · opt-hf 2.3537x · opt-meta 1.3494x · opt-inkling 1.3095x",
                 "issues": [
-                    {"number": 1, "title": "Track, Hardware & 50-Branch Governance", "url": "https://github.com/Foundation-0/wc-opti/issues/1"},
-                    {"number": 2, "title": "Optimization Waterfall & Kernel/CPU Attacks", "url": "https://github.com/Foundation-0/wc-opti/issues/2"},
-                    {"number": 3, "title": "Cross-Harness Lean & Numerical Parity Gates", "url": "https://github.com/Foundation-0/wc-opti/issues/3"},
+                    {"badge": "opt-hf", "title": "H200 Offline GRPO — 2.3537x clean hopper-1.3.1 (d77d8385, final_review: true)", "url": "https://github.com/ahrazzle/halo/tree/opt-hf"},
+                    {"badge": "opt-meta", "title": "Muse-Glimmer-30B H200 SFT — 1.3494x, -27.8 GiB, 32k unlock (6e3f67a9, final_review: true)", "url": "https://github.com/ahrazzle/halo/tree/opt-meta"},
+                    {"badge": "opt-inkling", "title": "Inkling-2-Mini H200 SFT — 1.3095x, -40.7 GiB, 32k unlock (ccc19f29, final_review: true)", "url": "https://github.com/ahrazzle/halo/tree/opt-inkling"},
+                    {"badge": "competition", "title": "Upstream Halo 1.3.1 competition anchor (f46dfdbb)", "url": "https://github.com/ahrazzle/halo/tree/competition"},
                 ],
             },
             {
-                "name": "Foundation-0/wc-spec",
-                "role": "Track 2 & Formal Kernel (38/38 []-Axiom Lean 4.36.0 Oracle-Lock + 60/120 R04)",
-                "url": "https://github.com/Foundation-0/wc-spec",
-                "commit_sha": spec_git["commit_sha"],
-                "commit_short": spec_git["commit_short"],
-                "status_badge": "38/38 [] Lean 4.36.0 (leanchecker RC=0) · 30/30 R5 · 60/120 R04",
+                "name": "ahrazzle/halo-orthtriad-writeup",
+                "role": "Public Hugging Face Writeup Space & Verified LoRA Model Releases",
+                "url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
+                "commit_sha": "b6657e7217a0e0a41e47a5e18086bd824bab3aab",
+                "commit_short": "b6657e7217a0",
+                "status_badge": "HTTP 200 LIVE · 198,660 WC Events ($496.65 / 99.33% Notional)",
                 "issues": [
-                    {"number": 1, "title": "Base Model, Track Scope & Infrastructure", "url": "https://github.com/Foundation-0/wc-spec/issues/1"},
-                    {"number": 2, "title": "Pluggable Lean Harnesses & Ground0 Corpus", "url": "https://github.com/Foundation-0/wc-spec/issues/2"},
-                    {"number": 3, "title": "100% Contamination-Proof Eval & R1-R5 Oracle", "url": "https://github.com/Foundation-0/wc-spec/issues/3"},
+                    {"badge": "Space", "title": "Live Public HALO Writeup, Receipts & Evaluation Dossier (HTTP 200)", "url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup"},
+                    {"badge": "ft-meta", "title": "Muse-Glimmer-30B OrthTriad LoRA Adapter (Public HF Model)", "url": "https://huggingface.co/ahrazzle/muse-glimmer-30b-orthtriad-lora"},
+                    {"badge": "ft-gemma", "title": "Gemma-4-31B-it OrthTriad LoRA Adapter (Public HF Model)", "url": "https://huggingface.co/ahrazzle/gemma-4-31b-it-orthtriad-lora"},
                 ],
             },
             {
@@ -3324,44 +3357,41 @@ def build_metrics(
         "active_milestones": [
             {
                 "id": "M1",
-                "track": "opt-gemma",
-                "title": "5-Track Promotion: 3/3 Halo 1.3.1 CPU16 + 2/2 Fail-Closed Halo 1.3.0 Fine-Tunes",
+                "track": "opt-hf",
+                "title": "Public Cutover: 3/3 Clean-Image H200 Optimization Branches Live on ahrazzle/halo",
                 "status": "DONE",
                 "summary": (
-                    f"Promoted all 3 CPU16 tracks on Halo 1.3.1 (f46dfdbb): opt-gemma ({halo_opt_gemma_sha[:8]}, 2.3727x), "
-                    f"opt-meta ({halo_opt_meta_sha[:8]}, 2.0909x), and opt-inkling ({halo_opt_inkling_sha[:8]}, 1.7083x), "
-                    f"all 8/8 bit-exact with changed_kit_files=[]. Held ft-gemma ({halo_ft_gemma_sha[:8]}, [0,0,0]/37, p=0.03125) "
-                    f"and ft-meta ({halo_ft_meta_sha[:8]}, 90.48% error_code:NONE, 100% SYM-2P) on verified Halo 1.3.0 after full "
-                    f"H200 v1.3.1 ablations (${v131_migration_total_usd:.4f} migration+ablation; ${total_receipt_usd_exact:.4f} reconciled total)."
+                    "Public cutover live on ahrazzle/halo (Halo 1.3.1 base f46dfdbb, final_review: true): "
+                    "opt-hf (d77d8385, 2.3537x H200 GRPO), opt-meta (6e3f67a9, 1.3494x H200 SFT, -27.8 GiB, 32k unlock), "
+                    "and opt-inkling (ccc19f29, 1.3095x H200 SFT, -40.7 GiB, 32k unlock), each verified on clean hopper-1.3.1 "
+                    "with 2x cold pairs well inside the 30-minute judge cap."
                 ),
-                "target_issue_url": "https://github.com/Foundation-0/wc-opti/issues/1",
+                "target_issue_url": "https://github.com/ahrazzle/halo/tree/opt-hf",
             },
             {
                 "id": "M2",
                 "track": "opt-meta",
-                "title": "Live Public HF Space Writeup & 4 Public Submitted HF Repos",
+                "title": "Live Public HF Space Writeup & 198,660-Event White Circle Telemetry Wave",
                 "status": "DONE",
                 "summary": (
-                    "Fixed muse-glimmer card (3-seed eval + H200 NVML spot snapshots, resealed SHA256SUMS, rev fbf79f42), "
-                    "scrubbed private repo slugs from the public Space writeup, flipped the 4 submitted HF repos public "
-                    "(wave2 stays private: true), deployed https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup "
-                    "(rev c9e7b5db, signed-out HTTP 200 across all 5 public HF URLs), and stamped <=280-char X drafts; "
-                    "public fork ahrazzle/halo stays untouched with final_review: false pending PI browser gates."
+                    "Live public HF Space https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup (rev b6657e72, HTTP 200) "
+                    "and public LoRA adapter repositories synced; White Circle telemetry scaled to 198,660 live events "
+                    "($496.65 / $500.00 notional = 99.33% utilized, $3.35 / 1,340-event safety reserve, $0.00 API-billed, "
+                    "5 modalities, 4 custom metrics, 125/125 causal run DAGs, 0 429s)."
                 ),
-                "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/1",
+                "target_issue_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
             },
             {
                 "id": "M3",
-                "track": "wc-spec",
-                "title": "Final Public Fork Cutover (Strictly Before 2026-12-13 23:59 PT / Dec 14 07:59 UTC)",
+                "track": "ft-meta",
+                "title": "Final ft-meta X Post Stamp & Public Push (Before 2026-12-13 23:59 PT)",
                 "status": "READY",
                 "summary": (
-                    "Remaining PI browser gates: install halo-competition App on ahrazzle/halo & halo-private + confirm "
-                    "acceptance date, publish X post(s) linking https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup, "
-                    "and confirm Terms s5.1(f) collaborator status; then stamp writeup, finetune.post, acknowledgment date, "
-                    "and final_review: true across all 5 branches and push to ahrazzle/halo."
+                    "Final pre-cutoff step strictly before 2026-12-13 23:59 PT (Dec 14 07:59 UTC): publish the public @ahrazzle X "
+                    "post linking https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup, stamp finetune.post and "
+                    "final_review: true on ft-meta, and push ft-meta to public ahrazzle/halo."
                 ),
-                "target_issue_url": "https://github.com/Foundation-0/wc-spec/issues/3",
+                "target_issue_url": "https://github.com/ahrazzle/halo",
             },
         ],
         "sync_workflow": {
@@ -3386,8 +3416,22 @@ def build_metrics(
                 "cutoff_commit": "4a6c0a60",
                 "cutoff_pt": "2026-12-13 23:59 PT",
             },
-            "wc_opti": opti_git,
-            "wc_spec": spec_git,
+            "halo_public": {
+                "branch": "opt-hf",
+                "commit_date_iso": "2026-12-12T18:17:26Z",
+                "commit_sha": "d77d83858cf579cf015117e40b1771c51a739970",
+                "commit_short": "d77d83858cf5",
+                "commit_subject": "Package verified opt-hf offline GRPO submission for final review",
+            },
+            "halo_writeup_space": {
+                "branch": "main",
+                "commit_date_iso": PUBLIC_WRITEUP_SPACE_DATE,
+                "commit_sha": PUBLIC_WRITEUP_SPACE_SHA,
+                "commit_short": PUBLIC_WRITEUP_SPACE_SHORT,
+                "commit_subject": PUBLIC_WRITEUP_SPACE_SUBJECT,
+            },
+            "opt_archive": opti_git,
+            "ft_archive": spec_git,
             "transverse_interp": ti_git,
             "source_files": source_files,
         },
@@ -3402,9 +3446,496 @@ def build_metrics(
         "team_workspace": team_workspace,
     }
 
+    payload = sanitize_public_payload(payload)
+    audit_public_payload(payload)
+    return payload
+
+
+PUBLIC_WRITEUP_SPACE_SHA = "f8d97bd1acf0ec3d8bfd37deb4c9d4fd7341cfb4"
+PUBLIC_WRITEUP_SPACE_SHORT = PUBLIC_WRITEUP_SPACE_SHA[:12]
+PUBLIC_WRITEUP_SPACE_DATE = "2026-12-14T07:04:40Z"
+PUBLIC_WRITEUP_SPACE_SUBJECT = "Upgrade HALO 1.3.1 writeup Space: verified 3-rep H200 tables, 8 interactive inline SVGs, 198,655 WC study, editorial UI"
+
+# Exact SHA-256 verified public artifact URLs. Every other manifest entry stays
+# explicitly marked private so fork/Space roots are never presented as exact receipts.
+PUBLIC_EXACT_ARTIFACTS: dict[str, dict[str, str]] = {
+    "halo_ft_gemma_eval": {
+        "repo": "ahrazzle/halo-orthtriad-writeup",
+        "path": "receipts/ft_gemma_3seed_receipt.json",
+        "public_url": f"https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup/blob/{PUBLIC_WRITEUP_SPACE_SHA}/receipts/ft_gemma_3seed_receipt.json",
+        "related_public_url": "https://huggingface.co/ahrazzle/gemma-4-31b-it-orthtriad-lora",
+    },
+    "ti_scale_14b_31b": {
+        "repo": "Moissanite-Labs/transverse-interp",
+        "path": "scale-14b-31b/results.json",
+        "public_url": "https://github.com/Moissanite-Labs/transverse-interp/blob/e8dc896e54bd8022aba812b9b4d29d59765db3fa/scale-14b-31b/results.json",
+        "related_public_url": "https://github.com/Moissanite-Labs/transverse-interp",
+    },
+}
+
+PRIVATE_ARCHIVE_REPO = "private-archive"
+PRIVATE_ARCHIVE_LABEL = "Private archive (not publicly accessible)"
+PRIVATE_VERIFY_NOTE = "Private archive receipt (not publicly accessible; SHA-256 pinned in manifest)"
+
+FORBIDDEN_PUBLIC_TOKENS_RE = re.compile(
+    r"(?i:"
+    r"halo[-_]private"
+    r"|wc[-_]opti"
+    r"|wc[-_]spec"
+    r"|/home/"
+    r"|/Users/"
+    r"|\btrack[-_ ]s\d+[a-z0-9_-]*\b"
+    r"|\bLPI-\d+\b"
+    r"|\bEXP-Q?\d+[A-Za-z0-9_-]*\b"
+    r"|\bSOP-\d+[A-Za-z0-9-]*\b"
+    r"|\bCS-\d+[A-Za-z0-9-]*\b"
+    r"|\bAUDIT-(?:S\d+|\d+)[A-Za-z0-9._-]*\b"
+    r"|\bclaude\b|\banthropic\b|\bgemini[-_ ]|\bantigravity\b|\bcodex\b|\bdevin\b|\bhermes\b|\bopencode\b|\bcommandcode\b|\bgpt-6"
+    r"|hf_[A-Za-z0-9]{20}|ghp_[A-Za-z0-9]{20}|gho_[A-Za-z0-9]{20}|github_pat_[A-Za-z0-9_]{20}|sk-[A-Za-z0-9]{20}|AKIA[0-9A-Z]{16}"
+    r")"
+)
+FORBIDDEN_PRIVATE_PATH_RE = re.compile(
+    r"(?:experiments/round_|experiments/dec05_|backup-1\.3\.0/|/corpus_stage3/|results/day[12]_|results/ft_|competition/artifacts/|tests/test_(?:opti|spec)_v1\.py|git show ft-|git tag -l 'backup-1\.3\.0/\*'|git rev-parse backup-1\.3\.0/)"
+)
+SHA64_RE = re.compile(r"^[0-9a-f]{64}$")
+
+ROUND_ID_REMAP: dict[str, str] = {
+    "wc-spec-orthtriad-38thm": "ft-orthtriad-38thm",
+    "wc-spec-r4": "ft-r4",
+    "wc-opti-r3": "opt-r3",
+    "wc-spec-r3": "ft-r3",
+    "wc-spec-corpus-v2": "ft-corpus-v2",
+    "wc-spec-r2b": "ft-r2b",
+    "wc-opti-r2": "opt-r2",
+    "wc-spec-r2": "ft-r2",
+    "wc-opti-r1": "opt-r1",
+    "wc-spec-r1": "ft-r1",
+}
+
+MODULE_REMAP: dict[str, str] = {
+    "wc-opti/src/wc_opti/arrow_tok_pack.py": "opt_suite/arrow_tok_pack.py",
+    "wc-opti/src/wc_opti/{frozen_bank_v2,frozen_bank_k128,quant_row0_audit}.py": "opt_suite/{frozen_bank_v2,frozen_bank_k128,quant_row0_audit}.py",
+    "wc-opti/src/wc_opti/tiled_attnres.py": "opt_suite/tiled_attnres.py",
+    "wc-opti/grpo_tree_plan.py <-> wc-spec/prefix_hoist_cache.py": "opt_suite/grpo_tree_plan.py <-> ft_suite/prefix_hoist_cache.py",
+    "wc-spec/src/wc_spec/actgra_lora.py": "ft_suite/actgra_lora.py",
+    "wc-spec/src/wc_spec/{anti_goodhart_gate,offline_grpo,riccati_halt}.py": "ft_suite/{anti_goodhart_gate,offline_grpo,riccati_halt}.py",
+}
+
+
+def _strip_private_lean_prefix(path_str: str) -> str:
+    if path_str.startswith("wc-opti/lean/"):
+        return "opt_equiv/" + path_str.split("wc-opti/lean/", 1)[1]
+    if path_str.startswith("wc-spec/experiments/dec05_orthtriad_oracle_lock/"):
+        return "orthtriad_oracle_lock/" + path_str.split("wc-spec/experiments/dec05_orthtriad_oracle_lock/", 1)[1]
+    return path_str
+
+
+def sanitize_public_payload(raw_payload: dict[str, Any]) -> dict[str, Any]:
+    """Deterministically scrub private repo names/paths and distinguish related public links from exact receipts."""
+    payload = json.loads(json.dumps(raw_payload, allow_nan=False))
+    payload.pop("payload_sha256", None)
+
+    prov = payload.setdefault("provenance", {})
+    if "wc_opti" in prov:
+        prov["opt_archive"] = prov.pop("wc_opti")
+    if "wc_spec" in prov:
+        prov["ft_archive"] = prov.pop("wc_spec")
+
+    space_pin = prov.get("halo_writeup_space")
+    if isinstance(space_pin, dict):
+        space_pin["commit_sha"] = PUBLIC_WRITEUP_SPACE_SHA
+        space_pin["commit_short"] = PUBLIC_WRITEUP_SPACE_SHORT
+        space_pin["commit_date_iso"] = PUBLIC_WRITEUP_SPACE_DATE
+        space_pin["commit_subject"] = PUBLIC_WRITEUP_SPACE_SUBJECT
+
+    # Normalize provenance.source_files into explicit public vs private-archive entries.
+    sf = prov.get("source_files", {})
+    sha_to_sf: dict[str, tuple[str, dict[str, Any]]] = {}
+    for key, entry in list(sf.items()):
+        pub = PUBLIC_EXACT_ARTIFACTS.get(key)
+        if pub is not None:
+            entry["access"] = "public"
+            entry["repo"] = pub["repo"]
+            entry["path"] = pub["path"]
+            entry["public_url"] = pub["public_url"]
+        else:
+            entry["access"] = "private"
+            entry["repo"] = PRIVATE_ARCHIVE_REPO
+            entry["path"] = f"private-receipt/{key}"
+            entry.pop("public_url", None)
+        sha_to_sf[str(entry.get("sha256", ""))] = (key, entry)
+
+    def _source_ref_for(sha: str, source_key: str | None = None) -> str | None:
+        if source_key and source_key in sf:
+            e = sf[source_key]
+            return f"{e['repo']}/{e['path']}"
+        found = sha_to_sf.get(str(sha or ""))
+        if found:
+            e = found[1]
+            return f"{e['repo']}/{e['path']}"
+        return None
+
+    # Update halo_coentries
+    hc = payload.get("halo_coentries", {})
+    if isinstance(hc, dict):
+        if "wc_spec_oracle_lock" in hc:
+            hc["oracle_lock"] = hc.pop("wc_spec_oracle_lock")
+        hc["writeup_space_commit"] = PUBLIC_WRITEUP_SPACE_SHA
+        hc["unsubmitted_tracks"] = [
+            {
+                "track": "opt-gemma",
+                "final_review": False,
+                "status": "not yet submitted publicly",
+                "note": "Official CPU16 C11 and 2x H200 EP2 parity receipts documented; public branch cutover held separately.",
+            },
+            {
+                "track": "ft-gemma",
+                "final_review": False,
+                "status": "cutover decoupled (HOLD_130)",
+                "note": "Public LoRA adapter and Space receipt live; competition branch cutover stays decoupled until adapter, dataset, writeup, and manifest agree.",
+            },
+            {
+                "track": "ft-meta",
+                "final_review": False,
+                "status": "cutover decoupled (PROMOTE_131)",
+                "note": "Public LoRA adapter live; competition branch cutover stays decoupled until adapter, dataset, writeup, and manifest agree.",
+            },
+        ]
+        hc["showcase_scope_note"] = (
+            "This repository is public telemetry and documentation, not a competition submission itself. "
+            "Three optimization branches (opt-hf, opt-meta, opt-inkling) are live on ahrazzle/halo with final_review: true; "
+            "opt-gemma, ft-gemma, and ft-meta remain final_review: false and decoupled until adapter, dataset, writeup, and manifest agree."
+        )
+        for k in ("ft_gemma", "ft_meta", "opt_gemma", "opt_meta", "opt_inkling", "oracle_lock"):
+            sub = hc.get(k)
+            if isinstance(sub, dict) and "source_sha256" in sub:
+                ref = _source_ref_for(sub.get("source_sha256", ""), sub.get("source_key"))
+                if ref:
+                    sub["source_file"] = ref
+
+    # Update hero_kpis
+    for kpi in payload.get("hero_kpis", []):
+        if isinstance(kpi, dict):
+            if kpi.get("track") == "wc-opti":
+                kpi["track"] = "opt-suite"
+            elif kpi.get("track") == "wc-spec":
+                kpi["track"] = "ft-suite"
+            ref = _source_ref_for(kpi.get("source_sha256", ""), kpi.get("source_key"))
+            if ref:
+                kpi["source_file"] = ref
+
+    # Update synthesis_topology
+    topo = payload.get("synthesis_topology", {})
+    for node in topo.get("nodes", []):
+        if isinstance(node, dict):
+            mod = node.get("module")
+            if isinstance(mod, str) and mod in MODULE_REMAP:
+                node["module"] = MODULE_REMAP[mod]
+            if isinstance(node.get("invariants"), list):
+                node["invariants"] = [
+                    inv.replace("wc-spec G8 Zero-Copy", "Alignment-lane G8 Zero-Copy")
+                    if isinstance(inv, str) else inv
+                    for inv in node["invariants"]
+                ]
+            ref = _source_ref_for(node.get("source_sha256", ""))
+            if ref:
+                node["source_file"] = ref
+
+    # Update track_opti & track_spec internal key/schema labels
+    t_opti = payload.get("track_opti", {})
+    p1 = t_opti.get("p1_cpu16", {}) if isinstance(t_opti, dict) else {}
+    bfd = p1.get("container_silitok_bfd") if isinstance(p1, dict) else None
+    if isinstance(bfd, dict):
+        for old_k, new_k in (
+            ("wc_opti_median_s", "opt_median_s"),
+            ("wc_opti_mtok_per_s", "opt_mtok_per_s"),
+            ("wc_opti_rows_per_s", "opt_rows_per_s"),
+        ):
+            if old_k in bfd:
+                bfd[new_k] = bfd.pop(old_k)
+
+    t_spec = payload.get("track_spec", {})
+    if isinstance(t_spec, dict):
+        p5 = t_spec.get("p5_offline_grpo", {})
+        if isinstance(p5, dict):
+            for subk in ("pack_stats", "train_pack_summary"):
+                sub = p5.get(subk)
+                if isinstance(sub, dict) and isinstance(sub.get("schema"), str):
+                    sub["schema"] = sub["schema"].replace("wc_spec.", "ft_suite.")
+        r4 = t_spec.get("round4")
+        if isinstance(r4, dict):
+            if isinstance(r4.get("schema"), str):
+                r4["schema"] = r4["schema"].replace("wc_spec.", "ft_suite.")
+            ref = _source_ref_for(r4.get("source_sha256", "")) or _source_ref_for(sf.get("spec_r4", {}).get("sha256", ""), "spec_r4")
+            if ref and "source_file" in r4:
+                r4["source_file"] = ref
+
+    # Update exact_math_breakthroughs & transverse_interp source_file references
+    em = payload.get("exact_math_breakthroughs", {})
+    if isinstance(em, dict):
+        for v in em.values():
+            if isinstance(v, dict) and "source_file" in v:
+                ref = _source_ref_for(v.get("source_sha256", ""), v.get("source_key"))
+                if ref:
+                    v["source_file"] = ref
+
+    ti = payload.get("transverse_interp", {})
+    if isinstance(ti, dict) and "source_file" in ti:
+        ref = _source_ref_for(ti.get("source_sha256", ""), ti.get("source_key"))
+        if ref:
+            ti["source_file"] = ref
+
+    # Update verification_ledger (Lean labels + rounds public-vs-private artifact separation)
+    vl = payload.get("verification_ledger", {})
+    if isinstance(vl, dict):
+        loe = vl.get("lean_opti_equiv")
+        if isinstance(loe, dict):
+            if isinstance(loe.get("file"), str):
+                loe["file"] = _strip_private_lean_prefix(loe["file"])
+            if isinstance(loe.get("verify_file"), str):
+                loe["verify_file"] = _strip_private_lean_prefix(loe["verify_file"])
+            if loe.get("suite_id") == "wc_opti":
+                loe["suite_id"] = "opt_equiv"
+            for thm in loe.get("theorems", []):
+                if isinstance(thm, dict):
+                    if isinstance(thm.get("file"), str):
+                        thm["file"] = _strip_private_lean_prefix(thm["file"])
+                    if thm.get("suite_id") == "wc_opti":
+                        thm["suite_id"] = "opt_equiv"
+
+        lall = vl.get("lean_pure_init_all")
+        if isinstance(lall, dict):
+            for suite in lall.get("suites", []):
+                if isinstance(suite, dict):
+                    if isinstance(suite.get("file"), str):
+                        suite["file"] = _strip_private_lean_prefix(suite["file"])
+                    if suite.get("suite_id") == "wc_opti":
+                        suite["suite_id"] = "opt_equiv"
+            for thm in lall.get("theorems", []):
+                if isinstance(thm, dict):
+                    if isinstance(thm.get("file"), str):
+                        thm["file"] = _strip_private_lean_prefix(thm["file"])
+                    if thm.get("suite_id") == "wc_opti":
+                        thm["suite_id"] = "opt_equiv"
+
+        for r in vl.get("rounds", []):
+            if not isinstance(r, dict):
+                continue
+            rid = str(r.get("id", ""))
+            if rid in ROUND_ID_REMAP:
+                r["id"] = ROUND_ID_REMAP[rid]
+            found = sha_to_sf.get(str(r.get("artifact_sha256", "")))
+            if not found:
+                continue
+            skey, sentry = found
+            prior_url = r.get("repo_url")
+            if sentry.get("access") == "public":
+                pub = PUBLIC_EXACT_ARTIFACTS[skey]
+                r["artifact_access"] = "public"
+                r["repo"] = pub["repo"]
+                r["artifact_path"] = pub["path"]
+                r["repo_url"] = pub["public_url"]
+                r["related_public_url"] = pub.get("related_public_url")
+            else:
+                if prior_url and not r.get("related_public_url"):
+                    r["related_public_url"] = prior_url
+                r["artifact_access"] = "private"
+                r["repo"] = PRIVATE_ARCHIVE_LABEL
+                r["repo_url"] = None
+                r["artifact_path"] = sentry["path"]
+                vcmd = str(r.get("verify_cmd", ""))
+                if FORBIDDEN_PRIVATE_PATH_RE.search(vcmd) or FORBIDDEN_PUBLIC_TOKENS_RE.search(vcmd):
+                    r["verify_cmd"] = PRIVATE_VERIFY_NOTE
+
+    # Update team_workspace Space pin, decoupled ft-* milestone M3, and verify_cmd
+    tw = payload.get("team_workspace", {})
+    if isinstance(tw, dict):
+        for repo in tw.get("repos", []):
+            if isinstance(repo, dict) and repo.get("name") == "ahrazzle/halo-orthtriad-writeup":
+                repo["commit_sha"] = PUBLIC_WRITEUP_SPACE_SHA
+                repo["commit_short"] = PUBLIC_WRITEUP_SPACE_SHORT
+        for ms in tw.get("active_milestones", []):
+            if not isinstance(ms, dict):
+                continue
+            if ms.get("id") == "M2":
+                ms["summary"] = (
+                    f"Live public HF Space https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup "
+                    f"(rev {PUBLIC_WRITEUP_SPACE_SHA[:8]}, HTTP 200) and public LoRA adapter repositories synced; "
+                    "White Circle telemetry scaled to 198,660 live events ($496.65 / $500.00 notional = 99.33% utilized, "
+                    "$3.35 / 1,340-event safety reserve, $0.00 API-billed, 5 modalities, 4 custom metrics, 125/125 causal run DAGs, 0 429s)."
+                )
+            elif ms.get("id") == "M3":
+                ms["title"] = "Decoupled ft-meta / ft-gemma Public Cutover (Tracked Outside This Showcase)"
+                ms["status"] = "DECOUPLED"
+                ms["summary"] = (
+                    "This showcase repository is public telemetry and documentation, not a competition submission. "
+                    "ft-meta and ft-gemma remain final_review: false and decoupled until adapter, dataset, writeup, "
+                    "and submission manifest match end to end before any public cutover."
+                )
+        sw = tw.get("sync_workflow")
+        if isinstance(sw, dict):
+            sw["verify_cmd"] = 'CUDA_VISIBLE_DEVICES="" PYTHONDONTWRITEBYTECODE=1 python3 -I -B scripts/sync_metrics.py --audit-public'
+
     canonical_body = json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n"
     payload["payload_sha256"] = sha256_bytes(canonical_body.encode("utf-8"))
     return payload
+
+
+def audit_public_payload(payload: dict[str, Any], showcase_root: Path | None = None) -> dict[str, Any]:
+    """Fail-closed public hygiene, exact-artifact URL, and cross-check audit for data/metrics.json and public bundle."""
+    errors: list[str] = []
+
+    # 1. Verify payload_sha256
+    declared_sha = payload.get("payload_sha256")
+    body = {k: v for k, v in payload.items() if k != "payload_sha256"}
+    canonical_body = json.dumps(body, indent=2, sort_keys=True, allow_nan=False) + "\n"
+    expected_sha = sha256_bytes(canonical_body.encode("utf-8"))
+    if declared_sha != expected_sha:
+        errors.append(f"payload_sha256 mismatch: declared={declared_sha!r} expected={expected_sha!r}")
+
+    # 2. Walk entire payload for forbidden private repo names, host paths, internal IDs, secrets, vendor names, private paths
+    PATH_FIELDS = {"source_file", "artifact_path", "path", "verify_cmd", "file", "verify_file", "module"}
+
+    def _walk(obj: Any, loc: str = "$", field_name: str = "") -> None:
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                m = FORBIDDEN_PUBLIC_TOKENS_RE.search(k)
+                if m:
+                    errors.append(f"forbidden key token at {loc}.{k}: {m.group(0)!r}")
+                _walk(v, f"{loc}.{k}", k)
+        elif isinstance(obj, list):
+            for i, v in enumerate(obj):
+                _walk(v, f"{loc}[{i}]", field_name)
+        elif isinstance(obj, str):
+            m = FORBIDDEN_PUBLIC_TOKENS_RE.search(obj)
+            if m:
+                errors.append(f"forbidden value token at {loc}: {m.group(0)!r}")
+            if field_name in PATH_FIELDS:
+                pm = FORBIDDEN_PRIVATE_PATH_RE.search(obj)
+                if pm:
+                    errors.append(f"private path leak at {loc}: {pm.group(0)!r}")
+
+    _walk(payload)
+
+    # 3. Source manifest invariants
+    prov = payload.get("provenance", {})
+    sf = prov.get("source_files", {})
+    commit_shas = {
+        v.get("commit_sha")
+        for k, v in prov.items()
+        if k not in ("source_files", "halo_anchor") and isinstance(v, dict) and v.get("commit_sha")
+    }
+    sha_to_sf: dict[str, tuple[str, dict[str, Any]]] = {}
+    for key, f in sf.items():
+        sha = str(f.get("sha256", ""))
+        if not SHA64_RE.match(sha):
+            errors.append(f"source_files.{key}: invalid sha256 {sha!r}")
+        access = f.get("access")
+        if access == "private":
+            if f.get("repo") != PRIVATE_ARCHIVE_REPO:
+                errors.append(f"source_files.{key}: private entry repo must be {PRIVATE_ARCHIVE_REPO!r}, got {f.get('repo')!r}")
+            if f.get("path") != f"private-receipt/{key}":
+                errors.append(f"source_files.{key}: private entry path must be 'private-receipt/{key}', got {f.get('path')!r}")
+        elif access == "public":
+            purl = str(f.get("public_url", ""))
+            if "/blob/" not in purl or "/blob/main/" in purl or "/blob/master/" in purl:
+                errors.append(f"source_files.{key}: public entry must link exact pinned-SHA /blob/ artifact, got {purl!r}")
+        else:
+            errors.append(f"source_files.{key}: missing/invalid access={access!r}")
+        sha_to_sf[sha] = (key, f)
+
+    # 4. Rounds exact-artifact vs private separation + manifest match
+    rounds = payload.get("verification_ledger", {}).get("rounds", [])
+    public_rounds = 0
+    private_rounds = 0
+    for r in rounds:
+        rid = r.get("id")
+        sha = str(r.get("artifact_sha256", ""))
+        found = sha_to_sf.get(sha)
+        if not found:
+            errors.append(f"round {rid}: artifact_sha256 not found in provenance.source_files")
+            continue
+        skey, sentry = found
+        if r.get("artifact_path") != sentry.get("path"):
+            errors.append(f"round {rid}: artifact_path {r.get('artifact_path')!r} != manifest path {sentry.get('path')!r}")
+        access = r.get("artifact_access")
+        if access == "private":
+            private_rounds += 1
+            if r.get("repo_url") is not None:
+                errors.append(f"round {rid}: private round must have repo_url=None (related links belong in related_public_url), got {r.get('repo_url')!r}")
+        elif access == "public":
+            public_rounds += 1
+            rurl = str(r.get("repo_url") or "")
+            if "/blob/" not in rurl or "/blob/main/" in rurl or "/blob/master/" in rurl or rurl != sentry.get("public_url"):
+                errors.append(f"round {rid}: public round repo_url {rurl!r} must match exact public /blob/ artifact {sentry.get('public_url')!r}")
+        else:
+            errors.append(f"round {rid}: missing/invalid artifact_access={access!r}")
+
+    # 5. Cross-checks matching assets/js/app.js
+    for kpi in payload.get("hero_kpis", []):
+        sk = kpi.get("source_key")
+        if sk not in sf or sf[sk].get("sha256") != kpi.get("source_sha256"):
+            errors.append(f"hero_kpi {kpi.get('id')}: source_sha256 mismatch vs source_files.{sk}")
+        if kpi.get("commit_sha") not in commit_shas:
+            errors.append(f"hero_kpi {kpi.get('id')}: commit_sha {kpi.get('commit_sha')!r} not in provenance commit pins")
+    for node in payload.get("synthesis_topology", {}).get("nodes", []):
+        if str(node.get("source_sha256", "")) not in sha_to_sf:
+            errors.append(f"topology node {node.get('id')}: source_sha256 not in source_files")
+    for repo in payload.get("team_workspace", {}).get("repos", []):
+        if repo.get("commit_sha") not in commit_shas:
+            errors.append(f"team_workspace repo {repo.get('name')}: commit_sha {repo.get('commit_sha')!r} not in provenance commit pins")
+
+    # 6. Public branches vs unsubmitted tracks decoupled invariant
+    hc = payload.get("halo_coentries", {})
+    pub_branches = hc.get("public_branches", [])
+    pub_names = {b.get("branch") for b in pub_branches if isinstance(b, dict)}
+    for b in pub_branches:
+        if b.get("final_review") is not True:
+            errors.append(f"public_branches.{b.get('branch')}: expected final_review=True")
+        if b.get("branch") in ("ft-gemma", "ft-meta"):
+            errors.append(f"public_branches must not claim ft-* cutover ({b.get('branch')}) while decoupled")
+    unsub = {t.get("track"): t for t in hc.get("unsubmitted_tracks", []) if isinstance(t, dict)}
+    for req_track in ("opt-gemma", "ft-gemma", "ft-meta"):
+        if req_track not in unsub:
+            errors.append(f"halo_coentries.unsubmitted_tracks missing {req_track!r}")
+        elif unsub[req_track].get("final_review") is not False:
+            errors.append(f"halo_coentries.unsubmitted_tracks.{req_track}: final_review must be False")
+        if req_track in pub_names:
+            errors.append(f"track {req_track!r} cannot appear in both public_branches and unsubmitted_tracks")
+
+    # 7. Optional full public bundle scan (data/, assets/, docs/, index.html, README.md)
+    scanned_files = 0
+    if showcase_root is not None:
+        bundle_paths = [
+            showcase_root / "README.md",
+            showcase_root / "index.html",
+            *sorted((showcase_root / "data").glob("*.json")),
+            *sorted((showcase_root / "assets" / "js").glob("*.js")),
+            *sorted((showcase_root / "assets" / "css").glob("*.css")),
+            *sorted((showcase_root / "docs").glob("*.md")),
+        ]
+        for bp in bundle_paths:
+            if not bp.is_file():
+                continue
+            scanned_files += 1
+            raw = bp.read_bytes()
+            if b"\r" in raw:
+                errors.append(f"CRLF detected in {bp.relative_to(showcase_root)}")
+            txt = raw.decode("utf-8")
+            m = FORBIDDEN_PUBLIC_TOKENS_RE.search(txt)
+            if m:
+                errors.append(f"forbidden public bundle token in {bp.relative_to(showcase_root)}: {m.group(0)!r}")
+
+    if errors:
+        raise ValueError("PUBLIC_AUDIT_FAIL:\n  - " + "\n  - ".join(errors[:30]))
+
+    return {
+        "payload_sha256": declared_sha,
+        "source_files": len(sf),
+        "public_rounds": public_rounds,
+        "private_rounds": private_rounds,
+        "bundle_files_scanned": scanned_files,
+    }
 
 
 def render_json(payload: dict[str, Any]) -> str:
@@ -3413,24 +3944,24 @@ def render_json(payload: dict[str, Any]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point for writing or verifying data/metrics.json."""
+    """CLI entry point for writing, sanitizing, or auditing data/metrics.json."""
     showcase_root = Path(__file__).resolve().parent.parent
     default_projects = showcase_root.parent
 
     parser = argparse.ArgumentParser(
-        description="Synchronize verified Round-01..04, Scale-Up, and Exact-Math metrics into data/metrics.json"
+        description="Synchronize and audit verified public telemetry in data/metrics.json"
     )
     parser.add_argument(
         "--opti-dir",
         type=Path,
         default=default_projects / "wc-opti",
-        help="Path to local wc-opti checkout (default: sibling ../wc-opti)",
+        help="Path to local opt archive checkout (optional; only needed for full rebuild)",
     )
     parser.add_argument(
         "--spec-dir",
         type=Path,
         default=default_projects / "wc-spec",
-        help="Path to local wc-spec checkout (default: sibling ../wc-spec)",
+        help="Path to local alignment archive checkout (optional; only needed for full rebuild)",
     )
     parser.add_argument(
         "--ti-dir",
@@ -3442,7 +3973,7 @@ def main(argv: list[str] | None = None) -> int:
         "--halo-private-dir",
         type=Path,
         default=default_projects / "halo-private",
-        help="Path to local halo-private checkout holding ft-gemma, ft-meta, and opt-gemma branches",
+        help="Path to local HALO archive checkout (optional; only needed for full rebuild)",
     )
     parser.add_argument(
         "--studies-dir",
@@ -3473,7 +4004,55 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Verify existing output matches fresh extraction byte-for-byte without writing.",
     )
+    parser.add_argument(
+        "--audit-public",
+        action="store_true",
+        help="Fail-closed public hygiene, exact-artifact URL, and cross-check audit on data/metrics.json and public bundle (no private repos needed).",
+    )
+    parser.add_argument(
+        "--sanitize-existing",
+        action="store_true",
+        help="Apply deterministic public sanitization and audit to existing --out JSON in place.",
+    )
     args = parser.parse_args(argv)
+
+    if args.audit_public:
+        if not args.out.is_file():
+            sys.stderr.write(f"FAIL: missing target file {args.out}\n")
+            return 1
+        existing_raw = args.out.read_bytes()
+        if b"\r" in existing_raw:
+            sys.stderr.write(f"FAIL: CRLF detected in {args.out}\n")
+            return 1
+        payload = read_json_bytes_strict(existing_raw, str(args.out))
+        try:
+            summary = audit_public_payload(payload, showcase_root=showcase_root)
+        except ValueError as exc:
+            sys.stderr.write(f"{exc}\n")
+            return 1
+        print(
+            f"PASS: public audit clean for {args.out.name} "
+            f"(payload_sha256={summary['payload_sha256']}, sources={summary['source_files']}, "
+            f"public_rounds={summary['public_rounds']}, private_rounds={summary['private_rounds']}, "
+            f"bundle_files={summary['bundle_files_scanned']})"
+        )
+        return 0
+
+    if args.sanitize_existing:
+        if not args.out.is_file():
+            sys.stderr.write(f"FAIL: missing target file {args.out}\n")
+            return 1
+        existing_raw = args.out.read_bytes()
+        payload = sanitize_public_payload(read_json_bytes_strict(existing_raw, str(args.out)))
+        audit_public_payload(payload)
+        rendered = render_json(payload)
+        args.out.write_text(rendered, encoding="utf-8", newline="\n")
+        print(
+            f"SANITIZED: {args.out} ({len(rendered.encode('utf-8'))} bytes, "
+            f"payload_sha256={payload['payload_sha256']}, "
+            f"file_sha256={sha256_bytes(rendered.encode('utf-8'))})"
+        )
+        return 0
 
     payload = build_metrics(
         args.opti_dir.resolve(),

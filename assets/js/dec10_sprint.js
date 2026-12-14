@@ -75,14 +75,20 @@ export function renderDec10HeroStrip(sprint) {
   }
 
   if (docsEl) {
-    setKids(docsEl, arr(sprint.docs_links).map((doc) => h('a', {
-      class: 'doc-pill',
-      href: doc.href,
-      title: doc.desc || doc.label,
-    },
-    h('span', { class: 'doc-pill-k mono' }, doc.href.endsWith('.json') ? 'JSON' : 'PLAYBOOK'),
-    h('span', { class: 'doc-pill-t' }, doc.label),
-    h('span', { class: 'doc-pill-d' }, doc.desc || ''))));
+    setKids(docsEl, arr(sprint.docs_links).map((doc) => {
+      const isExt = /^https?:\/\//i.test(doc.href || '');
+      const kind = doc.kind || (doc.href?.endsWith('.json') ? 'JSON' : (isExt ? 'PUBLIC' : 'PLAYBOOK'));
+      return h('a', {
+        class: 'doc-pill',
+        href: doc.href,
+        target: isExt ? '_blank' : null,
+        rel: isExt ? 'noopener noreferrer' : null,
+        title: doc.desc || doc.label,
+      },
+      h('span', { class: 'doc-pill-k mono' }, kind),
+      h('span', { class: 'doc-pill-t' }, isExt ? `${doc.label} ↗` : doc.label),
+      h('span', { class: 'doc-pill-d' }, doc.desc || ''));
+    }));
   }
 }
 
@@ -566,6 +572,32 @@ export function renderDec10ImpactAndArch(sprint) {
         chip(item.role, item.tone || 'cyan', 'mono')),
       h('p', { class: 'lineage-ops mono' }, item.operators),
       h('p', { class: 'lineage-impact' }, item.impact))));
+  }
+
+  const adjBox = $('#dec10-adjacent-foundations');
+  const adj = obj(sprint.adjacent_foundations);
+  if (adjBox && arr(adj.items).length) {
+    setKids(adjBox,
+      h('div', { class: 'panel-head' },
+        h('div', null,
+          h('p', { class: 'eyebrow eyebrow-amber' }, 'ADJACENT OPEN SCIENCE · SEPARATE FROM HALO COMPETITION SCORES'),
+          h('h3', null, adj.title || 'Adjacent Formal & Sleep-Operator Foundations')),
+        chip(adj.badge || 'Separate open science', 'amber', 'mono')),
+      adj.scope_note ? h('p', { class: 'panel-sub' }, adj.scope_note) : null,
+      h('div', { class: 'lineage-grid' }, arr(adj.items).map((item) => h('article', { class: `lineage-card tone-${item.tone || 'slate'}` },
+        h('div', { class: 'kpi-top' },
+          chip(item.tag || 'Public artefact', item.tone || 'slate', 'mono'),
+          chip(item.metric || '—', item.tone || 'slate', 'mono')),
+        h('h4', null, item.title || '—'),
+        h('p', { class: 'lineage-impact' }, item.body || ''),
+        arr(item.links).length
+          ? h('div', { class: 'meta-row' }, arr(item.links).map((lk) => h('a', {
+              href: lk.href,
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              class: 'btn btn-ghost btn-sm mono',
+            }, `${lk.label} ↗`)))
+          : null))));
   }
 }
 

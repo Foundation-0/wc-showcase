@@ -147,8 +147,8 @@ export function trackTone(t) {
   if (s.includes('interp')) return 'violet';
   if (s.includes('math')) return 'gold';
   if (s === 'shared' || s.includes('frontier')) return 'amber';
-  if (s === 'ft' || s.startsWith('ft-') || s.includes('spec')) return 'cyan';
-  if (s === 'opt' || s.startsWith('opt-') || s.includes('opti')) return 'emerald';
+  if (s === 'ft' || s.startsWith('ft-') || s.startsWith('ft_') || s.includes('spec')) return 'cyan';
+  if (s === 'opt' || s.startsWith('opt-') || s.startsWith('opt_') || s.includes('opti')) return 'emerald';
   return 'slate';
 }
 
