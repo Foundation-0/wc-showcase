@@ -3426,8 +3426,8 @@ def build_metrics(
             "halo_writeup_space": {
                 "branch": "main",
                 "commit_date_iso": "2026-12-13T17:42:00Z",
-                "commit_sha": "2322c4133c6ee5d5477ea545557f5c7f41a10d67",
-                "commit_short": "2322c4133c6e",
+                "commit_sha": "f8d97bd1acf0ec3d8bfd37deb4c9d4fd7341cfb4",
+                "commit_short": "f8d97bd1acf0",
                 "commit_subject": "Add separated Adjacent Formal & Sleep-Operator Foundations section",
             },
             "opt_archive": opti_git,
@@ -3451,7 +3451,7 @@ def build_metrics(
     return payload
 
 
-PUBLIC_WRITEUP_SPACE_SHA = "2322c4133c6ee5d5477ea545557f5c7f41a10d67"
+PUBLIC_WRITEUP_SPACE_SHA = "f8d97bd1acf0ec3d8bfd37deb4c9d4fd7341cfb4"
 PUBLIC_WRITEUP_SPACE_SHORT = PUBLIC_WRITEUP_SPACE_SHA[:12]
 PUBLIC_WRITEUP_SPACE_DATE = "2026-12-13T17:42:00Z"
 PUBLIC_WRITEUP_SPACE_SUBJECT = "Add separated Adjacent Formal & Sleep-Operator Foundations section"

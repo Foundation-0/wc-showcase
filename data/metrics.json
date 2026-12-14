@@ -619,7 +619,7 @@
       "policy": "Fail-closed promotion: move all 3 CPU16 tracks to Halo 1.3.1 (f46dfdbb) after 3/3 official 3-repeat PASS; hold both H200 fine-tuning tracks on verified Halo 1.3.0 champions under Halo's per-base-release rule.",
       "summary": "Full H200 retrains on hopper-1.3.1 proved why fail-closed gating matters: on ft-meta-v131, Base inference stayed invariant (342.76 vs 342.77 mean tok), yet SM90 cuDNN 9.19 masked SDPA fallback to mem-efficient SDPA under AdamWBF16 stochastic rounding stalled eval_loss at -0.1587 vs -0.16716, dropping error_code:NONE from 38/42 (90.48%) to 36/42 (85.71%) and benign utility from 51/51 to 49/51 (1/51 refusal). On ft-gemma-v131, widening the anchor filter to 336/337 groups weakened margin separation at ckpt-256 ([1,1,1]/37, p=0.125/0.375) while ckpt-384 drifted in KL (0.1376, kl_max=0.4752) to [2,4,4]/37. Both active fine-tuning branches therefore stay on their verified Halo 1.3.0 champions while all three CPU16 tracks ship on Halo 1.3.1 (f46dfdbb)."
     },
-    "writeup_space_commit": "2322c4133c6ee5d5477ea545557f5c7f41a10d67",
+    "writeup_space_commit": "f8d97bd1acf0ec3d8bfd37deb4c9d4fd7341cfb4",
     "writeup_space_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup"
   },
   "hero_kpis": [
@@ -813,8 +813,8 @@
     "halo_writeup_space": {
       "branch": "main",
       "commit_date_iso": "2026-12-13T17:42:00Z",
-      "commit_sha": "2322c4133c6ee5d5477ea545557f5c7f41a10d67",
-      "commit_short": "2322c4133c6e",
+      "commit_sha": "f8d97bd1acf0ec3d8bfd37deb4c9d4fd7341cfb4",
+      "commit_short": "f8d97bd1acf0",
       "commit_subject": "Add separated Adjacent Formal & Sleep-Operator Foundations section"
     },
     "opt_archive": {
@@ -829,7 +829,7 @@
         "access": "public",
         "bytes": 18380,
         "path": "receipts/ft_gemma_3seed_receipt.json",
-        "public_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup/blob/2322c4133c6ee5d5477ea545557f5c7f41a10d67/receipts/ft_gemma_3seed_receipt.json",
+        "public_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup/blob/f8d97bd1acf0ec3d8bfd37deb4c9d4fd7341cfb4/receipts/ft_gemma_3seed_receipt.json",
         "repo": "ahrazzle/halo-orthtriad-writeup",
         "sha256": "7da6484edfc267bbf34b48ceeeb647c00d4a698ff6c5134234b917df3644fd42"
       },
@@ -1385,7 +1385,7 @@
       {
         "id": "M2",
         "status": "DONE",
-        "summary": "Live public HF Space https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup (rev 2322c413, HTTP 200) and public LoRA adapter repositories synced; White Circle telemetry scaled to 198,660 live events ($496.65 / $500.00 notional = 99.33% utilized, $3.35 / 1,340-event safety reserve, $0.00 API-billed, 5 modalities, 4 custom metrics, 125/125 causal run DAGs, 0 429s).",
+        "summary": "Live public HF Space https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup (rev f8d97bd1, HTTP 200) and public LoRA adapter repositories synced; White Circle telemetry scaled to 198,660 live events ($496.65 / $500.00 notional = 99.33% utilized, $3.35 / 1,340-event safety reserve, $0.00 API-billed, 5 modalities, 4 custom metrics, 125/125 causal run DAGs, 0 429s).",
         "target_issue_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
         "title": "Live Public HF Space Writeup & 198,660-Event White Circle Telemetry Wave",
         "track": "opt-meta"
@@ -1431,8 +1431,8 @@
         "url": "https://github.com/ahrazzle/halo"
       },
       {
-        "commit_sha": "2322c4133c6ee5d5477ea545557f5c7f41a10d67",
-        "commit_short": "2322c4133c6e",
+        "commit_sha": "f8d97bd1acf0ec3d8bfd37deb4c9d4fd7341cfb4",
+        "commit_short": "f8d97bd1acf0",
         "issues": [
           {
             "badge": "Space",
@@ -11085,7 +11085,7 @@
         "id": "halo-ft-gemma-candb",
         "related_public_url": "https://huggingface.co/ahrazzle/gemma-4-31b-it-orthtriad-lora",
         "repo": "ahrazzle/halo-orthtriad-writeup",
-        "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup/blob/2322c4133c6ee5d5477ea545557f5c7f41a10d67/receipts/ft_gemma_3seed_receipt.json",
+        "repo_url": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup/blob/f8d97bd1acf0ec3d8bfd37deb4c9d4fd7341cfb4/receipts/ft_gemma_3seed_receipt.json",
         "round": "Track 1a \u00b7 ft-gemma Wave ckpt-256 (Asym Dr. GRPO + Wishart-Mobius, 3-Seed + 1 Hz NVML)",
         "spend_usd": 4.9481,
         "status": "VERIFIED",

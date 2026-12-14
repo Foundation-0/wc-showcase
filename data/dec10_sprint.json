@@ -33,7 +33,7 @@
       "kind": "HF SPACE",
       "label": "Live Writeup Space",
       "href": "https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup",
-      "desc": "Public HALO writeup, verification receipts, and public LoRA links (rev 2322c413, HTTP 200)"
+      "desc": "Public HALO writeup, verification receipts, and public LoRA links (rev f8d97bd1, HTTP 200)"
     },
     {
       "kind": "PLAYBOOK",

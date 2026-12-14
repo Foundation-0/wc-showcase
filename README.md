@@ -26,7 +26,7 @@ Three H200 optimization branches are live on the public competition fork (`final
   - [`opt-hf`](https://github.com/ahrazzle/halo/tree/opt-hf) (`d77d8385`): `qwen3-4b-offline-grpo-1gpu` — `2.3537x` clean H200 speedup (`398/398` params, `final_review: true`)
   - [`opt-meta`](https://github.com/ahrazzle/halo/tree/opt-meta) (`6e3f67a9`): `muse-glimmer-30b-sft-lora-1gpu` — `1.3494x` clean H200 speedup, `-27.8 GiB`, `32k` unlock (`63/63` checks, `final_review: true`)
   - [`opt-inkling`](https://github.com/ahrazzle/halo/tree/opt-inkling) (`ccc19f29`): `inkling2-mini-sft-lora-1gpu` — `1.3095x` clean H200 speedup, `-40.7 GiB`, `32k` unlock (`63/63` checks, `final_review: true`)
-- **Public Writeup Space:** [`ahrazzle/halo-orthtriad-writeup`](https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup) (`rev 2322c413`)
+- **Public Writeup Space:** [`ahrazzle/halo-orthtriad-writeup`](https://huggingface.co/spaces/ahrazzle/halo-orthtriad-writeup) (`rev f8d97bd1`)
 - **Public Fine-Tuning Adapters (cutover decoupled, `final_review: false`):** [`ahrazzle/muse-glimmer-30b-orthtriad-lora`](https://huggingface.co/ahrazzle/muse-glimmer-30b-orthtriad-lora) · [`ahrazzle/gemma-4-31b-it-orthtriad-lora`](https://huggingface.co/ahrazzle/gemma-4-31b-it-orthtriad-lora)
 - **Companion Public Research:** [`Moissanite-Labs/transverse-interp`](https://github.com/Moissanite-Labs/transverse-interp) · [`Foundation-0/ground0`](https://github.com/Foundation-0/ground0)
 
