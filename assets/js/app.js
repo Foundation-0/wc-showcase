@@ -3180,13 +3180,13 @@ function initScrollSpy() {
 const THEME_KEY = 'wc-theme';
 
 function currentTheme() {
-  return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
 }
 
 function applyTheme(t) {
   document.documentElement.setAttribute('data-theme', t);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', t === 'light' ? '#f6f3ec' : '#0a0f16');
+  if (meta) meta.setAttribute('content', t === 'light' ? '#FAFAFA' : '#09090B');
   const btn = $('#theme-toggle');
   if (btn) {
     const next = t === 'light' ? 'dark' : 'light';
