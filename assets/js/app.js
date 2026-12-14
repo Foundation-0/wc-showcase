@@ -3186,7 +3186,7 @@ function currentTheme() {
 function applyTheme(t) {
   document.documentElement.setAttribute('data-theme', t);
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', t === 'light' ? '#f7f5f0' : '#101318');
+  if (meta) meta.setAttribute('content', t === 'light' ? '#FAFAFA' : '#09090B');
   const btn = $('#theme-toggle');
   if (btn) {
     const next = t === 'light' ? 'dark' : 'light';
