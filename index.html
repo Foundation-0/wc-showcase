@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#0a0f16">
+  <meta name="theme-color" content="#f7f5f0">
   <title>HALO ⊗ SiliStack — Verified Telemetry Showcase · Foundation-0</title>
   <meta name="description" content="Interactive scientific telemetry for Foundation-0 HALO sprint results: 25.48x 7-track CPU16 pure-C11 BPE/DFA/Snappy/BFD engine (56/56 bit-exact), 4/4 official 3-repeat H200 GPU PASS (opt-hf 2.2302x GRPO, 12-pt opt-meta 1.3312x & opt-inkling 1.2918x with dual 32k unlocks and −34 to −41 GiB VRAM, opt-gemma 21/21 PASS + opt-in 8k unlock), promoted ft-meta v1.3.1 (41/42 NONE), ft-gemma 3-run RL phase map, real-weight 30B/31B GI-4 Wishart spectra + 21/21 []-axiom Lean 4.36.0 proofs, and 4 verified partners.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2306090e'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2310e89b' stroke-width='2'/%3E%3Cpath d='M10 10l12 12M22 10L10 22' stroke='%2310e89b' stroke-width='2'/%3E%3C/svg%3E">
@@ -89,26 +89,12 @@
 
     <!-- 01 · Overview -->
     <section class="section hero" id="overview" data-page="overview" aria-labelledby="h-overview">
-      <svg class="hero-weave" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <g>
-          <path class="w1" d="M-60 150 C 140 60, 300 250, 520 160 S 900 70, 1260 190"/>
-          <path class="w1" d="M-60 200 C 160 110, 320 300, 540 210 S 920 120, 1260 240"/>
-          <path class="w1" d="M-60 250 C 180 160, 340 350, 560 260 S 940 170, 1260 290"/>
-        </g>
-        <g>
-          <path class="w2" d="M-60 330 C 200 420, 380 220, 620 320 S 960 450, 1260 340"/>
-          <path class="w2" d="M-60 380 C 220 470, 400 270, 640 370 S 980 500, 1260 390"/>
-        </g>
-        <g>
-          <path class="w3" d="M-60 90 C 240 220, 420 20, 700 110 S 1000 230, 1260 100"/>
-          <path class="w3" d="M-60 470 C 260 380, 460 540, 720 450 S 1020 380, 1260 480"/>
-        </g>
-      </svg>
       <div class="wrap">
         <div class="hero-head">
           <p class="eyebrow"><span class="eyebrow-n">01</span>Overview · Dec-10 HALO Sprint Breakthroughs &amp; Verified Telemetry</p>
           <span class="halo-badge mono" id="halo-badge">halo@…</span>
           <h1 class="display" id="h-overview">Kernel-level speed,<br><em>formally</em> fenced.</h1>
+          <p class="lede" id="hero-sub">Loading model and hardware context…</p>
           <section class="findings" aria-labelledby="h-findings">
             <h2 class="findings-title" id="h-findings">What we found</h2>
             <ol class="findings-list">
@@ -120,8 +106,6 @@
               <li><span class="f-num">41</span><span class="f-body"><strong>Every claim can be traced.</strong> 41 sources are hash-pinned; each round, verdict and theorem is searchable.</span><a class="f-link" href="#/ledger">Ledger →</a></li>
             </ol>
           </section>
-          <p class="lede" id="hero-sub">Loading model and hardware context…</p>
-          <p class="lede lede-2">Every sprint figure renders live from <code>data/dec10_sprint.json</code> alongside the SHA-pinned provenance archive in <code>data/metrics.json</code>, with exact verification scope tagged on every track, alignment verdict, and formal certificate.</p>
           <div class="hero-meta" id="hero-meta"></div>
         </div>
         <div class="panel sprint-impact-panel" id="dec10-impact-strip" aria-label="Dec-10 executive impact strip"></div>
