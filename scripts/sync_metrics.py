@@ -3425,10 +3425,10 @@ def build_metrics(
             },
             "halo_writeup_space": {
                 "branch": "main",
-                "commit_date_iso": "2026-12-13T17:42:00Z",
-                "commit_sha": "f8d97bd1acf0ec3d8bfd37deb4c9d4fd7341cfb4",
-                "commit_short": "f8d97bd1acf0",
-                "commit_subject": "Add separated Adjacent Formal & Sleep-Operator Foundations section",
+                "commit_date_iso": PUBLIC_WRITEUP_SPACE_DATE,
+                "commit_sha": PUBLIC_WRITEUP_SPACE_SHA,
+                "commit_short": PUBLIC_WRITEUP_SPACE_SHORT,
+                "commit_subject": PUBLIC_WRITEUP_SPACE_SUBJECT,
             },
             "opt_archive": opti_git,
             "ft_archive": spec_git,
@@ -3453,8 +3453,8 @@ def build_metrics(
 
 PUBLIC_WRITEUP_SPACE_SHA = "f8d97bd1acf0ec3d8bfd37deb4c9d4fd7341cfb4"
 PUBLIC_WRITEUP_SPACE_SHORT = PUBLIC_WRITEUP_SPACE_SHA[:12]
-PUBLIC_WRITEUP_SPACE_DATE = "2026-12-13T17:42:00Z"
-PUBLIC_WRITEUP_SPACE_SUBJECT = "Add separated Adjacent Formal & Sleep-Operator Foundations section"
+PUBLIC_WRITEUP_SPACE_DATE = "2026-12-14T07:04:40Z"
+PUBLIC_WRITEUP_SPACE_SUBJECT = "Upgrade HALO 1.3.1 writeup Space: verified 3-rep H200 tables, 8 interactive inline SVGs, 198,655 WC study, editorial UI"
 
 # Exact SHA-256 verified public artifact URLs. Every other manifest entry stays
 # explicitly marked private so fork/Space roots are never presented as exact receipts.

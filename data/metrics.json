@@ -784,7 +784,7 @@
       "verification_scope": "Modal H100/H200/CPU16 + Nebius TF across Rounds 01-04, Scale-Up & Co-Entry Evals"
     }
   ],
-  "payload_sha256": "7288b46ab563cd626d21980f66d4c286ac30a6b04e1c4171f9a2c933324044d7",
+  "payload_sha256": "b5bb51f597fe424e81f005ddc79a7e338ac227c21a0be49a39bfb64cf4891693",
   "provenance": {
     "ft_archive": {
       "branch": "feat/orthtriad-oracle-lock-38thm",
@@ -812,10 +812,10 @@
     },
     "halo_writeup_space": {
       "branch": "main",
-      "commit_date_iso": "2026-12-13T17:42:00Z",
+      "commit_date_iso": "2026-12-14T07:04:40Z",
       "commit_sha": "f8d97bd1acf0ec3d8bfd37deb4c9d4fd7341cfb4",
       "commit_short": "f8d97bd1acf0",
-      "commit_subject": "Add separated Adjacent Formal & Sleep-Operator Foundations section"
+      "commit_subject": "Upgrade HALO 1.3.1 writeup Space: verified 3-rep H200 tables, 8 interactive inline SVGs, 198,655 WC study, editorial UI"
     },
     "opt_archive": {
       "branch": "feat/orthtriad-qsi-gate-p441",
